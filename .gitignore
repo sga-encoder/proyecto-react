@@ -1,1 +1,4 @@
 /rubrics_project_backend
+/node_modules
+/.env
+/.vscode
