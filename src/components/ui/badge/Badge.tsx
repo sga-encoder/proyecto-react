@@ -75,3 +75,4 @@ const Badge: React.FC<BadgeProps> = ({
 };
 
 export default Badge;
+export type { BadgeVariant, BadgeSize, BadgeColor, BadgeProps };

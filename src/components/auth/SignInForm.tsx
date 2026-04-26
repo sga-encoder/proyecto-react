@@ -8,7 +8,7 @@ import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
 import SecurityService from "../../services/securityService";
-import { User } from "../../models/User"
+import { User } from "../../models/Users/User"
 
 // Esquema de validación
 const validationSchema = Yup.object({
