@@ -1,9 +1,10 @@
 import axios from "axios";
-import { User } from "../models/User";
+import { User } from "../models/Users/User";
 import { StorageProvider } from "../storage/StorageProvider";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 import { store } from "../store/store";
 import { setUser } from "../store/userSlice";
+import { userService } from "./Users/userService";
 
 
 class SecurityService extends EventTarget {
@@ -52,11 +53,10 @@ class SecurityService extends EventTarget {
 
         const { data } = response.data; // Extrae response.data.data
 
-        const userData = data.user;
+        const userId = data.user.id;
 
         // Ajusta esto según la estructura real de la respuesta
         
-        this.storage.setItem(this.userKey, JSON.stringify(userData));
 
         if (data?.access_token) {
             console.log("✅ Guardando token:", data.access_token);
@@ -64,10 +64,12 @@ class SecurityService extends EventTarget {
         } else {
             console.warn("⚠️ NO HAY ACCESS_TOKEN en la respuesta");
         }
-
-        store.dispatch(setUser(userData));
-
-        return userData;
+        return userService.getById(userId).then((userData) => {
+            console.log("✅ Usuario obtenido después del login:", userData);
+            this.storage.setItem(this.userKey, JSON.stringify(userData));
+            store.dispatch(setUser(userData));
+            return userData;
+        });
     }
 
     getUser() {
