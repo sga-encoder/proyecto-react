@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { User } from "../models/User";
+import { User } from "../models/Users/User";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 
 interface UserState {
