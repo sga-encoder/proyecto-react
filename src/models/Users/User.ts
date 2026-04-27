@@ -11,18 +11,9 @@ export interface User {
     updated_at?: string;
 }
 
-export interface CreateUser {
+export interface RegisterUser {
     email: string;
-    password: string;
-    role: Role["role"];
-    first_name: string;
-    last_name: string;
-    identification_number: string;
-}
-
-export interface registerUser {
-    email: string;
-    password: string;
+    password?: string;
     role: Role["role"];
     first_name: string;
     last_name: string;

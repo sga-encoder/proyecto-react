@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-empty-object-type */
-import { User, registerUser } from "./User";
+import { User, RegisterUser } from "./User";
 
 export interface Student extends User {
     role: "STUDENT";
@@ -14,5 +13,6 @@ export interface Student extends User {
     };
 }
 
-export interface RegisterStudent extends registerUser {
+export interface RegisterStudent extends RegisterUser {
+    role: "STUDENT";
 }
