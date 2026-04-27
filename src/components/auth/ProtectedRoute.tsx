@@ -6,7 +6,7 @@ const storage = new LocalStorageProvider();
 // Función para verificar si el usuario está autenticado
 const isAuthenticated = () => {
     const user = storage.getItem("user");
-    console.log("isAuthenticated - user from localStorage:", user);
+    // console.log("isAuthenticated - user from localStorage:", user);
 
     if (!user) return false;
 
