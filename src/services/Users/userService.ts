@@ -1,8 +1,8 @@
 import axios from "axios";
-import { User, CreateUser } from "../../models/Users/User";
+import { User, RegisterUser } from "../../models/Users/User";
 import { BaseUserService } from "./baseUserService";
 
-class UserService extends BaseUserService<User, CreateUser> {
+class UserService extends BaseUserService<User, RegisterUser> {
     constructor() {
         super("/api/users/");
     }

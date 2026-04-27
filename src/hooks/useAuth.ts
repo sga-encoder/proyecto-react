@@ -20,13 +20,11 @@ export const useAuth = () => {
             console.error("useAuth: Error al leer de localStorage:", error);
         }
     } else {
-        console.log("useAuth: Usuario desde Redux:", finalUser);
+        // console.log("useAuth: Usuario desde Redux:", finalUser);
     }
     
     const isAuthenticated = !!finalUser;
     const token = new LocalStorageProvider().getItem("token");
-
-    console.log("useAuth - isAuthenticated:", isAuthenticated, "user:", finalUser);
 
     return {
         user: finalUser,

@@ -17,8 +17,8 @@ type NavItem = {
 const navItems: NavItem[] = [
   {
     icon: <GridIcon />,
-    name: "Dashboard",
-    subItems: [{ name: "Ecommerce", path: "/", pro: false }],
+    name: "Gestion",
+    subItems: [{ name: "Usuarios", path: "/management/users", pro: false }],
   }
 ];
 

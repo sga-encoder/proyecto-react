@@ -19,6 +19,7 @@ import AppLayout from "./layout/AppLayout";
 import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Example/Dashboard/Home";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import ManagementUser from "./pages/Management/User";
 
 export default function App() {
   return (
@@ -31,7 +32,7 @@ export default function App() {
           {/* Dashboard Layout */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
-              <Route index path="/" element={<Home />} />
+              <Route index path="/management/users" element={<ManagementUser />} />
             </Route>
           </Route>
           <Route element={<AppLayout />}>
