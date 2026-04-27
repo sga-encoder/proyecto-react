@@ -29,6 +29,7 @@ interface TableCellProps {
   children: ReactNode; // Cell content
   isHeader?: boolean; // If true, renders as <th>, otherwise <td>
   className?: string; // Optional className for styling
+  tag?: "th" | "td" | "div"; // Custom tag (e.g. 'div' for cards)
 }
 
 // Table Component
@@ -56,8 +57,9 @@ const TableCell: React.FC<TableCellProps> = ({
   children,
   isHeader = false,
   className,
+  tag,
 }) => {
-  const CellTag = isHeader ? "th" : "td";
+  const CellTag = tag || (isHeader ? "th" : "td");
   return <CellTag className={` ${className}`}>{children}</CellTag>;
 };
 

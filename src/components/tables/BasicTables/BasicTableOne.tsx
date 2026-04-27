@@ -94,11 +94,20 @@ const tableData: Order[] = [
 
 export default function BasicTableOne() {
   const columns: ColumnConfig[] = [
-    { key: "user", type: "imgText" },
-    { key: "projectName", type: "text" },
-    { key: "team", type: "multiImg" },
-    { key: "status", type: "status", transform: statusLogic },
-    { key: "budget", type: "text" },
+    { label: "Usuario", key: "user", type: "imgText" },
+    { label: "Proyecto", key: "projectName", type: "text" },
+    { label: "Equipo", key: "team", type: "multiImg" },
+    { 
+      label: "Estado", 
+      key: "status", 
+      type: "status", 
+      render: (row) => ({ 
+        status: row.status, 
+        text: row.status, 
+        statusLogic 
+      }) 
+    },
+    { label: "Presupuesto", key: "budget", type: "text" },
   ];
 
   return <TableComponent columns={columns} data={tableData} />;
