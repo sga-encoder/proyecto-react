@@ -1,6 +1,6 @@
 import { useState } from "react";
-import ComponentCard from "../../common/ComponentCard";
-import Radio from "../input/Radio";
+import ComponentCard from "../../../common/ComponentCard";
+import SelectTypeInputs from "../../../form/composite/SelectTypeInputs";
 
 export default function RadioButtons() {
   const [selectedValue, setSelectedValue] = useState<string>("option2");
@@ -8,10 +8,12 @@ export default function RadioButtons() {
   const handleRadioChange = (value: string) => {
     setSelectedValue(value);
   };
+  
   return (
     <ComponentCard title="Radio Buttons">
       <div className="flex flex-wrap items-center gap-8">
-        <Radio
+        <SelectTypeInputs
+          type="radio"
           id="radio1"
           name="group1"
           value="option1"
@@ -19,7 +21,8 @@ export default function RadioButtons() {
           onChange={handleRadioChange}
           label="Default"
         />
-        <Radio
+        <SelectTypeInputs
+          type="radio"
           id="radio2"
           name="group1"
           value="option2"
@@ -27,7 +30,8 @@ export default function RadioButtons() {
           onChange={handleRadioChange}
           label="Selected"
         />
-        <Radio
+        <SelectTypeInputs
+          type="radio"
           id="radio3"
           name="group1"
           value="option3"

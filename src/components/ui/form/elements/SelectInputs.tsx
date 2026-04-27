@@ -1,8 +1,6 @@
 import { useState } from "react";
-import ComponentCard from "../../common/ComponentCard";
-import Label from "../Label";
-import Select from "../Select";
-import MultiSelect from "../MultiSelect";
+import ComponentCard from "../../../common/ComponentCard";
+import SelectTypeInputs from "../../../form/composite/SelectTypeInputs";
 
 export default function SelectInputs() {
   const options = [
@@ -15,19 +13,22 @@ export default function SelectInputs() {
   };
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
 
+  // Adaptado a la nueva interfaz estandarizada que usa 'label'
   const multiOptions = [
-    { value: "1", text: "Option 1", selected: false },
-    { value: "2", text: "Option 2", selected: false },
-    { value: "3", text: "Option 3", selected: false },
-    { value: "4", text: "Option 4", selected: false },
-    { value: "5", text: "Option 5", selected: false },
+    { value: "1", label: "Option 1" },
+    { value: "2", label: "Option 2" },
+    { value: "3", label: "Option 3" },
+    { value: "4", label: "Option 4" },
+    { value: "5", label: "Option 5" },
   ];
+  
   return (
     <ComponentCard title="Select Inputs">
       <div className="space-y-6">
         <div>
-          <Label>Select Input</Label>
-          <Select
+          <SelectTypeInputs
+            type="select"
+            label="Select Input"
             options={options}
             placeholder="Select Option"
             onChange={handleSelectChange}
@@ -35,10 +36,11 @@ export default function SelectInputs() {
           />
         </div>
         <div>
-          <MultiSelect
+          <SelectTypeInputs
+            type="multi-select"
             label="Multiple Select Options"
             options={multiOptions}
-            defaultSelected={["1", "3"]}
+            defaultValue={["1", "3"]}
             onChange={(values) => setSelectedValues(values)}
           />
           <p className="sr-only">

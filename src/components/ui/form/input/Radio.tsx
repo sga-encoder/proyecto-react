@@ -4,7 +4,7 @@ interface RadioProps {
   value: string; // Value of the radio button
   checked: boolean; // Whether the radio button is checked
   label: string; // Label for the radio button
-  onChange: (value: string) => void; // Handler for value change
+  onChange?: (value: string) => void; // Handler for value change
   className?: string; // Optional additional classes
   disabled?: boolean; // Optional disabled state for the radio button
 }
@@ -34,7 +34,7 @@ const Radio: React.FC<RadioProps> = ({
         type="radio"
         value={value}
         checked={checked}
-        onChange={() => !disabled && onChange(value)} // Prevent onChange when disabled
+        onChange={() => !disabled && onChange && onChange(value)} // Prevent onChange when disabled
         className="sr-only"
         disabled={disabled} // Disable input
       />

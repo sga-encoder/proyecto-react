@@ -1,6 +1,5 @@
-import ComponentCard from "../../common/ComponentCard";
-import FileInput from "../input/FileInput";
-import Label from "../Label";
+import ComponentCard from "../../../common/ComponentCard";
+import SelectTypeInputs from "../../../form/composite/SelectTypeInputs";
 
 export default function FileInputExample() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -13,8 +12,12 @@ export default function FileInputExample() {
   return (
     <ComponentCard title="File Input">
       <div>
-        <Label>Upload file</Label>
-        <FileInput onChange={handleFileChange} className="custom-class" />
+        <SelectTypeInputs 
+          type="file" 
+          label="Upload file" 
+          onChange={handleFileChange} 
+          className="custom-class" 
+        />
       </div>
     </ComponentCard>
   );

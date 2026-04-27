@@ -1,39 +1,53 @@
-import ComponentCard from "../../common/ComponentCard";
-import Switch from "../switch/Switch";
+import ComponentCard from "../../../common/ComponentCard";
+import SelectTypeInputs from "../../../form/composite/SelectTypeInputs";
 
 export default function ToggleSwitch() {
   const handleSwitchChange = (checked: boolean) => {
     console.log("Switch is now:", checked ? "ON" : "OFF");
   };
+  
   return (
     <ComponentCard title="Toggle switch input">
       <div className="flex gap-4">
-        <Switch
+        <SelectTypeInputs
+          type="switch"
           label="Default"
-          defaultChecked={true}
+          defaultChecked={false}
           onChange={handleSwitchChange}
         />
-        <Switch
+        <SelectTypeInputs
+          type="switch"
           label="Checked"
           defaultChecked={true}
           onChange={handleSwitchChange}
         />
-        <Switch label="Disabled" disabled={true} />
+        <SelectTypeInputs 
+          type="switch" 
+          label="Disabled" 
+          disabled={true} 
+        />
       </div>{" "}
       <div className="flex gap-4">
-        <Switch
+        <SelectTypeInputs
+          type="switch"
           label="Default"
           defaultChecked={true}
           onChange={handleSwitchChange}
           color="gray"
         />
-        <Switch
+        <SelectTypeInputs
+          type="switch"
           label="Checked"
           defaultChecked={true}
           onChange={handleSwitchChange}
           color="gray"
         />
-        <Switch label="Disabled" disabled={true} color="gray" />
+        <SelectTypeInputs 
+          type="switch" 
+          label="Disabled" 
+          disabled={true} 
+          color="gray" 
+        />
       </div>
     </ComponentCard>
   );
