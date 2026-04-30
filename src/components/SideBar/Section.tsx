@@ -1,8 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useSidebar } from "../../context/SidebarContext";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { ChevronDownIcon, HorizontaLDots } from "../../icons";
+import { useKeyboard } from "../../hooks/useKeybord";
+import ShortcutHint from "../common/ShortcutHint";
 
 type NavItem = {
   name: string;
@@ -58,6 +60,67 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
     setOpenSubmenuIndex(openSubmenuIndex === index ? null : index);
   };
 
+  const navigate = useNavigate();
+  const isActivated = isExpanded || isHovered || isMobileOpen;
+
+  const sidebarShortcuts = useMemo(() => {
+    const sc: Record<string, any> = {};
+    const keys = "1234567890abcdefghijklmnopqrstuvwxyz".split("");
+    let keyIdx = 0;
+
+    items.forEach((nav, navIdx) => {
+      if (nav.subItems) {
+        // Asignar al main item para abrir/cerrar
+        const currentKey = keys[keyIdx++];
+        (nav as any)._shortcutKey = currentKey;
+        sc[`sidebar-nav-${navIdx}`] = {
+           key: currentKey,
+           mod: true,
+           alt: true,
+           scope: "sidebar" as const,
+           description: `Expandir ${nav.name}`,
+           handler: () => handleSubmenuToggle(navIdx)
+        };
+        
+        // Asignar a los subitems
+        nav.subItems.forEach((subItem, subIdx) => {
+           const subKey = keys[keyIdx++];
+           (subItem as any)._shortcutKey = subKey;
+           sc[`sidebar-sub-${navIdx}-${subIdx}`] = {
+             key: subKey,
+             mod: true,
+             alt: true,
+             scope: "sidebar" as const,
+             description: `Ir a ${subItem.name}`,
+             handler: () => {
+               if (openSubmenuIndex !== navIdx) {
+                 setOpenSubmenuIndex(navIdx);
+               }
+               navigate(subItem.path);
+             }
+           };
+        });
+      } else if (nav.path) {
+        const currentKey = keys[keyIdx++];
+        (nav as any)._shortcutKey = currentKey;
+        sc[`sidebar-nav-${navIdx}`] = {
+           key: currentKey,
+           mod: true,
+           alt: true,
+           scope: "sidebar" as const,
+           description: `Ir a ${nav.name}`,
+           handler: () => navigate(nav.path!)
+        };
+      }
+    });
+    return sc;
+  }, [items, handleSubmenuToggle, navigate, openSubmenuIndex]);
+
+  useKeyboard({
+    activateScope: isActivated ? "sidebar" : undefined,
+    shortcuts: sidebarShortcuts
+  });
+
   const renderMenuItems = () => (
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
@@ -69,7 +132,7 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                 openSubmenuIndex === index
                   ? "menu-item-active"
                   : "menu-item-inactive"
-              } cursor-pointer ${
+              } cursor-pointer flex items-center w-full ${
                 !isExpanded && !isHovered
                   ? "lg:justify-center"
                   : "lg:justify-start"
@@ -85,7 +148,12 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                 {nav.icon}
               </span>
               {(isExpanded || isHovered || isMobileOpen) && (
-                <span className="menu-item-text">{nav.name}</span>
+                <span className="menu-item-text flex items-center gap-2">
+                  {nav.name}
+                  {(nav as any)._shortcutKey && (
+                    <ShortcutHint shortcutKey={(nav as any)._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                  )}
+                </span>
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
                 <ChevronDownIcon
@@ -101,7 +169,7 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
             nav.path && (
               <Link
                 to={nav.path}
-                className={`menu-item group ${
+                className={`menu-item group flex items-center w-full ${
                   location.pathname === nav.path ? "menu-item-active" : "menu-item-inactive"
                 }`}
               >
@@ -115,7 +183,12 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                   {nav.icon}
                 </span>
                 {(isExpanded || isHovered || isMobileOpen) && (
-                  <span className="menu-item-text">{nav.name}</span>
+                  <span className="menu-item-text flex items-center gap-2">
+                    {nav.name}
+                    {(nav as any)._shortcutKey && (
+                      <ShortcutHint shortcutKey={(nav as any)._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                    )}
+                  </span>
                 )}
               </Link>
             )
@@ -138,13 +211,18 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                   <li key={subItem.name}>
                     <Link
                       to={subItem.path}
-                      className={`menu-dropdown-item ${
+                      className={`menu-dropdown-item flex items-center ${
                         location.pathname === subItem.path
                           ? "menu-dropdown-item-active"
                           : "menu-dropdown-item-inactive"
                       }`}
                     >
-                      {subItem.name}
+                      <span className="flex items-center gap-2">
+                        {subItem.name}
+                        {(subItem as any)._shortcutKey && (
+                          <ShortcutHint shortcutKey={(subItem as any)._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                        )}
+                      </span>
                       <span className="flex items-center gap-1 ml-auto">
                         {subItem.new && (
                           <span

@@ -21,7 +21,12 @@ interface InputProps {
   label?: string;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
+  shortcutKey?: string;
 }
+
+import { useKeyboard } from "../../../../hooks/useKeybord";
+import ShortcutHint from "../../../common/ShortcutHint";
+import { useMemo, useRef } from "react";
 
 const Input: FC<InputProps> = ({
   type = "text",
@@ -42,7 +47,30 @@ const Input: FC<InputProps> = ({
   label,
   startIcon,
   endIcon,
+  shortcutKey,
 }) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const inputShortcuts = useMemo(() => {
+    if (!shortcutKey) return {};
+    return {
+      [`focus-input-${shortcutKey}`]: {
+        key: shortcutKey,
+        mod: true,
+        alt: true,
+        scope: "global" as const,
+        description: `Enfocar ${label || placeholder || "campo"}`,
+        handler: () => {
+          inputRef.current?.focus();
+        },
+      },
+    };
+  }, [shortcutKey, label, placeholder]);
+
+  useKeyboard({
+    shortcuts: inputShortcuts,
+  });
+
   let inputClasses = ` h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3  dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${className}`;
 
   if (disabled) {
@@ -57,7 +85,14 @@ const Input: FC<InputProps> = ({
 
   return (
     <div className="w-full">
-      {label && <Label>{label}</Label>}
+      {label && (
+        <div className="flex items-center gap-2 mb-1.5">
+          <Label className="!mb-0">{label}</Label>
+          {shortcutKey && (
+            <ShortcutHint shortcutKey={shortcutKey} scope="global" className="!static !pl-1.5 !m-0" />
+          )}
+        </div>
+      )}
       <div className="relative">
         {startIcon && (
           <span className="absolute left-0 top-1/2 flex h-full -translate-y-1/2 items-center justify-center">
@@ -65,6 +100,7 @@ const Input: FC<InputProps> = ({
           </span>
         )}
         <input
+          ref={inputRef}
           type={type}
           id={id}
           name={name}

@@ -1,4 +1,4 @@
-import TableComponent, { ColumnConfig } from "../TableComponet";
+import TableComponent, { ColumnConfig } from "../TableComponent";
 import { BadgeColor } from "../../ui/badge/Badge";
 
 interface Order {

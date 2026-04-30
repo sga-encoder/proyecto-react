@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import TypeSwitcher from "./TypeSwitcher";
 import FormSection from "../core/FormSection";
+import { useKeyboard } from "../../../hooks/useKeybord";
 
 export interface FormOption {
   label: string;
@@ -44,12 +45,32 @@ const DynamicFormSwitcher: React.FC<DynamicFormSwitcherProps> = ({
 
   const selectedOption = options.find((opt) => opt.value === currentValue);
 
+  const switcherShortcuts = React.useMemo(() => {
+    const sc: Record<string, any> = {};
+    options.forEach((opt, idx) => {
+      // Usamos los números 1, 2, 3... como atajo
+      const keyStr = (idx + 1).toString();
+      sc[`switcher-${label}-${idx}`] = {
+        key: keyStr,
+        mod: true,
+        alt: true,
+        scope: "form" as const,
+        description: `Seleccionar ${opt.label}`,
+        handler: () => handleChange(opt.value)
+      };
+      (opt as any)._shortcutKey = keyStr;
+    });
+    return sc;
+  }, [options, label, currentValue]);
+
+  useKeyboard({ shortcuts: switcherShortcuts });
+
   return (
     <div className="w-full">
       {/* 1. Selector visual de botones */}
       <TypeSwitcher 
         label={label}
-        options={options.map(({ label, value }) => ({ label, value }))}
+        options={options.map((opt) => ({ label: opt.label, value: opt.value, shortcutKey: (opt as any)._shortcutKey }))}
         value={currentValue}
         onChange={handleChange}
         error={error}

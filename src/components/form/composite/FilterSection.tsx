@@ -9,6 +9,7 @@ interface FilterSectionProps {
   primaryAction?: React.ReactNode;
   children: React.ReactNode;
   id?: string; // Optional ID for the collapsible area
+  searchShortcutKey?: string;
 }
 
 const FilterSection: React.FC<FilterSectionProps> = ({
@@ -17,6 +18,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
   primaryAction,
   children,
   id = "filter-collapse", // Default ID
+  searchShortcutKey,
 }) => {
   return (
     <CollapsibleProvider>
@@ -28,6 +30,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
               placeholder={searchPlaceholder}
               onChange={(e) => onSearch?.(e.target.value)}
               className="w-full"
+              shortcutKey={searchShortcutKey}
             />
           </div>
 

@@ -30,6 +30,7 @@ export interface BaseInputProps {
   disabled?: boolean;
   checked?: boolean;
   hidden?: boolean;
+  shortcutKey?: string;
 }
 
 export interface TextInputConfig extends BaseInputProps {
@@ -173,6 +174,7 @@ const PasswordInput: React.FC<
       error={props.error}
       hint={props.hint}
       disabled={props.disabled}
+      shortcutKey={props.shortcutKey}
       endIcon={
         <button
           type="button"
@@ -263,6 +265,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           disabled={props.disabled}
           startIcon={props.startIcon}
           endIcon={props.endIcon}
+          shortcutKey={props.shortcutKey}
         />
       );
 
@@ -279,6 +282,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           disabled={props.disabled}
           error={err}
           hint={hint}
+          shortcutKey={props.shortcutKey}
         />
       );
 
@@ -303,7 +307,9 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           placeholder={props.placeholder}
           onChange={props.onChange ?? ((v) => setField?.(v))}
           className={props.className}
-          defaultValue={fValue ?? props.value ?? props.defaultValue}
+          value={fValue ?? props.value}
+          defaultValue={props.defaultValue}
+          shortcutKey={props.shortcutKey}
         />
       );
 

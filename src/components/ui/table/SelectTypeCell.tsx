@@ -15,43 +15,45 @@ type SelectTypeCellProps = (
   | MultiImgCellProps 
   | StatusCellProps
   | DateCellProps
-) & { tag?: "th" | "td" | "div" };
+) & { tag?: "th" | "td" | "div"; children?: React.ReactNode };
 
 const SelectTypeCell = (props: SelectTypeCellProps) => {
   switch (props.type) {
     case "text":
-      return <TextCell text={props.text} tag={props.tag} />;
+      return <TextCell text={props.text} tag={props.tag}>{props.children}</TextCell>;
     
     case "imgText":
       return (
         <ImgTextCell 
           imgSrc={props.imgSrc} 
           text={props.text} 
-          subText={props.subText} 
+          subText={props.subText}
           tag={props.tag}
-        />
+        >
+          {props.children}
+        </ImgTextCell>
       );
     
     case "multiImg":
-      return <MultiImgCell images={props.images} tag={props.tag} />;
-    
+      return <MultiImgCell images={props.images} tag={props.tag}>{props.children}</MultiImgCell>;
+
     case "status":
       return (
-        <StatusCell 
-          status={props.status} 
-          text={props.text} 
-          textLogic={props.textLogic}
-          statusLogic={props.statusLogic} 
-          tag={props.tag}
-        />
+        <StatusCell
+            status={props.status}
+            statusLogic={props.statusLogic}
+            textLogic={props.textLogic}
+            text={props.text}
+            tag={props.tag}
+        >
+          {props.children}
+        </StatusCell>
       );
-
     case "date":
-      return <DateCell date={props.date} tag={props.tag} />;
+        return <DateCell date={props.date} tag={props.tag}>{props.children}</DateCell>;
     
     default:
-      const exhaustiveCheck: never = props;
-      return exhaustiveCheck;
+      return null;
   }
 };
 

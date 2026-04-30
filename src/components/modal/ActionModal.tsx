@@ -29,6 +29,9 @@ interface ActionModalProps {
   isLoading?: boolean;
 }
 
+import { useKeyboard } from "../../hooks/useKeybord";
+import ShortcutHint from "../common/ShortcutHint";
+
 /**
  * ActionModal: Un modal versátil para confirmaciones, advertencias o acciones rápidas.
  * Sigue una estructura vertical: Icono -> Pregunta -> Texto -> Datos -> Botones.
@@ -47,6 +50,32 @@ const ActionModal: React.FC<ActionModalProps> = ({
   variant = "primary",
   isLoading = false,
 }) => {
+  const modalShortcuts = React.useMemo(() => {
+    if (!isOpen) return {};
+    return {
+      "modal-confirm": {
+        key: "Enter",
+        mod: true,
+        scope: "modal" as const,
+        description: "Confirmar acción",
+        handler: onConfirm,
+      },
+      "modal-cancel": {
+        key: "Escape",
+        mod: true,
+        alt: true,
+        scope: "modal" as const,
+        description: "Cancelar",
+        handler: onClose,
+      },
+    };
+  }, [isOpen, onConfirm, onClose]);
+
+  useKeyboard({
+    activateScope: isOpen ? "modal" : undefined,
+    shortcuts: modalShortcuts,
+  });
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} className="max-w-[440px]">
       <div className="flex flex-col items-center justify-center p-6 text-center sm:p-8">
@@ -100,18 +129,20 @@ const ActionModal: React.FC<ActionModalProps> = ({
           <Button
             variant="outline"
             onClick={onClose}
-            className="flex-1"
+            className="flex-1 flex items-center justify-center gap-2"
             disabled={isLoading}
           >
             {cancelLabel}
+            <ShortcutHint shortcutKey="Esc" scope="modal" className="!static !pl-1.5 !m-0" />
           </Button>
           <Button
             variant={variant}
             onClick={onConfirm}
-            className="flex-1"
+            className="flex-1 flex items-center justify-center gap-2"
             loading={isLoading}
           >
             {confirmLabel}
+            <ShortcutHint shortcutKey="Enter" scope="modal" className="!static !pl-1.5 !m-0" />
           </Button>
         </div>
       </div>

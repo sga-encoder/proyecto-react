@@ -11,7 +11,12 @@ interface TextareaProps {
   error?: boolean; // Error state
   hint?: string; // Hint text to display
   label?: string; // Label text
+  id?: string;
+  name?: string;
+  shortcutKey?: string;
 }
+
+import ShortcutHint from "../../../common/ShortcutHint";
 
 const TextArea: React.FC<TextareaProps> = ({
   placeholder = "Enter your message", // Default placeholder
@@ -23,6 +28,9 @@ const TextArea: React.FC<TextareaProps> = ({
   error = false, // Error state
   hint = "", // Default hint text
   label,
+  id,
+  name,
+  shortcutKey,
 }) => {
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (onChange) {
@@ -42,17 +50,25 @@ const TextArea: React.FC<TextareaProps> = ({
 
   return (
     <div className="w-full">
-      {label && <Label>{label}</Label>}
+      {label && (
+        <div className="flex items-center gap-2 mb-1.5">
+          <Label className="!mb-0">{label}</Label>
+          {shortcutKey && (
+            <ShortcutHint shortcutKey={shortcutKey} scope="form" className="!static !pl-1.5 !m-0" />
+          )}
+        </div>
+      )}
       <div className="relative">
         <textarea
+          id={id}
+          name={name}
           placeholder={placeholder}
-
-        rows={rows}
-        value={value}
-        onChange={handleChange}
-        disabled={disabled}
-        className={textareaClasses}
-      />
+          rows={rows}
+          value={value}
+          onChange={handleChange}
+          disabled={disabled}
+          className={textareaClasses}
+        />
       {hint && (
         <p
           className={`mt-2 text-sm ${

@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import { Formik, Form, FormikValues, FormikHelpers } from "formik";
 import * as Yup from "yup";
 import { SelectTypeInputsProps } from "../composite/SelectTypeInputs";
+import { useKeyboard } from "../../../hooks/useKeybord";
+import ShortcutHint from "../../common/ShortcutHint";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -44,6 +46,8 @@ interface FormComponentProps {
   initialValues?: FormikValues;
   /** If true, user can click on any page number to navigate freely */
   allowPageNavigation?: boolean;
+  /** Optional callback when the form is cancelled (e.g. via Escape) */
+  onCancel?: () => void;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -159,13 +163,111 @@ const FormComponent: React.FC<FormComponentProps> = ({
   backLabel   = "Atrás",
   initialValues: externalValues = {},
   allowPageNavigation = false,
+  onCancel,
 }) => {
   const [step, setStep] = useState(0);
   const isLast = step === pages.length - 1;
   const currentPage = pages[step];
+  const formRef = useRef<any>(null);
+
+  const { fieldShortcuts, decoratedSections } = useMemo(() => {
+    const sc: Record<string, any> = {};
+    let shortcutIndex = 0;
+    const alphabet = "abcdefghijklmnopqrstuvwxyz";
+
+    const processField = (field: FieldConfig): FieldConfig => {
+      let updatedField = { ...field };
+
+      // Si es un switcher, procesar sus opciones recursivamente
+      if (updatedField.type === "switcher" && updatedField.options) {
+        updatedField.options = updatedField.options.map((opt: any) => {
+          if (opt.sections) {
+            return {
+              ...opt,
+              sections: opt.sections.map((section: any[]) =>
+                section.map((f: any) => processField(f))
+              )
+            };
+          }
+          return opt;
+        });
+      }
+
+      // Si el campo tiene nombre y no es oculto, le asignamos un atajo
+      if (updatedField.name && !updatedField.hidden && shortcutIndex < alphabet.length) {
+        const char = alphabet[shortcutIndex++];
+        sc[`field-focus-${char}-${updatedField.name}`] = {
+          key: char,
+          mod: true,
+          alt: true,
+          scope: "form" as const,
+          description: `Enfocar ${updatedField.label || updatedField.name}`,
+          handler: () => {
+            // Buscamos por id o por name
+            const el = document.getElementById(updatedField.id || "") || document.getElementsByName(updatedField.name || "")[0];
+            if (el) (el as HTMLElement).focus();
+          }
+        };
+        (updatedField as any).shortcutKey = char;
+      }
+      return updatedField;
+    };
+
+    const sections = currentPage.sections.map(section => 
+      section.map(field => processField(field))
+    );
+
+    return { fieldShortcuts: sc, decoratedSections: sections };
+  }, [currentPage, step]);
+
+  const formShortcuts = useMemo(() => ({
+    ...fieldShortcuts,
+    "form-next": {
+      key: "ArrowRight",
+      mod: true,
+      scope: "form" as const,
+      description: "Siguiente página",
+      handler: () => {
+        if (!isLast) {
+          formRef.current?.submitForm();
+        }
+      }
+    },
+    "form-prev": {
+      key: "ArrowLeft",
+      mod: true,
+      scope: "form" as const,
+      description: "Página anterior",
+      handler: () => {
+        if (step > 0) setStep((s) => s - 1);
+      }
+    },
+    "form-submit": {
+      key: "Enter",
+      mod: true,
+      scope: "form" as const,
+      description: "Enviar formulario",
+      handler: () => {
+          formRef.current?.submitForm();
+      }
+    },
+    "form-exit": {
+      key: "Escape",
+      mod: true,
+      alt: true,
+      scope: "form" as const,
+      description: "Cancelar",
+      handler: () => {
+        if (onCancel) onCancel();
+      }
+    }
+  }), [isLast, step, fieldShortcuts, onCancel]);
+
+  const { activateThisScope } = useKeyboard({ activateScope: "form", shortcuts: formShortcuts });
 
   return (
     <Formik
+      innerRef={formRef}
       initialValues={{ ...buildInitialValues(pages), ...externalValues }}
       validationSchema={buildPageSchema(currentPage)}
       enableReinitialize={true}
@@ -181,7 +283,12 @@ const FormComponent: React.FC<FormComponentProps> = ({
       }}
     >
       {({ isSubmitting }) => (
-        <Form className={`w-full ${className}`} noValidate>
+        <Form 
+          className={`w-full ${className}`} 
+          noValidate
+          onFocus={activateThisScope}
+          onClick={activateThisScope}
+        >
 
           {/* ── Header ── */}
           {(title || pages.length > 1) && (
@@ -231,7 +338,7 @@ const FormComponent: React.FC<FormComponentProps> = ({
           )}
 
           {/* ── Content ── */}
-          <FormSection sections={currentPage.sections} />
+          <FormSection sections={decoratedSections} />
 
           {/* ── Navigation ── */}
           <div
@@ -243,8 +350,9 @@ const FormComponent: React.FC<FormComponentProps> = ({
               <button
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                className="relative inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 group"
               >
+                <ShortcutHint shortcutKey="⌘+←" className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
                 ← {backLabel}
               </button>
             )}
@@ -252,8 +360,9 @@ const FormComponent: React.FC<FormComponentProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="relative inline-flex items-center gap-2 rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed group"
             >
+               <ShortcutHint shortcutKey={isLast ? "⌘+Enter" : "⌘+→"} className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
               {isLast ? submitLabel : `${nextLabel} →`}
             </button>
           </div>

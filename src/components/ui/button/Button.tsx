@@ -11,6 +11,7 @@ interface ButtonProps {
   loading?: boolean; // Loading state
   className?: string; // Additional classes
   type?: "submit" | "button" | "reset"; // Button type
+  id?: string; // HTML ID
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -24,6 +25,7 @@ const Button: React.FC<ButtonProps> = ({
   disabled = false,
   loading = false,
   type = "button",
+  id,
 }) => {
   // Size Classes
   const sizeClasses = {
@@ -45,6 +47,7 @@ const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
+      id={id}
       type={type}
       className={`inline-flex items-center justify-center gap-2 rounded-lg transition font-medium ${className} ${
         sizeClasses[size]

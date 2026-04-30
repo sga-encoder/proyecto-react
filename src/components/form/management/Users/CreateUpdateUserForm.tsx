@@ -12,7 +12,7 @@ interface CreateUpdateUserFormProps {
   onCancel?: () => void;
 }
 
-const CreateUpdateUserForm: React.FC<CreateUpdateUserFormProps> = ({ data, onSuccess }) => {
+const CreateUpdateUserForm: React.FC<CreateUpdateUserFormProps> = ({ data, onSuccess, onCancel }) => {
   const isUpdate = !!data;
 
   // Flatten the user data if it exists so it matches form names
@@ -215,6 +215,7 @@ const CreateUpdateUserForm: React.FC<CreateUpdateUserFormProps> = ({ data, onSuc
       initialValues={initialValues}
       allowPageNavigation={isUpdate}
       onSubmit={handleSubmit}
+      onCancel={onCancel}
       submitLabel={isUpdate ? "Actualizar Usuario" : "Crear Usuario"}
       backLabel="Anterior"
       nextLabel="Siguiente"
