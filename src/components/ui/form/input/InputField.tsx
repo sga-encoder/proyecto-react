@@ -22,6 +22,7 @@ interface InputProps {
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
   shortcutKey?: string;
+  scope?: "global" | "table" | "form" | "modal" | "sidebar";
 }
 
 import { useKeyboard } from "../../../../hooks/useKeybord";
@@ -48,6 +49,7 @@ const Input: FC<InputProps> = ({
   startIcon,
   endIcon,
   shortcutKey,
+  scope,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -58,7 +60,7 @@ const Input: FC<InputProps> = ({
         key: shortcutKey,
         mod: true,
         alt: true,
-        scope: "global" as const,
+        scope: scope || ("global" as const),
         description: `Enfocar ${label || placeholder || "campo"}`,
         handler: () => {
           inputRef.current?.focus();
@@ -89,13 +91,13 @@ const Input: FC<InputProps> = ({
         <div className="flex items-center gap-2 mb-1.5">
           <Label className="!mb-0">{label}</Label>
           {shortcutKey && (
-            <ShortcutHint shortcutKey={shortcutKey} scope="global" className="!static !pl-1.5 !m-0" />
+            <ShortcutHint shortcutKey={shortcutKey} scope={scope || "global"} className="!static !pl-1.5 !m-0" />
           )}
         </div>
       )}
       <div className="relative">
         {shortcutKey && !label && (
-          <ShortcutHint shortcutKey={shortcutKey} scope="global" className="absolute right-3 top-1/2 -translate-y-1/2 z-30 opacity-60" />
+          <ShortcutHint shortcutKey={shortcutKey} scope={scope || "global"} className="absolute right-3 top-1/2 -translate-y-1/2 z-30 opacity-60" />
         )}
         {startIcon && (
           <span className="absolute left-0 top-1/2 flex h-full -translate-y-1/2 items-center justify-center">

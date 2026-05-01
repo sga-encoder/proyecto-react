@@ -267,6 +267,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           startIcon={props.startIcon}
           endIcon={props.endIcon}
           shortcutKey={props.shortcutKey}
+          scope={props.scope}
         />
       );
 
@@ -284,6 +285,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           error={err}
           hint={hint}
           shortcutKey={props.shortcutKey}
+          scope={props.scope}
         />
       );
 
@@ -339,6 +341,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           placeholder={props.placeholder}
           defaultDate={fValue ?? props.value}
           shortcutKey={props.shortcutKey}
+          scope={props.scope}
           onChange={
             props.onChange ??
             ((_dates, str) => setField?.(str))

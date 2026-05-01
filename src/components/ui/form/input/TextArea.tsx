@@ -14,9 +14,12 @@ interface TextareaProps {
   id?: string;
   name?: string;
   shortcutKey?: string;
+  scope?: "global" | "table" | "form" | "modal" | "sidebar";
 }
 
 import ShortcutHint from "../../../common/ShortcutHint";
+import { useKeyboard } from "../../../../hooks/useKeybord";
+import { useMemo, useRef } from "react";
 
 const TextArea: React.FC<TextareaProps> = ({
   placeholder = "Enter your message", // Default placeholder
@@ -31,7 +34,29 @@ const TextArea: React.FC<TextareaProps> = ({
   id,
   name,
   shortcutKey,
+  scope,
 }) => {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const textareaShortcuts = useMemo(() => {
+    if (!shortcutKey) return {};
+    return {
+      [`focus-textarea-${shortcutKey}`]: {
+        key: shortcutKey,
+        mod: true,
+        alt: true,
+        scope: scope || ("global" as const),
+        description: `Enfocar ${label || placeholder || "área de texto"}`,
+        handler: () => {
+          textareaRef.current?.focus();
+        },
+      },
+    };
+  }, [shortcutKey, label, placeholder]);
+
+  useKeyboard({
+    shortcuts: textareaShortcuts,
+  });
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (onChange) {
       onChange(e.target.value);
@@ -54,12 +79,13 @@ const TextArea: React.FC<TextareaProps> = ({
         <div className="flex items-center gap-2 mb-1.5">
           <Label className="!mb-0">{label}</Label>
           {shortcutKey && (
-            <ShortcutHint shortcutKey={shortcutKey} scope="form" className="!static !pl-1.5 !m-0" />
+            <ShortcutHint shortcutKey={shortcutKey} scope={scope || "global"} className="!static !pl-1.5 !m-0" />
           )}
         </div>
       )}
       <div className="relative">
         <textarea
+          ref={textareaRef}
           id={id}
           name={name}
           placeholder={placeholder}
