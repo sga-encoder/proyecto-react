@@ -30,8 +30,13 @@ export class BaseUserService<T, TCreate = Partial<T>>
             });
             return response.data.data;
         } catch (error) {
-            console.error(`[${this.apiUrl}] Error al obtener lista:`, error);
-            return [];
+            if (axios.isAxiosError(error)) {
+                const serverMessage = error.response?.data?.message || error.message;
+                console.error(`[${this.apiUrl}] Error al obtener lista:`, serverMessage);
+                throw error;
+            }
+            console.error(`[${this.apiUrl}] Error desconocido:`, error);
+            throw error;
         }
     }
 
@@ -43,8 +48,13 @@ export class BaseUserService<T, TCreate = Partial<T>>
             );
             return response.data.data;
         } catch (error) {
-            console.error(`[${this.apiUrl}] Error al obtener por id ${id}:`, error);
-            return null;
+            if (axios.isAxiosError(error)) {
+                const serverMessage = error.response?.data?.message || error.message;
+                console.error(`[${this.apiUrl}] Error al obtener por id ${id}:`, serverMessage);
+                throw error;
+            }
+            console.error(`[${this.apiUrl}] Error desconocido:`, error);
+            throw error;
         }
     }
 
@@ -55,8 +65,13 @@ export class BaseUserService<T, TCreate = Partial<T>>
             });
             return response.data;
         } catch (error) {
-            console.error(`[${this.apiUrl}] Error al crear:`, error);
-            return null;
+            if (axios.isAxiosError(error)) {
+                const serverMessage = error.response?.data?.message || error.message;
+                console.error(`[${this.apiUrl}] Error al crear:`, serverMessage);
+                throw error;
+            }
+            console.error(`[${this.apiUrl}] Error desconocido:`, error);
+            throw error;
         }
     }
 
@@ -69,8 +84,13 @@ export class BaseUserService<T, TCreate = Partial<T>>
             );
             return response.data;
         } catch (error) {
-            console.error(`[${this.apiUrl}] Error al actualizar ${id}:`, error);
-            return null;
+            if (axios.isAxiosError(error)) {
+                const serverMessage = error.response?.data?.message || error.message;
+                console.error(`[${this.apiUrl}] Error al actualizar ${id}:`, serverMessage);
+                throw error;
+            }
+            console.error(`[${this.apiUrl}] Error desconocido:`, error);
+            throw error;
         }
     }
 
@@ -81,8 +101,13 @@ export class BaseUserService<T, TCreate = Partial<T>>
             });
             return true;
         } catch (error) {
-            console.error(`[${this.apiUrl}] Error al eliminar ${id}:`, error);
-            return false;
+            if (axios.isAxiosError(error)) {
+                const serverMessage = error.response?.data?.message || error.message;
+                console.error(`[${this.apiUrl}] Error al eliminar ${id}:`, serverMessage);
+                throw error;
+            }
+            console.error(`[${this.apiUrl}] Error desconocido:`, error);
+            throw error;
         }
     }
 }

@@ -20,10 +20,12 @@ import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Example/Dashboard/Home";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ManagementUser from "./pages/Management/User";
+import { Toaster } from "./components/ui/toast/Toaster";
 
 export default function App() {
   return (
     <>
+      <Toaster />
       <Router>
         <ScrollToTop />
         <Routes>

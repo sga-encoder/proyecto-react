@@ -5,6 +5,7 @@ import * as Yup from "yup";
 import { userService } from "../../../../services/Users/userService";
 import { RegisterStudent } from "../../../../models/Users/Student";
 import { RegisterTeacher } from "../../../../models/Users/Teacher";
+import { toast } from "../../../ui/toast/Toaster";
 
 interface CreateUpdateUserFormProps {
   data?: any; // Data for update mode
@@ -200,11 +201,13 @@ const CreateUpdateUserForm: React.FC<CreateUpdateUserFormProps> = ({ data, onSuc
       }
 
       if (response) {
-        console.log("Operación exitosa:", response);
+        toast.success(isUpdate ? "Usuario actualizado correctamente" : "Usuario creado correctamente");
         onSuccess?.();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error al procesar el usuario:", error);
+      const errorMessage = error.response?.data?.message || "Error al procesar el usuario";
+      toast.error(errorMessage);
     }
   };
 
