@@ -21,6 +21,8 @@ import Home from "./pages/Example/Dashboard/Home";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ManagementUser from "./pages/Management/User";
 import { Toaster } from "./components/ui/toast/Toaster";
+import AcademicCareers from "./pages/Academic/Careers";
+import AcademicSemesters from "./pages/Academic/Semesters";
 
 export default function App() {
   return (
@@ -35,6 +37,8 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route index path="/management/users" element={<ManagementUser />} />
+              <Route index path="/academic/careers" element={<AcademicCareers />} />
+              <Route index path="/academic/semesters" element={<AcademicSemesters />} />
             </Route>
           </Route>
           <Route element={<AppLayout />}>

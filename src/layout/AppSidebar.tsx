@@ -14,11 +14,19 @@ type NavItem = {
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-const navItems: NavItem[] = [
+const gestionItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Gestion",
     subItems: [{ name: "Usuarios", path: "/management/users", pro: false }],
+  },
+   {
+    icon: <GridIcon />,
+    name: "Academico",
+    subItems: [
+      { name: "Carreras", path: "/academic/careers", pro: false },
+      { name: "Semestres", path: "/academic/semesters", pro: false },
+    ],
   }
 ];
 
@@ -76,7 +84,7 @@ const AppSidebar: React.FC = () => {
       <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
-            <SectionSideBar items={navItems} title="Menu" />
+            <SectionSideBar items={gestionItems} title="Menu" />
           </div>
         </nav>
       </div>
