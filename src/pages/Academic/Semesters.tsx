@@ -104,10 +104,10 @@ export default function AcademicSemesters() {
     }
 
     const confirmStatusChange = useCallback(async () => {
-        if (!statusModal.semester) return;
+        if (!statusModal.item) return;
         try {
-            const newStatus = !statusModal.semester.is_active;
-            await semesterService.update(statusModal.semester.id, { is_active: newStatus } as any);
+            const newStatus = !statusModal.item.is_active;
+            await semesterService.update(statusModal.item.id, { is_active: newStatus } as any);
             dispatch({ type: "CLOSE_STATUS_MODAL" });
             toast.success(`Semestre ${newStatus ? "activado" : "desactivado"} correctamente`);
             fetchData();
@@ -116,12 +116,12 @@ export default function AcademicSemesters() {
             const errorMessage = error.response?.data?.message || "Error al cambiar el estado";
             toast.error(errorMessage);
         }
-    }, [statusModal.semester, fetchData]);
+    }, [statusModal.item, fetchData]);
 
     const confirmDelete = useCallback(async () => {
-        if (!deleteModal.semester) return;
+        if (!deleteModal.item) return;
         try {
-            await semesterService.delete(deleteModal.semester.id);
+            await semesterService.delete(deleteModal.item.id);
             dispatch({ type: "CLOSE_DELETE_MODAL" });
             toast.success("Semestre eliminado correctamente");
             fetchData();
@@ -130,7 +130,7 @@ export default function AcademicSemesters() {
             const errorMessage = error.response?.data?.message || "Error al eliminar";
             toast.error(errorMessage);
         }
-    }, [deleteModal.semester, fetchData]);
+    }, [deleteModal.item, fetchData]);
 
     const handleView = () => {
         console.log(" ver usuario")
@@ -263,7 +263,7 @@ export default function AcademicSemesters() {
                     isOpen={createModal.isOpen}
                     onClose={useCallback(() => dispatch({ type: "CLOSE_CREATE_MODAL" }), [])}
                     onSuccess={fetchData}
-                    data={createModal.selectedSemester}
+                    data={createModal.selectedItem}
                 />
 
                 <ActionModal
@@ -271,33 +271,33 @@ export default function AcademicSemesters() {
                     onClose={useCallback(() => dispatch({ type: "CLOSE_STATUS_MODAL" }), [])}
                     onConfirm={confirmStatusChange}
                     icon={
-                        <div className={`w-12 h-12 flex items-center justify-center rounded-full ${statusModal.semester?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>
+                        <div className={`w-12 h-12 flex items-center justify-center rounded-full ${statusModal.item?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>
                         <AlertIcon className="w-6 h-6" />
                         </div>
                     }
-                    title={statusModal.semester?.is_active ? "Desactivar Semestre" : "Activar Semestre"}
-                    question={`¿Estás seguro de que deseas ${statusModal.semester?.is_active ? "desactivar" : "activar"} este semestre?`}
-                    description={statusModal.semester?.is_active
-                        ? "El semestre ya no podrá ser utilizado en la plataforma hasta que sea activado nuevamente."
-                        : "El semestre podrá ser utilizado en la plataforma inmediatamente."}
+                    title={statusModal.item?.is_active ? "Desactivar Semestre" : "Activar Semestre"}
+                    question={`¿Estás seguro de que deseas ${statusModal.item?.is_active ? "desactivar" : "activar"} este semestre?`}
+                    description={statusModal.item?.is_active
+                        ? "El semestre ya no podrá ser utilizada en la plataforma hasta que sea activada nuevamente."
+                        : "El semestre podrá ser utilizada en la plataforma inmediatamente."}
                     data={
                         <div className="space-y-3">
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-gray-500 dark:text-gray-400">Nombre</span>
                                 <span className="font-medium text-gray-800 dark:text-white/90">
-                                    {statusModal.semester?.name}
+                                    {statusModal.item?.name}
                                 </span>
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-gray-500 dark:text-gray-400">Código</span>
                                 <span className="font-medium text-gray-800 dark:text-white/90">
-                                    {statusModal.semester?.code}
+                                    {statusModal.item?.code}
                                 </span>
                             </div>
                         </div>
                     }
-                    confirmLabel={statusModal.semester?.is_active ? "Desactivar" : "Activar"}
-                    variant={statusModal.semester?.is_active ? "danger" : "primary"}
+                    confirmLabel={statusModal.item?.is_active ? "Desactivar" : "Activar"}
+                    variant={statusModal.item?.is_active ? "danger" : "primary"}
                 />
 
                 <ActionModal
@@ -310,7 +310,7 @@ export default function AcademicSemesters() {
                         </div>
                     }
                     title="Eliminar Semestre"
-                    question={`¿Estás seguro de que deseas eliminar el semestre "${deleteModal.semester?.name}"?`}
+                    question={`¿Estás seguro de que deseas eliminar el semestre "${deleteModal.item?.name}"?`}
                     description="Esta acción no se puede deshacer y se eliminarán todos los datos asociados."
                     confirmLabel="Eliminar"
                     variant="danger"

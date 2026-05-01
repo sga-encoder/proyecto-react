@@ -1,93 +1,26 @@
 import { Student, RegisterStudent } from "../../models/Users/Student";
 import { Teacher, RegisterTeacher } from "../../models/Users/Teacher";
+import { createBaseReducer, BaseState, BaseAction } from "../BaseReducer";
 
-export type FilterState = {
+export type UserFilterState = {
   search: string;
   role: string;
   status: string;
 };
 
-export type UserState = {
-  data: (Student | Teacher)[];
-  filters: FilterState;
-  createModal: {
-    isOpen: boolean;
-    selectedUser: RegisterStudent | RegisterTeacher | null;
-  };
-  statusModal: {
-    isOpen: boolean;
-    user: Student | Teacher | null;
-  };
+type UserType = Student | Teacher;
+type UserCreateType = RegisterStudent | RegisterTeacher;
+
+export type UserState = BaseState<UserType, UserCreateType, UserFilterState>;
+export type UserAction = BaseAction<UserType, UserCreateType, UserFilterState>;
+
+export const initialFilters: UserFilterState = {
+  search: "",
+  role: "",
+  status: "",
 };
 
-export type UserAction =
-  | { type: "SET_DATA"; payload: (Student | Teacher)[] }
-  | { type: "SET_FILTER"; field: keyof FilterState; value: string }
-  | { type: "RESET_FILTERS" }
-  | { type: "OPEN_CREATE_MODAL"; payload?: RegisterStudent | RegisterTeacher | null }
-  | { type: "CLOSE_CREATE_MODAL" }
-  | { type: "OPEN_STATUS_MODAL"; payload: Student | Teacher }
-  | { type: "CLOSE_STATUS_MODAL" };
+const { initialState, reducer } = createBaseReducer<UserType, UserCreateType, UserFilterState>(initialFilters);
 
-export const initialUserState: UserState = {
-  data: [],
-  filters: {
-    search: "",
-    role: "",
-    status: "",
-  },
-  createModal: {
-    isOpen: false,
-    selectedUser: null,
-  },
-  statusModal: {
-    isOpen: false,
-    user: null,
-  },
-};
-
-export function userReducer(state: UserState, action: UserAction): UserState {
-  switch (action.type) {
-    case "SET_DATA":
-      return { ...state, data: action.payload };
-    
-    case "SET_FILTER":
-      return {
-        ...state,
-        filters: { ...state.filters, [action.field]: action.value },
-      };
-    
-    case "RESET_FILTERS":
-      return {
-        ...state,
-        filters: initialUserState.filters,
-      };
-    
-    case "OPEN_CREATE_MODAL":
-      return {
-        ...state,
-        createModal: { isOpen: true, selectedUser: action.payload ?? null },
-      };
-    
-    case "CLOSE_CREATE_MODAL":
-      return {
-        ...state,
-        createModal: { ...state.createModal, isOpen: false },
-      };
-    
-    case "OPEN_STATUS_MODAL":
-      return {
-        ...state,
-        statusModal: { isOpen: true, user: action.payload },
-      };
-    
-    case "CLOSE_STATUS_MODAL":
-      return {
-        ...state,
-        statusModal: { ...state.statusModal, isOpen: false },
-      };
-    
-    default:
-      return state;
-  }
-}
+export const initialUserState = initialState;
+export const userReducer = reducer;

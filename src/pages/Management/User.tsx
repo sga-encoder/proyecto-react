@@ -128,10 +128,10 @@ export default function ManagementUser() {
   }
 
   const confirmStatusChange = useCallback(async () => {
-    if (!statusModal.user) return;
+    if (!statusModal.item) return;
     try {
-      const newStatus = !statusModal.user.is_active;
-      await userService.update(statusModal.user.id, { is_active: newStatus } as any);
+      const newStatus = !statusModal.item.is_active;
+      await userService.update(statusModal.item.id, { is_active: newStatus } as any);
       dispatch({ type: "CLOSE_STATUS_MODAL" });
       toast.success(`Usuario ${newStatus ? "activado" : "desactivado"} correctamente`);
       fetchData();
@@ -140,7 +140,7 @@ export default function ManagementUser() {
       const errorMessage = error.response?.data?.message || "Error al cambiar el estado del usuario";
       toast.error(errorMessage);
     }
-  }, [statusModal.user, fetchData]);
+  }, [statusModal.item, fetchData]);
 
   const handleView = () => {
     console.log(" ver usuario")
@@ -276,37 +276,37 @@ export default function ManagementUser() {
           isOpen={createModal.isOpen}
           onClose={useCallback(() => dispatch({ type: "CLOSE_CREATE_MODAL" }), [])}
           onSuccess={fetchData}
-          data={createModal.selectedUser}
+          data={createModal.selectedItem}
         />
 
         <ActionModal
           isOpen={statusModal.isOpen}
           onClose={useCallback(() => dispatch({ type: "CLOSE_STATUS_MODAL" }), [])}
           onConfirm={confirmStatusChange}
-          icon={<UserAvatar seed={statusModal.user?.email || ""} />}
-          title={statusModal.user?.is_active ? "Desactivar Usuario" : "Activar Usuario"}
-          question={`¿Estás seguro de que deseas ${statusModal.user?.is_active ? "desactivar" : "activar"} a este usuario?`}
-          description={statusModal.user?.is_active 
-            ? "El usuario ya no podrá iniciar sesión en la plataforma hasta que sea activado nuevamente."
+          icon={<UserAvatar seed={statusModal.item?.email || ""} />}
+          title={statusModal.item?.is_active ? "Desactivar Usuario" : "Activar Usuario"}
+          question={`¿Estás seguro de que deseas ${statusModal.item?.is_active ? "desactivar" : "activar"} a este usuario?`}
+          description={statusModal.item?.is_active 
+            ? "El usuario ya no podrá iniciar sesión en la plataforma hasta que sea activada nuevamente."
             : "El usuario recuperará el acceso a la plataforma inmediatamente."}
           data={
             <div className="space-y-3">
               <div className="flex justify-between items-center text-sm">
                 <span className="text-gray-500 dark:text-gray-400">Usuario</span>
                 <span className="font-medium text-gray-800 dark:text-white/90">
-                  {statusModal.user?.profile.first_name} {statusModal.user?.profile.last_name}
+                  {statusModal.item?.profile.first_name} {statusModal.item?.profile.last_name}
                 </span>
               </div>
               <div className="flex justify-between items-center text-sm">
                 <span className="text-gray-500 dark:text-gray-400">Rol</span>
                 <span className="font-medium text-gray-800 dark:text-white/90 capitalize">
-                  {statusModal.user?.role.toLowerCase()}
+                  {statusModal.item?.role.toLowerCase()}
                 </span>
               </div>
             </div>
           }
-          confirmLabel={statusModal.user?.is_active ? "Desactivar" : "Activar"}
-          variant={statusModal.user?.is_active ? "danger" : "primary"}
+          confirmLabel={statusModal.item?.is_active ? "Desactivar" : "Activar"}
+          variant={statusModal.item?.is_active ? "danger" : "primary"}
         />
       </div>
     </div>

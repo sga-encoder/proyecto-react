@@ -94,10 +94,10 @@ export default function AcademicCareers() {
   }
 
   const confirmStatusChange = useCallback(async () => {
-    if (!statusModal.career) return;
+    if (!statusModal.item) return;
     try {
-      const newStatus = !statusModal.career.is_active;
-      await careerService.update(statusModal.career.id, { is_active: newStatus } as any);
+      const newStatus = !statusModal.item.is_active;
+      await careerService.update(statusModal.item.id, { is_active: newStatus } as any);
       dispatch({ type: "CLOSE_STATUS_MODAL" });
       toast.success(`Carrera ${newStatus ? "activada" : "desactivada"} correctamente`);
       fetchData();
@@ -231,7 +231,7 @@ export default function AcademicCareers() {
           isOpen={createModal.isOpen}
           onClose={useCallback(() => dispatch({ type: "CLOSE_CREATE_MODAL" }), [])}
           onSuccess={fetchData}
-          data={createModal.selectedCareer}
+          data={createModal.selectedItem}
         />
 
         <ActionModal
@@ -239,13 +239,13 @@ export default function AcademicCareers() {
           onClose={useCallback(() => dispatch({ type: "CLOSE_STATUS_MODAL" }), [])}
           onConfirm={confirmStatusChange}
           icon={
-            <div className={`w-12 h-12 flex items-center justify-center rounded-full ${statusModal.career?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>
+            <div className={`w-12 h-12 flex items-center justify-center rounded-full ${statusModal.item?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>
               <AlertIcon className="w-6 h-6" />
             </div>
           }
-          title={statusModal.career?.is_active ? "Desactivar Carrera" : "Activar Carrera"}
-          question={`¿Estás seguro de que deseas ${statusModal.career?.is_active ? "desactivar" : "activar"} a esta carrera?`}
-          description={statusModal.career?.is_active
+          title={statusModal.item?.is_active ? "Desactivar Carrera" : "Activar Carrera"}
+          question={`¿Estás seguro de que deseas ${statusModal.item?.is_active ? "desactivar" : "activar"} a esta carrera?`}
+          description={statusModal.item?.is_active
             ? "La carrera ya no podrá ser utilizada en la plataforma hasta que sea activada nuevamente."
             : "La carrera podrá ser utilizada en la plataforma inmediatamente."}
           data={
@@ -253,7 +253,7 @@ export default function AcademicCareers() {
               <div className="flex justify-between items-center text-sm">
                 <span className="text-gray-500 dark:text-gray-400">Nombre</span>
                 <span className="font-medium text-gray-800 dark:text-white/90">
-                  {statusModal.career?.name}
+                  {statusModal.item?.name}
                 </span>
               </div>
             </div>
