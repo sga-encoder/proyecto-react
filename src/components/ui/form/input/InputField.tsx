@@ -94,6 +94,9 @@ const Input: FC<InputProps> = ({
         </div>
       )}
       <div className="relative">
+        {shortcutKey && !label && (
+          <ShortcutHint shortcutKey={shortcutKey} scope="global" className="absolute right-3 top-1/2 -translate-y-1/2 z-30 opacity-60" />
+        )}
         {startIcon && (
           <span className="absolute left-0 top-1/2 flex h-full -translate-y-1/2 items-center justify-center">
             {startIcon}

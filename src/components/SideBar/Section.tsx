@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSidebar } from "../../context/SidebarContext";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ChevronDownIcon, HorizontaLDots } from "../../icons";
@@ -10,7 +10,8 @@ type NavItem = {
   name: string;
   icon: React.ReactNode;
   path?: string;
-  subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
+  subItems?: { name: string; path: string; pro?: boolean; new?: boolean; _shortcutKey?: string }[];
+  _shortcutKey?: string;
 };
 
 interface SectionSideBarProps {
@@ -41,7 +42,7 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
     if (!found) {
       setOpenSubmenuIndex(null);
     }
-  }, [location.pathname]);
+  }, [location.pathname, items]);
 
   // Calcular altura del submenu
   useEffect(() => {
@@ -56,23 +57,25 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
     }
   }, [openSubmenuIndex]);
 
-  const handleSubmenuToggle = (index: number) => {
-    setOpenSubmenuIndex(openSubmenuIndex === index ? null : index);
-  };
+  const handleSubmenuToggle = useCallback((index: number) => {
+    setOpenSubmenuIndex((prev) => (prev === index ? null : index));
+  }, []);
 
   const navigate = useNavigate();
   const isActivated = isExpanded || isHovered || isMobileOpen;
 
-  const sidebarShortcuts = useMemo(() => {
+  const { sidebarShortcuts, processedItems } = useMemo(() => {
     const sc: Record<string, any> = {};
     const keys = "1234567890abcdefghijklmnopqrstuvwxyz".split("");
     let keyIdx = 0;
 
-    items.forEach((nav, navIdx) => {
+    const newItems = items.map((nav, navIdx) => {
+      const navWithKey = { ...nav };
+      
       if (nav.subItems) {
         // Asignar al main item para abrir/cerrar
         const currentKey = keys[keyIdx++];
-        (nav as any)._shortcutKey = currentKey;
+        navWithKey._shortcutKey = currentKey;
         sc[`sidebar-nav-${navIdx}`] = {
            key: currentKey,
            mod: true,
@@ -83,9 +86,10 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
         };
         
         // Asignar a los subitems
-        nav.subItems.forEach((subItem, subIdx) => {
+        navWithKey.subItems = nav.subItems.map((subItem, subIdx) => {
            const subKey = keys[keyIdx++];
-           (subItem as any)._shortcutKey = subKey;
+           const subItemWithKey = { ...subItem };
+           subItemWithKey._shortcutKey = subKey;
            sc[`sidebar-sub-${navIdx}-${subIdx}`] = {
              key: subKey,
              mod: true,
@@ -93,16 +97,15 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
              scope: "sidebar" as const,
              description: `Ir a ${subItem.name}`,
              handler: () => {
-               if (openSubmenuIndex !== navIdx) {
-                 setOpenSubmenuIndex(navIdx);
-               }
+               setOpenSubmenuIndex(navIdx);
                navigate(subItem.path);
              }
            };
+           return subItemWithKey;
         });
       } else if (nav.path) {
         const currentKey = keys[keyIdx++];
-        (nav as any)._shortcutKey = currentKey;
+        navWithKey._shortcutKey = currentKey;
         sc[`sidebar-nav-${navIdx}`] = {
            key: currentKey,
            mod: true,
@@ -112,9 +115,11 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
            handler: () => navigate(nav.path!)
         };
       }
+      return navWithKey;
     });
-    return sc;
-  }, [items, handleSubmenuToggle, navigate, openSubmenuIndex]);
+
+    return { sidebarShortcuts: sc, processedItems: newItems };
+  }, [items, handleSubmenuToggle, navigate]);
 
   useKeyboard({
     activateScope: isActivated ? "sidebar" : undefined,
@@ -123,7 +128,7 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
 
   const renderMenuItems = () => (
     <ul className="flex flex-col gap-4">
-      {items.map((nav, index) => (
+      {processedItems.map((nav, index) => (
         <li key={nav.name}>
           {nav.subItems ? (
             <button
@@ -150,8 +155,8 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
               {(isExpanded || isHovered || isMobileOpen) && (
                 <span className="menu-item-text flex items-center gap-2">
                   {nav.name}
-                  {(nav as any)._shortcutKey && (
-                    <ShortcutHint shortcutKey={(nav as any)._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                  {nav._shortcutKey && (
+                    <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
                   )}
                 </span>
               )}
@@ -185,8 +190,8 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                 {(isExpanded || isHovered || isMobileOpen) && (
                   <span className="menu-item-text flex items-center gap-2">
                     {nav.name}
-                    {(nav as any)._shortcutKey && (
-                      <ShortcutHint shortcutKey={(nav as any)._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                    {nav._shortcutKey && (
+                      <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
                     )}
                   </span>
                 )}
@@ -219,8 +224,8 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                     >
                       <span className="flex items-center gap-2">
                         {subItem.name}
-                        {(subItem as any)._shortcutKey && (
-                          <ShortcutHint shortcutKey={(subItem as any)._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                        {subItem._shortcutKey && (
+                          <ShortcutHint shortcutKey={subItem._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
                         )}
                       </span>
                       <span className="flex items-center gap-1 ml-auto">

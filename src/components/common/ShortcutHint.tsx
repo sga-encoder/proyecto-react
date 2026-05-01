@@ -3,7 +3,7 @@ import { useKeyboardContext } from "../../context/KeyboardContext";
 
 interface ShortcutHintProps {
   shortcutKey: string;
-  scope?: "global" | "table" | "form" | "modal";
+  scope?: "global" | "table" | "form" | "modal" | "sidebar";
   className?: string;
 }
 

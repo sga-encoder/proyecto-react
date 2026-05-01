@@ -13,7 +13,7 @@ import {
 // Tipos
 // ─────────────────────────────────────────────
  
-type Scope = "global" | "table" | "form" | "modal";
+type Scope = "global" | "table" | "form" | "modal" | "sidebar";
  
 interface ShortcutDefinition {
   key: string;         // "e", "1", "enter", "escape"
@@ -89,20 +89,31 @@ export const KeyboardProvider = ({ children }: { children: ReactNode }) => {
  
   // ── Registrar un atajo ──────────────────────
   const register = useCallback((id: string, shortcut: ShortcutDefinition) => {
-    shortcutsRef.current.set(id, shortcut);
-    setShortcuts(new Map(shortcutsRef.current)); // actualiza el estado para el overlay
+    const existing = shortcutsRef.current.get(id);
+    // Solo actualizamos si es nuevo o si cambió alguna propiedad relevante para el overlay
+    if (!existing || 
+        existing.key !== shortcut.key || 
+        existing.scope !== shortcut.scope || 
+        existing.description !== shortcut.description) {
+      shortcutsRef.current.set(id, shortcut);
+      setShortcuts(new Map(shortcutsRef.current));
+    } else {
+      // Si solo cambió el handler, lo actualizamos en la ref sin disparar re-render
+      shortcutsRef.current.set(id, shortcut);
+    }
   }, []);
  
   // ── Desregistrar un atajo ───────────────────
   const unregister = useCallback((id: string) => {
-    shortcutsRef.current.delete(id);
-    setShortcuts(new Map(shortcutsRef.current));
+    if (shortcutsRef.current.has(id)) {
+      shortcutsRef.current.delete(id);
+      setShortcuts(new Map(shortcutsRef.current));
+    }
   }, []);
  
   // ── Listener global — UN SOLO useEffect ────
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      console.log(`[KeyEvent] key: ${e.key}, code: ${e.code}, ctrl: ${e.ctrlKey}, alt: ${e.altKey}, meta: ${e.metaKey}`);
       const isModPressed = e.ctrlKey || e.metaKey;
       const isAltPressed = e.altKey;
 
@@ -128,10 +139,9 @@ export const KeyboardProvider = ({ children }: { children: ReactNode }) => {
       // Si el usuario está escribiendo y no usa la combinación, no hacemos nada
       if (isTyping && !isModAndAlt) return;
 
-      console.log(`[Eval] Atajos registrados:`, Array.from(shortcutsRef.current.keys()));
- 
+
       // Buscamos el primer atajo que coincida con la tecla + scope actual
-      for (const [id, shortcut] of shortcutsRef.current) {
+      for (const [_, shortcut] of shortcutsRef.current) {
         const targetKey = shortcut.key.toLowerCase();
         const pressedKey = e.key.toLowerCase();
         const pressedCode = e.code.toLowerCase();
@@ -157,7 +167,6 @@ export const KeyboardProvider = ({ children }: { children: ReactNode }) => {
         const scopeMatch = shortcut.scope === "global" || shortcut.scope === activeScope;
  
         if (keyMatch && modMatch && shiftMatch && scopeMatch) {
-          console.log(`Ejecutando atajo: ${id}`);
           e.preventDefault();
           shortcut.handler();
           return; // Solo ejecutamos el primero que coincida

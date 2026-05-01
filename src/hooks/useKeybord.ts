@@ -5,7 +5,7 @@ import { useKeyboardContext } from "../context/KeyboardContext";
 // Tipos
 // ─────────────────────────────────────────────
 
-type Scope = "global" | "table" | "form" | "modal";
+type Scope = "global" | "table" | "form" | "modal" | "sidebar";
 
 interface ShortcutConfig {
   key: string;
@@ -74,7 +74,7 @@ interface UseKeyboardOptions {
  *   });
  */
 export const useKeyboard = ({ shortcuts, activateScope }: UseKeyboardOptions) => {
-  const { register, unregister, pushScope, popScope, setScope } = useKeyboardContext();
+  const { register, unregister, pushScope, popScope } = useKeyboardContext();
 
   const activateThisScope = useCallback(() => {
     if (activateScope) pushScope(activateScope);
@@ -92,33 +92,51 @@ export const useKeyboard = ({ shortcuts, activateScope }: UseKeyboardOptions) =>
     }
   }, [activateScope, pushScope, popScope]);
 
-  // Actualizamos permanentemente una ref con la versión más reciente de shortcuts
-  // para evitar re-renders por objetos inline
   const shortcutsRef = useRef(shortcuts);
   useEffect(() => {
     shortcutsRef.current = shortcuts;
   }, [shortcuts]);
 
+  // Usamos una ref para guardar los IDs registrados y evitar unregister/register constantes
+  const registeredIdsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
-    // Registrar todos repensando el lifecycle. Si los shortcuts en el config cambian (por ej: data se carga), debemos re-registrar
-    const currentShortcuts = shortcuts;
-    Object.entries(currentShortcuts).forEach(([id, config]) => {
-      // Modificamos el handler para que siempre use la versión más nueva desde la ref
+    // const currentShortcutIds = Object.keys(shortcuts);
+    const registeredIds = registeredIdsRef.current;
+
+    // 1. Eliminar los que ya no están en el objeto actual
+    registeredIds.forEach((id) => {
+      if (!shortcuts[id]) {
+        unregister(id);
+        registeredIds.delete(id);
+      }
+    });
+
+    // 2. Registrar o actualizar los actuales
+    Object.entries(shortcuts).forEach(([id, config]) => {
       register(id, {
         ...config,
         handler: () => {
+          // Siempre usamos la versión más reciente de la ref
           shortcutsRef.current[id]?.handler();
         }
       });
+      registeredIds.add(id);
     });
 
-    // Limpiar cuando cambian los atajos (o se desmonta)
+    // Nota: El cleanup solo debería actuar al desmontar el componente realmente
+    // o si queremos una limpieza total, pero aquí confiamos en el diffing anterior
+  }, [shortcuts, register, unregister]);
+
+  // Cleanup al desmontar
+  useEffect(() => {
     return () => {
-      Object.keys(currentShortcuts).forEach((id) => {
+      registeredIdsRef.current.forEach((id) => {
         unregister(id);
       });
+      registeredIdsRef.current.clear();
     };
-  }, [shortcuts, register, unregister]);
+  }, [unregister]);
 
   return { activateThisScope, deactivateThisScope };
 };
