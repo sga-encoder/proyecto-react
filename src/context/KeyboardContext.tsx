@@ -140,14 +140,14 @@ export const KeyboardProvider = ({ children }: { children: ReactNode }) => {
       if (isTyping && !isModAndAlt) return;
 
 
-      // Buscamos el primer atajo que coincida con la tecla + scope actual
+      // Buscamos atajos que coincidan
+      let fallbackGlobalShortcut: any = null;
+
       for (const [_, shortcut] of shortcutsRef.current) {
         const targetKey = shortcut.key.toLowerCase();
         const pressedKey = e.key.toLowerCase();
         const pressedCode = e.code.toLowerCase();
 
-        // Limpiamos los "key" agregando "key" al inicio (ej: targetKey='e' => 'keye')
-        // pero si ya es por ejemplo "arrowdown", no le agregamos keyArrowdow.
         const expectedLetterCode = `key${targetKey}`;
         const expectedDigitCode = `digit${targetKey}`;
         
@@ -157,25 +157,35 @@ export const KeyboardProvider = ({ children }: { children: ReactNode }) => {
           (pressedCode === targetKey);
         
         const keyMatch = pressedKey === targetKey || isLetterOrDigit;
-        
-        // Ahora TODOS los atajos (excepto 'escape' si queremos) exigen Ctrl + Alt.
         const modMatch = isModAndAlt; 
-        
         const shiftMatch = !!shortcut.shift === e.shiftKey;
  
-        // El atajo es válido si el scope es "global" o coincide con el scope activo
-        const scopeMatch = shortcut.scope === "global" || shortcut.scope === activeScope;
- 
-        if (keyMatch && modMatch && shiftMatch && scopeMatch) {
-          e.preventDefault();
-          shortcut.handler();
-          return; // Solo ejecutamos el primero que coincida
-        } // Permitir Escape globalmente sin modificadores
-        else if (e.key === "Escape" && targetKey === "escape" && (shortcut.scope === "global" || shortcut.scope === activeScope)) {
-          e.preventDefault();
-          shortcut.handler();
-          return;
+        if (keyMatch && modMatch && shiftMatch) {
+          if (shortcut.scope === activeScope) {
+            // Prioridad 1: Coincidencia exacta con el scope activo
+            e.preventDefault();
+            shortcut.handler();
+            return;
+          } else if (shortcut.scope === "global" && !fallbackGlobalShortcut) {
+            // Prioridad 2: Guardamos el global por si no hay ninguno del scope activo
+            fallbackGlobalShortcut = shortcut;
+          }
+        } else if (e.key === "Escape" && targetKey === "escape") {
+          if (shortcut.scope === activeScope) {
+            e.preventDefault();
+            shortcut.handler();
+            return;
+          } else if (shortcut.scope === "global" && !fallbackGlobalShortcut) {
+            fallbackGlobalShortcut = shortcut;
+          }
         }
+      }
+
+      // Si no encontramos nada en el scope activo, ejecutamos el global si existe
+      if (fallbackGlobalShortcut) {
+        e.preventDefault();
+        fallbackGlobalShortcut.handler();
+        return;
       }
     };
  

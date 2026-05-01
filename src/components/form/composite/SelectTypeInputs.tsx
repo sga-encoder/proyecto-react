@@ -31,6 +31,7 @@ export interface BaseInputProps {
   checked?: boolean;
   hidden?: boolean;
   shortcutKey?: string;
+  scope?: "global" | "table" | "form" | "modal" | "sidebar";
 }
 
 export interface TextInputConfig extends BaseInputProps {
@@ -50,10 +51,10 @@ export interface TextAreaInputConfig extends BaseInputProps {
 
 export interface SelectInputConfig extends BaseInputProps {
   type: "select";
-  options: { label: string; value: string }[];
+  options: { label: string; value: any }[];
   placeholder?: string;
-  onChange?: (value: string) => void;
-  defaultValue?: string;
+  onChange?: (value: any) => void;
+  defaultValue?: any;
 }
 
 export interface MultiSelectInputConfig extends BaseInputProps {
@@ -302,6 +303,8 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
     case "select":
       return (
         <Select
+          id={props.id}
+          scope={props.scope}
           label={props.label}
           options={props.options}
           placeholder={props.placeholder}
@@ -331,10 +334,11 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
     case "date":
       return (
         <DatePicker
-          id={props.id || "date-picker"}
+          id={props.id || props.name || "date-picker"}
           label={props.label}
           placeholder={props.placeholder}
           defaultDate={fValue ?? props.value}
+          shortcutKey={props.shortcutKey}
           onChange={
             props.onChange ??
             ((_dates, str) => setField?.(str))

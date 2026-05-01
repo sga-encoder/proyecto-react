@@ -196,19 +196,34 @@ const FormComponent: React.FC<FormComponentProps> = ({
       // Si el campo tiene nombre y no es oculto, le asignamos un atajo
       if (updatedField.name && !updatedField.hidden && shortcutIndex < alphabet.length) {
         const char = alphabet[shortcutIndex++];
-        sc[`field-focus-${char}-${updatedField.name}`] = {
-          key: char,
-          mod: true,
-          alt: true,
-          scope: "form" as const,
-          description: `Enfocar ${updatedField.label || updatedField.name}`,
-          handler: () => {
-            // Buscamos por id o por name
-            const el = document.getElementById(updatedField.id || "") || document.getElementsByName(updatedField.name || "")[0];
-            if (el) (el as HTMLElement).focus();
-          }
-        };
+        const fieldId = updatedField.id || updatedField.name || `field-${updatedField.name}`;
+        
+        // Aseguramos que el campo tenga el ID para que document.getElementById funcione
+        updatedField.id = fieldId;
+
+        // Solo registramos el manejador genérico si NO es un select, 
+        // ya que Select.tsx gestiona su propio foco mediante useRef de forma más segura.
+        if (updatedField.type !== 'select') {
+          sc[`field-focus-${char}-${updatedField.name}`] = {
+            key: char,
+            mod: true,
+            alt: true,
+            scope: "form" as const,
+            description: `Enfocar ${updatedField.label || updatedField.name}`,
+            handler: () => {
+              const el = document.getElementById(fieldId);
+              if (el) {
+                  (el as HTMLElement).focus();
+                  // Si es un date picker (readOnly), disparar el click para abrir el menú/calendario
+                  if ((el as HTMLInputElement).readOnly) {
+                      el.click();
+                  }
+              }
+            }
+          };
+        }
         (updatedField as any).shortcutKey = char;
+        (updatedField as any).scope = "form";
       }
       return updatedField;
     };
@@ -286,8 +301,6 @@ const FormComponent: React.FC<FormComponentProps> = ({
         <Form 
           className={`w-full ${className}`} 
           noValidate
-          onFocus={activateThisScope}
-          onClick={activateThisScope}
         >
 
           {/* ── Header ── */}

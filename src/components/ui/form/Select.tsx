@@ -2,21 +2,22 @@ import { useState } from "react";
 import Label from "./Label";
 
 interface Option {
-  value: string;
+  value: any;
   label: string;
 }
 
 interface SelectProps {
   options: Option[];
   placeholder?: string;
-  onChange?: (value: string) => void;
+  onChange?: (value: any) => void;
   className?: string;
-  defaultValue?: string;
-  value?: string;
+  defaultValue?: any;
+  value?: any;
   label?: string;
   id?: string;
   name?: string;
   shortcutKey?: string;
+  scope?: "global" | "table" | "form" | "modal" | "sidebar";
 }
 
 import { useKeyboard } from "../../../hooks/useKeybord";
@@ -34,6 +35,7 @@ const Select: React.FC<SelectProps> = ({
   id,
   name,
   shortcutKey,
+  scope,
 }) => {
   const selectRef = useRef<HTMLSelectElement>(null);
 
@@ -44,21 +46,21 @@ const Select: React.FC<SelectProps> = ({
         key: shortcutKey,
         mod: true,
         alt: true,
-        scope: "global" as const,
+        scope: scope || ("global" as const),
         description: `Enfocar ${label || placeholder || "selector"}`,
         handler: () => {
           selectRef.current?.focus();
         },
       },
     };
-  }, [shortcutKey, label, placeholder]);
+  }, [shortcutKey, label, placeholder, scope]);
 
   useKeyboard({
     shortcuts: selectShortcuts,
   });
 
   // Manage the selected value
-  const [selectedValue, setSelectedValue] = useState<string>(value ?? defaultValue);
+  const [selectedValue, setSelectedValue] = useState<any>(value ?? defaultValue);
 
   // Sync state if prop changes
   useEffect(() => {
@@ -68,9 +70,14 @@ const Select: React.FC<SelectProps> = ({
   }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setSelectedValue(value);
-    if (onChange) onChange(value); // Trigger parent handler
+    const stringValue = e.target.value;
+    
+    // Buscamos la opción original para recuperar su tipo (boolean, number, etc)
+    const selectedOption = options.find(opt => String(opt.value) === stringValue);
+    const finalValue = selectedOption ? selectedOption.value : stringValue;
+
+    setSelectedValue(finalValue);
+    if (onChange) onChange(finalValue);
   };
 
   return (
@@ -79,7 +86,7 @@ const Select: React.FC<SelectProps> = ({
         <div className="flex items-center gap-2 mb-1.5">
           <Label className="!mb-0">{label}</Label>
           {shortcutKey && (
-            <ShortcutHint shortcutKey={shortcutKey} scope="global" className="!static !pl-1.5 !m-0" />
+            <ShortcutHint shortcutKey={shortcutKey} scope={scope || "global"} className="!static !pl-1.5 !m-0" />
           )}
         </div>
       )}
