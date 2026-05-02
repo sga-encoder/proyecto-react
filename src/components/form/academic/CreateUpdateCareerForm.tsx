@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 import FormComponent, { PageConfig } from "../core/FormComponent";
 import * as Yup from "yup";
@@ -22,7 +24,7 @@ const CreateUpdateCareerForm: React.FC<CreateUpdateCareerFormProps> = ({ data, o
 
     const formPages: PageConfig[] = [
         {
-            title: "Datos de Usuario",
+            title: "Datos de la Carrera",
             sections: [
                 [
                     {

@@ -1,11 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import FormComponent, { PageConfig } from "../../core/FormComponent";
+import FormComponent, { PageConfig } from "../core/FormComponent";
 import * as Yup from "yup";
 
-import { userService } from "../../../../services/Users/userService";
-import { RegisterStudent } from "../../../../models/Users/Student";
-import { RegisterTeacher } from "../../../../models/Users/Teacher";
-import { toast } from "../../../ui/toast/Toaster";
+import { userService } from "../../../services/Users/userService";
+import { RegisterStudent } from "../../../models/Users/Student";
+import { RegisterTeacher } from "../../../models/Users/Teacher";
+import { toast } from "../../ui/toast/Toaster";
 
 interface CreateUpdateUserFormProps {
   data?: any; // Data for update mode

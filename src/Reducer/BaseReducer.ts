@@ -6,6 +6,7 @@ export type BaseFilterState = {
 
 export type BaseState<T, TSelect = T, F = BaseFilterState> = {
     data: T[];
+    filteredData: T[];
     filters: F;
     createModal: {
         isOpen: boolean;
@@ -23,6 +24,7 @@ export type BaseState<T, TSelect = T, F = BaseFilterState> = {
 
 export type BaseAction<T, TSelect = T, F = BaseFilterState> =
     | { type: "SET_DATA"; payload: T[] }
+    | { type: "SET_FILTERED_DATA"; payload: T[] }
     | { type: "SET_FILTER"; field: keyof F; value: string }
     | { type: "RESET_FILTERS" }
     | { type: "OPEN_CREATE_MODAL"; payload?: TSelect | null }
@@ -40,6 +42,7 @@ export function createBaseReducer<T, TSelect = T, F = BaseFilterState>(
 ) {
     const initialState: BaseState<T, TSelect, F> = {
         data: [],
+        filteredData: [],
         filters: initialFilters,
         createModal: { isOpen: false, selectedItem: null },
         statusModal: { isOpen: false, item: null },
@@ -53,6 +56,9 @@ export function createBaseReducer<T, TSelect = T, F = BaseFilterState>(
         switch (action.type) {
             case "SET_DATA":
                 return { ...state, data: action.payload };
+
+            case "SET_FILTERED_DATA":
+                return { ...state, filteredData: action.payload };
 
             case "SET_FILTER":
                 return {
