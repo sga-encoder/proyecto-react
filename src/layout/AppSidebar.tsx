@@ -26,6 +26,7 @@ const gestionItems: NavItem[] = [
     subItems: [
       { name: "Carreras", path: "/academic/careers", pro: false },
       { name: "Semestres", path: "/academic/semesters", pro: false },
+      { name: "Asignaturas", path: "/academic/subjects", pro: false },
     ],
   }
 ];

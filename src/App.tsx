@@ -23,6 +23,7 @@ import ManagementUser from "./pages/Management/User";
 import { Toaster } from "./components/ui/toast/Toaster";
 import AcademicCareers from "./pages/Academic/Careers";
 import AcademicSemesters from "./pages/Academic/Semesters";
+import AcademicSubjects from "./pages/Academic/Subjects";
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
               <Route index path="/management/users" element={<ManagementUser />} />
               <Route index path="/academic/careers" element={<AcademicCareers />} />
               <Route index path="/academic/semesters" element={<AcademicSemesters />} />
+              <Route index path="/academic/subjects" element={<AcademicSubjects />} />
             </Route>
           </Route>
           <Route element={<AppLayout />}>

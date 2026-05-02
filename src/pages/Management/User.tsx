@@ -17,6 +17,8 @@ export default function ManagementUser() {
   const [state, dispatch] = useReducer(userReducer, initialUserState);
   const { createModal } = state;
 
+  const entityName = "Usuario";
+
   const {
     fetchData,
     handleCreate,
@@ -28,7 +30,7 @@ export default function ManagementUser() {
     service: userService,
     dispatch,
     state,
-    entityName: "Usuario",
+    entityName: entityName,
     onLoad: true,
     customFetch: async () => {
       const students = await studentService.get();
@@ -52,6 +54,7 @@ export default function ManagementUser() {
   });
 
   const columns = useMemo(() => [
+    { label: "Código", key: "code", type: "text" as const },
     {
       label: "Usuario",
       key: "user",
@@ -61,7 +64,6 @@ export default function ManagementUser() {
         text: `${row.profile.first_name} ${row.profile.last_name}`
       })
     },
-    { label: "Código", key: "code", type: "text" as const },
     { label: "Email", key: "email", type: "text" as const },
     {
       label: "Rol",
@@ -112,9 +114,9 @@ export default function ManagementUser() {
 
   return (
     <CrudPageLayout
-      title="Gestión de Usuarios | TailAdmin"
-      description="Página de gestión de usuarios"
-      breadcrumb="Gestión De Usuarios"
+      title={`Gestión de ${entityName}`}
+      description={`Página de gestión de ${entityName}`}
+      breadcrumb={`Gestión De ${entityName}`}
       state={state}
       dispatch={dispatch}
       columns={columns}
@@ -124,7 +126,7 @@ export default function ManagementUser() {
         "code",
         (u: Student | Teacher) => `${u.profile.first_name} ${u.profile.last_name}`,
       ]}
-      searchPlaceholder="Buscar usuarios..."
+      searchPlaceholder={`Buscar ${entityName}...`}
       filterFields={[
         {
           type: "select",
@@ -152,7 +154,7 @@ export default function ManagementUser() {
       ]}
       pageActions={[
         {
-          name: "Agregar Usuario",
+          name: `Agregar ${entityName}`,
           icon: <PlusIcon className="w-4 h-4" />,
           onAction: handleCreate,
           shortcut: "A",
@@ -167,7 +169,7 @@ export default function ManagementUser() {
           data={createModal.selectedItem}
         />
       }
-      entityName="Usuario"
+      entityName={entityName}
       onConfirmStatus={confirmStatusChange}
       crudModalIcon={(item) => <UserAvatar seed={item?.email || ""} />}
       renderItemInfo={(item) => (

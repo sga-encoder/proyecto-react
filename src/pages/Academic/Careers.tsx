@@ -13,6 +13,8 @@ export default function AcademicCareers() {
   const [state, dispatch] = useReducer(careerReducer, initialCareerState);
   const { createModal } = state;
 
+  const entityName = "Carrera";
+
   const {
     fetchData,
     handleCreate,
@@ -24,7 +26,7 @@ export default function AcademicCareers() {
     service: careerService,
     dispatch,
     state,
-    entityName: "Carrera",
+    entityName: entityName,
     onLoad: true,
   });
 
@@ -71,15 +73,15 @@ export default function AcademicCareers() {
 
   return (
     <CrudPageLayout
-      title="Gestión de Carreras | TailAdmin"
-      description="Página de gestión de carreras"
-      breadcrumb="Gestión De Carreras"
+      title={`Gestión de ${entityName}`}
+      description={`Página de gestión de ${entityName}`}
+      breadcrumb={`Gestión De ${entityName}`}
       state={state}
       dispatch={dispatch}
       columns={columns}
       actions={actions}
       searchFields={["name", "code"]}
-      searchPlaceholder="Buscar carreras..."
+      searchPlaceholder={`Buscar ${entityName}...`}
       filterFields={[
         {
           type: "select",
@@ -96,7 +98,7 @@ export default function AcademicCareers() {
       ]}
       pageActions={[
         {
-          name: "Agregar Carrera",
+          name: `Agregar ${entityName}`,
           icon: <PlusIcon className="w-4 h-4" />,
           onAction: handleCreate,
           shortcut: "A",
@@ -111,7 +113,7 @@ export default function AcademicCareers() {
           data={createModal.selectedItem}
         />
       }
-      entityName="Carrera"
+      entityName={entityName}
       onConfirmStatus={confirmStatusChange}
       crudModalIcon={(item) => (
         <div className={`w-12 h-12 flex items-center justify-center rounded-full ${item?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>

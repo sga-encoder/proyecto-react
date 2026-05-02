@@ -13,6 +13,9 @@ export default function AcademicSemesters() {
   const [state, dispatch] = useReducer(semesterReducer, initialSemesterState);
   const { createModal } = state;
 
+  const entityName = "Semestre";
+
+
   const {
     fetchData,
     handleCreate,
@@ -26,7 +29,7 @@ export default function AcademicSemesters() {
     service: semesterService,
     dispatch,
     state,
-    entityName: "Semestre",
+    entityName: entityName,
     onLoad: true,
   });
 
@@ -79,15 +82,15 @@ export default function AcademicSemesters() {
 
   return (
     <CrudPageLayout
-      title="Gestión de Semestres | TailAdmin"
-      description="Página de gestión de semestres"
-      breadcrumb="Gestión De Semestres"
+      title={`Gestión de ${entityName}`}
+      description={`Página de gestión de ${entityName}`}
+      breadcrumb={`Gestión De ${entityName}`}
       state={state}
       dispatch={dispatch}
       columns={columns}
       actions={actions}
       searchFields={["name", "code"]}
-      searchPlaceholder="Buscar semestres..."
+      searchPlaceholder={`Buscar ${entityName}...`}
       filterFields={[
         {
           type: "select",
@@ -104,7 +107,7 @@ export default function AcademicSemesters() {
       ]}
       pageActions={[
         {
-          name: "Agregar Semestre",
+          name: `Agregar ${entityName}`,
           icon: <PlusIcon className="w-4 h-4" />,
           onAction: handleCreate,
           shortcut: "A",
@@ -119,7 +122,7 @@ export default function AcademicSemesters() {
           data={createModal.selectedItem}
         />
       }
-      entityName="Semestre"
+      entityName={entityName}
       onConfirmStatus={confirmStatusChange}
       onConfirmDelete={confirmDelete}
       crudModalIcon={(item) => (
