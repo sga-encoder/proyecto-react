@@ -1,12 +1,12 @@
 import { useMemo, useReducer } from "react";
-import { Semester } from "../../models/Academic/Semester";
 import { semesterService } from "../../services/Academic/SemesterService";
-import { PlusIcon, HorizontaLDots, PencilIcon, BoltIcon, EyeIcon, AlertIcon, TrashBinIcon } from "../../icons";
+import { PlusIcon, AlertIcon } from "../../icons";
 import CreateUpdateSemesterModal from "../../components/modal/academic/CreateUpdateSemesterModal";
 import { semesterReducer, initialSemesterState } from "../../Reducer/Academic/semesterReducer";
 import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
+import { getColumnsSemester, getActionsSemester } from "../../constants/academic/semesterTableConfig";
 import { ActionConfig } from "../../components/tables/TableComponent";
 
 export default function AcademicSemesters() {
@@ -33,52 +33,11 @@ export default function AcademicSemesters() {
     onLoad: true,
   });
 
-  const columns = useMemo(() => [
-    { label: "Código", key: "code", type: "text" as const },
-    { label: "Nombre", key: "name", type: "text" as const },
-    { label: "Fecha Inicio", key: "start_date", type: "date" as const },
-    { label: "Fecha Final", key: "end_date", type: "date" as const },
-    {
-      label: "Estado", key: "is_active", type: "status" as const,
-      render: (row: Semester) => ({
-        status: row.is_active,
-        textLogic: (s: boolean) => s ? "Activo" : "Inactivo",
-        statusLogic: (s: boolean) => s ? "success" : "error",
-      })
-    },
-  ], []);
+  const columns = useMemo(() => getColumnsSemester(), []);
 
-  const actions = useMemo<ActionConfig[]>(() => [
-    {
-      shortcut: "e",
-      icon: <PencilIcon />,
-      onAction: (row) => handleUpdate(row),
-    },
-    {
-      icon: <HorizontaLDots />,
-      shortcut: "o",
-      actions: [
-        {
-          name: (row) => row.is_active ? "Desactivar" : "Activar",
-          shortcut: "d",
-          icon: <BoltIcon />,
-          onAction: (row) => handleDisable(row),
-        },
-        {
-          name: "Ver",
-          shortcut: "v",
-          icon: <EyeIcon />,
-          onAction: (row) => handleView(row),
-        },
-        {
-          name: "Eliminar",
-          shortcut: "x",
-          icon: <TrashBinIcon />,
-          onAction: (row) => handleDelete(row),
-        }
-      ]
-    },
-  ], [handleUpdate, handleDisable, handleView, handleDelete]);
+  const actions = useMemo<ActionConfig[]>(() => 
+    getActionsSemester(handleUpdate, handleDisable, handleView, handleDelete), 
+  [handleUpdate, handleDisable, handleView, handleDelete]);
 
   return (
     <CrudPageLayout

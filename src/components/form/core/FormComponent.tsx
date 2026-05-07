@@ -48,6 +48,8 @@ interface FormComponentProps {
   allowPageNavigation?: boolean;
   /** Optional callback when the form is cancelled (e.g. via Escape) */
   onCancel?: () => void;
+  /** Custom components to render inside the Formik context */
+  children?: React.ReactNode;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -164,6 +166,7 @@ const FormComponent: React.FC<FormComponentProps> = ({
   initialValues: externalValues = {},
   allowPageNavigation = false,
   onCancel,
+  children,
 }) => {
   const [step, setStep] = useState(0);
   const isLast = step === pages.length - 1;
@@ -352,6 +355,7 @@ const FormComponent: React.FC<FormComponentProps> = ({
 
           {/* ── Content ── */}
           <FormSection sections={decoratedSections} />
+          {children}
 
           {/* ── Navigation ── */}
           <div

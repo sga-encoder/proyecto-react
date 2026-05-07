@@ -1,12 +1,12 @@
 import { useMemo, useReducer } from "react";
-import { Career } from "../../models/Academic/Career";
 import { careerService } from "../../services/Academic/CareerService";
-import { PlusIcon, HorizontaLDots, PencilIcon, BoltIcon, EyeIcon, AlertIcon } from "../../icons";
+import { PlusIcon, AlertIcon } from "../../icons";
 import CreateUpdateCareerModal from "../../components/modal/academic/CreateUpdateCareerModal";
 import { careerReducer, initialCareerState } from "../../Reducer/Academic/careerReducer";
 import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
+import { getColumnsCareer, getActionsCareer } from "../../constants/academic/careerTableConfig";
 import { ActionConfig } from "../../components/tables/TableComponent";
 
 export default function AcademicCareers() {
@@ -30,46 +30,11 @@ export default function AcademicCareers() {
     onLoad: true,
   });
 
-  const columns = useMemo(() => [
-    { label: "Código", key: "code", type: "text" as const },
-    { label: "Nombre", key: "name", type: "text" as const },
-    { label: "Descripción", key: "description", type: "text" as const },
-    { label: "Semestres", key: "total_semesters", type: "text" as const },
-    {
-      label: "Estado", key: "is_active", type: "status" as const,
-      render: (row: Career) => ({
-        status: row.is_active,
-        textLogic: (s: boolean) => s ? "Activo" : "Inactivo",
-        statusLogic: (s: boolean) => s ? "success" : "error",
-      })
-    },
-  ], []);
+  const columns = useMemo(() => getColumnsCareer(), []);
 
-  const actions = useMemo<ActionConfig[]>(() => [
-    {
-      shortcut: "e",
-      icon: <PencilIcon />,
-      onAction: (row) => handleUpdate(row),
-    },
-    {
-      icon: <HorizontaLDots />,
-      shortcut: "o",
-      actions: [
-        {
-          name: (row) => row.is_active ? "Desactivar" : "Activar",
-          shortcut: "d",
-          icon: <BoltIcon />,
-          onAction: (row) => handleDisable(row),
-        },
-        {
-          name: "Ver",
-          shortcut: "v",
-          icon: <EyeIcon />,
-          onAction: (row) => handleView(row),
-        }
-      ]
-    },
-  ], [handleUpdate, handleDisable, handleView]);
+  const actions = useMemo<ActionConfig[]>(() => 
+    getActionsCareer(handleUpdate, handleDisable, handleView), 
+  [handleUpdate, handleDisable, handleView]);
 
   return (
     <CrudPageLayout

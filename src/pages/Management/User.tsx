@@ -4,13 +4,14 @@ import { Teacher, RegisterTeacher } from "../../models/Users/Teacher";
 import { studentService } from "../../services/Users/studentService";
 import { teacherService } from "../../services/Users/teacherService";
 import UserAvatar from "../../components/common/UserAvatar";
-import { PlusIcon, HorizontaLDots, PencilIcon, BoltIcon, EyeIcon } from "../../icons";
+import { PlusIcon } from "../../icons";
 import CreateUpdateUserModal from "../../components/modal/management/CreateUpdateUserModal";
 import { userService } from "../../services/Users/userService";
 import { userReducer, initialUserState } from "../../Reducer/Management/userReducer";
 import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
+import { getColumnsUser, getActionsUser } from "../../constants/management/userTableConfig";
 import { ActionConfig } from "../../components/tables/TableComponent";
 
 export default function ManagementUser() {
@@ -53,64 +54,11 @@ export default function ManagementUser() {
     }
   });
 
-  const columns = useMemo(() => [
-    { label: "Código", key: "code", type: "text" as const },
-    {
-      label: "Usuario",
-      key: "user",
-      type: "imgText" as const,
-      render: (row: Student | Teacher) => ({
-        imgSrc: <UserAvatar seed={row.email} />,
-        text: `${row.profile.first_name} ${row.profile.last_name}`
-      })
-    },
-    { label: "Email", key: "email", type: "text" as const },
-    {
-      label: "Rol",
-      key: "role",
-      type: "status" as const,
-      render: (row: Student | Teacher) => ({
-        status: row.role,
-        textLogic: (s: string) => s === "STUDENT" ? "Estudiante" : s === "TEACHER" ? "Profesor" : s,
-        statusLogic: (s: string) => s === "STUDENT" ? "success" : s === "TEACHER" ? "warning" : "error",
-      })
-    },
-    { label: "Fecha de Creación", key: "created_at", type: "date" as const },
-    {
-      label: "Estado", key: "is_active", type: "status" as const,
-      render: (row: Student | Teacher) => ({
-        status: row.is_active,
-        textLogic: (s: boolean) => s ? "Activo" : "Inactivo",
-        statusLogic: (s: boolean) => s ? "success" : "error",
-      })
-    },
-  ], []);
+  const columns = useMemo(() => getColumnsUser(), []);
 
-  const actions = useMemo<ActionConfig[]>(() => [
-    {
-      shortcut: "e",
-      icon: <PencilIcon />,
-      onAction: (row) => handleUpdate(row),
-    },
-    {
-      icon: <HorizontaLDots />,
-      shortcut: "o",
-      actions: [
-        {
-          name: (row) => row.is_active ? "Desactivar" : "Activar",
-          shortcut: "d",
-          icon: <BoltIcon />,
-          onAction: (row) => handleDisable(row),
-        },
-        {
-          name: "Ver",
-          shortcut: "v",
-          icon: <EyeIcon />,
-          onAction: (row) => handleView(row),
-        }
-      ]
-    },
-  ], [handleUpdate, handleDisable, handleView]);
+  const actions = useMemo<ActionConfig[]>(() => 
+    getActionsUser(handleUpdate, handleDisable, handleView), 
+  [handleUpdate, handleDisable, handleView]);
 
   return (
     <CrudPageLayout

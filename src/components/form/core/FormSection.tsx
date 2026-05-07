@@ -56,28 +56,38 @@ const FormSection: React.FC<FormSectionProps> = ({
 
       {/* Render Rows */}
       {sections.map((row, rowIndex) => {
-        const visibleRow = row.filter((f) => !f.hidden);
-        if (visibleRow.length === 0) return null;
+        // Separate hidden inputs from layout-affecting fields
+        const visibleFields = row.filter((f) => !f.hidden && (f as any).type !== "hidden");
+        const hiddenInputs = row.filter((f) => !f.hidden && (f as any).type === "hidden");
+
+        if (visibleFields.length === 0 && hiddenInputs.length === 0) return null;
 
         return (
-          <FormGrid key={rowIndex}>
-            {visibleRow.map((field, fieldIndex) => {
-              // Full-width logic: 
-              // 1. If it's the only VISIBLE field in the row
-              // 2. Or if it's a type that normally needs full width
-              const isAlone = visibleRow.length === 1;
-              const fullWidth = isAlone || ["textarea", "dropzone", "switcher", "phone"].includes(field.type);
-              
-              return (
-                <div 
-                  key={fieldIndex} 
-                  className={fullWidth ? "md:col-span-2" : ""}
-                >
-                  <SelectTypeInputs {...(field as any)} />
-                </div>
-              );
-            })}
-          </FormGrid>
+          <React.Fragment key={rowIndex}>
+            {/* Render hidden inputs (no layout impact) */}
+            {hiddenInputs.map((field, idx) => (
+              <SelectTypeInputs key={`hidden-${idx}`} {...(field as any)} />
+            ))}
+
+            {/* Render visible fields in grid */}
+            {visibleFields.length > 0 && (
+              <FormGrid>
+                {visibleFields.map((field, fieldIndex) => {
+                  const isAlone = visibleFields.length === 1;
+                  const fullWidth = isAlone || ["textarea", "dropzone", "switcher", "phone"].includes((field as any).type);
+                  
+                  return (
+                    <div 
+                      key={fieldIndex} 
+                      className={fullWidth ? "md:col-span-2" : ""}
+                    >
+                      <SelectTypeInputs {...(field as any)} />
+                    </div>
+                  );
+                })}
+              </FormGrid>
+            )}
+          </React.Fragment>
         );
       })}
     </div>

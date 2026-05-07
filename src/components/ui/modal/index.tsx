@@ -1,5 +1,6 @@
 import { Dialog, DialogPanel, Transition, TransitionChild } from "@headlessui/react";
 import React, { Fragment } from "react";
+import Button from "../button/Button";
 
 interface ModalProps {
   isOpen: boolean;
@@ -22,8 +23,11 @@ export const Modal: React.FC<ModalProps> = ({
     ? "w-full h-full"
     : "relative w-full rounded-3xl bg-white dark:bg-gray-900 shadow-theme-xl";
 
+  // Garantizar que isOpen es un booleano válido
+  const showModal = Boolean(isOpen);
+
   return (
-    <Transition show={isOpen} as={Fragment}>
+    <Transition show={showModal} as={Fragment}>
       <Dialog onClose={onClose} className="relative z-99999">
         {/* Backdrop with fade and blur */}
         {!isFullscreen && (
@@ -55,9 +59,11 @@ export const Modal: React.FC<ModalProps> = ({
               className={`${contentClasses} ${className} transition-all duration-300 ease-in-out`}
             >
               {showCloseButton && (
-                <button
+                <Button
                   onClick={onClose}
-                  className="absolute right-3 top-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full bg-gray-100 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white sm:right-6 sm:top-6 sm:h-11 sm:w-11"
+                  variant="outline"
+                  className="absolute right-3 top-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full p-0"
+                  aria-label="Cerrar"
                 >
                   <svg
                     width="24"
@@ -73,7 +79,7 @@ export const Modal: React.FC<ModalProps> = ({
                       fill="currentColor"
                     />
                   </svg>
-                </button>
+                </Button>
               )}
               <div>{children}</div>
             </DialogPanel>

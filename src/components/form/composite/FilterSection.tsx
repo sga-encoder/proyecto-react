@@ -25,6 +25,7 @@ export interface FilterActionConfig {
   actions?: FilterActionConfig[];
   shortcut?: string;
   variant?: "primary" | "outline" | "danger" | "warning";
+  disabled?: boolean | ((values: Record<string, any>) => boolean);
 }
 
 interface FilterSectionProps {
@@ -58,6 +59,7 @@ interface FilterSectionProps {
 const ActionButton: React.FC<{ action: FilterActionConfig; filterValues: Record<string, any> }> = ({ action, filterValues }) => {
   const [isOpen, setIsOpen] = useState(false);
   const actionName = typeof action.name === "function" ? action.name(filterValues) : action.name;
+  const isDisabled = typeof action.disabled === "function" ? action.disabled(filterValues) : action.disabled;
 
   if (action.actions && action.actions.length > 0) {
     return (
@@ -66,6 +68,7 @@ const ActionButton: React.FC<{ action: FilterActionConfig; filterValues: Record<
           onClick={() => setIsOpen(!isOpen)}
           variant={action.variant || "outline"}
           size="sm"
+          disabled={isDisabled}
           className={`dropdown-toggle relative flex items-center justify-center gap-2 ${isOpen ? "bg-gray-100 dark:bg-white/[0.05]" : ""}`}
           startIcon={action.icon}
           endIcon={<ChevronDownIcon className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />}
@@ -75,11 +78,13 @@ const ActionButton: React.FC<{ action: FilterActionConfig; filterValues: Record<
         </Button>
         <Dropdown isOpen={isOpen} onClose={() => setIsOpen(false)} className="w-48 z-50">
           {action.actions.map((subAction, idx) => {
-             const subActionName = typeof subAction.name === "function" ? subAction.name(filterValues) : subAction.name;
-             const subKey = subAction.shortcut || (subActionName && typeof subActionName === "string" ? subActionName.charAt(0).toLowerCase() : String(idx));
+            const subActionName = typeof subAction.name === "function" ? subAction.name(filterValues) : subAction.name;
+            const subActionDisabled = typeof subAction.disabled === "function" ? subAction.disabled(filterValues) : subAction.disabled;
+            const subKey = subAction.shortcut || (subActionName && typeof subActionName === "string" ? subActionName.charAt(0).toLowerCase() : String(idx));
              return (
               <DropdownItem
                 key={idx}
+                disabled={subActionDisabled}
                 onClick={() => {
                   if (subAction.onAction) subAction.onAction(filterValues);
                   setIsOpen(false);
@@ -108,6 +113,7 @@ const ActionButton: React.FC<{ action: FilterActionConfig; filterValues: Record<
         }}
         variant={action.variant || "primary"}
         size="sm"
+        disabled={isDisabled}
         className="relative flex items-center justify-center gap-2"
         startIcon={action.icon}
       >
@@ -250,17 +256,19 @@ const FilterSection: React.FC<FilterSectionProps> = ({
     <CollapsibleProvider>
       <div className="p-5 border-b border-gray-100 dark:border-gray-800 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 max-w-md">
-            <Input
-              type="text"
-              placeholder={searchPlaceholder}
-              onChange={(e) => onSearch?.(e.target.value)}
-              className="w-full"
-              shortcutKey={searchShortcutKey}
-            />
-          </div>
+          {onSearch && (
+            <div className="relative flex-1 max-w-md">
+              <Input
+                type="text"
+                placeholder={searchPlaceholder}
+                onChange={(e) => onSearch?.(e.target.value)}
+                className="w-full"
+                shortcutKey={searchShortcutKey}
+              />
+            </div>
+          )}
 
-          <div className="flex items-center gap-3">
+          <div className={`flex items-center gap-3 ${!onSearch ? "w-full justify-end" : ""}`}>
             {hasFilters && (
               <CollapsibleTrigger forId={id}>
                 {({ isOpen, toggle }) => (

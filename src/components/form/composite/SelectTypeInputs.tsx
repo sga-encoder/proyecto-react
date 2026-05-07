@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useContext, useState } from "react";
 import { FormikContext } from "formik";
 import Input from "../../ui/form/input/InputField";
@@ -134,6 +135,10 @@ export interface SwitcherInputConfig extends BaseInputProps {
   onChange?: (value: string) => void;
 }
 
+export interface HiddenInputConfig extends BaseInputProps {
+  type: "hidden";
+}
+
 export type SelectTypeInputsProps =
   | TextInputConfig
   | TextAreaInputConfig
@@ -149,7 +154,8 @@ export type SelectTypeInputsProps =
   | FileInputConfig
   | DropZoneInputConfig
   | PhoneInputConfig
-  | SwitcherInputConfig;
+  | SwitcherInputConfig
+  | HiddenInputConfig;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Internal: password toggle helper
@@ -258,7 +264,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           id={props.id}
           placeholder={props.placeholder}
           value={fValue ?? props.value ?? ""}
-          onChange={props.onChange ?? ((e) => setField?.(e.target.value))}
+          onChange={(e) => {
+            setField?.(e.target.value);
+            props.onChange?.(e);
+          }}
           onBlur={setTouched}
           className={props.className}
           error={err}
@@ -279,7 +288,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           placeholder={props.placeholder}
           rows={props.rows}
           value={fValue ?? props.value ?? ""}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
           className={props.className}
           disabled={props.disabled}
           error={err}
@@ -295,7 +307,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         <PasswordInput
           {...props}
           fValue={fValue ?? ""}
-          fOnChange={(e) => setField?.(e.target.value)}
+          fOnChange={(e) => {
+            setField?.(e.target.value);
+            props.onChange?.(e);
+          }}
           error={err}
           hint={hint}
         />
@@ -310,11 +325,15 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           label={props.label}
           options={props.options}
           placeholder={props.placeholder}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
           className={props.className}
           value={fValue ?? props.value}
           defaultValue={props.defaultValue}
           shortcutKey={props.shortcutKey}
+          disabled={props.disabled}
         />
       );
 
@@ -325,7 +344,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           label={props.label || ""}
           options={props.options.map((opt) => ({ value: opt.value, text: opt.label }))}
           placeholder={props.placeholder}
-          onChange={props.onChange ?? ((vals) => setField?.(vals))}
+          onChange={(vals) => {
+            setField?.(vals);
+            props.onChange?.(vals);
+          }}
           defaultSelected={props.defaultValue}
           value={fValue ?? props.value}
           disabled={props.disabled}
@@ -343,8 +365,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           shortcutKey={props.shortcutKey}
           scope={props.scope}
           onChange={
-            props.onChange ??
-            ((_dates, str) => setField?.(str))
+            (dates, str) => {
+              setField?.(str);
+              props.onChange?.(dates, str);
+            }
           }
         />
       );
@@ -358,7 +382,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           name={props.name}
           id={props.id}
           value={fValue ?? props.value ?? ""}
-          onChange={props.onChange ?? ((e) => setField?.(e.target.value))}
+          onChange={(e) => {
+            setField?.(e.target.value);
+            props.onChange?.(e);
+          }}
           onBlur={setTouched}
           className={props.className}
           error={err}
@@ -377,7 +404,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           id={props.id}
           placeholder={props.placeholder || "Card number"}
           value={fValue ?? props.value ?? ""}
-          onChange={props.onChange ?? ((e) => setField?.(e.target.value))}
+          onChange={(e) => {
+            setField?.(e.target.value);
+            props.onChange?.(e);
+          }}
           onBlur={setTouched}
           className={`pl-[62px] ${props.className || ""}`}
           error={err}
@@ -403,7 +433,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           value={props.value || ""}
           checked={fValue !== undefined ? (fValue === props.value) : (props.checked ?? false)}
           label={props.label || ""}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
           className={props.className}
           disabled={props.disabled}
         />
@@ -416,7 +449,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           id={props.id}
           checked={fValue ?? props.checked ?? false}
           label={props.label}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
           className={props.className}
           disabled={props.disabled}
         />
@@ -429,7 +465,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           label={props.label || ""}
           checked={fValue ?? props.checked}
           defaultChecked={props.defaultChecked}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
           disabled={props.disabled}
           color={props.color}
         />
@@ -444,7 +483,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           name={props.name}
           disabled={props.disabled}
           className={props.className}
-          onChange={props.onChange ?? ((e) => setField?.(e.target.files?.[0] ?? null))}
+          onChange={(e) => {
+            setField?.(e.target.files?.[0] ?? null);
+            props.onChange?.(e);
+          }}
         />
       );
 
@@ -453,7 +495,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
       return (
         <DropZone
           label={props.label}
-          onDrop={props.onDrop ?? ((files) => setField?.(files))}
+          onDrop={(files) => {
+            setField?.(files);
+            props.onDrop?.(files);
+          }}
           accept={props.accept}
           className={props.className}
           hint={hint}
@@ -474,7 +519,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           hint={hint}
           className={props.className}
           placeholder={props.placeholder}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
           countries={props.countries}
           selectPosition={props.selectPosition}
         />
@@ -488,7 +536,21 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           options={props.options}
           defaultValue={props.defaultValue}
           value={fValue ?? props.value}
-          onChange={props.onChange ?? ((v) => setField?.(v))}
+          onChange={(v) => {
+            setField?.(v);
+            props.onChange?.(v);
+          }}
+        />
+      );
+
+    // ── Hidden ────────────────────────────────────────────────────────────
+    case "hidden":
+      return (
+        <input
+          type="hidden"
+          name={props.name}
+          id={props.id}
+          value={fValue ?? props.value ?? ""}
         />
       );
 

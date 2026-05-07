@@ -24,6 +24,7 @@ import { Toaster } from "./components/ui/toast/Toaster";
 import AcademicCareers from "./pages/Academic/Careers";
 import AcademicSemesters from "./pages/Academic/Semesters";
 import AcademicSubjects from "./pages/Academic/Subjects";
+import AcademicStudyPlan from "./pages/Academic/StudyPlan";
 
 export default function App() {
   return (
@@ -40,35 +41,36 @@ export default function App() {
               <Route index path="/management/users" element={<ManagementUser />} />
               <Route index path="/academic/careers" element={<AcademicCareers />} />
               <Route index path="/academic/semesters" element={<AcademicSemesters />} />
+              <Route index path="/academic/study-plans" element={<AcademicStudyPlan />} />
               <Route index path="/academic/subjects" element={<AcademicSubjects />} />
             </Route>
           </Route>
           <Route element={<AppLayout />}>
-              <Route index path="/example" element={<Home />} />
+            <Route index path="/example" element={<Home />} />
 
-              {/* Others Page */}
-              <Route path="/example/profile" element={<UserProfiles />} />
-              <Route path="/example/calendar" element={<Calendar />} />
-              <Route path="/example/blank" element={<Blank />} />
+            {/* Others Page */}
+            <Route path="/example/profile" element={<UserProfiles />} />
+            <Route path="/example/calendar" element={<Calendar />} />
+            <Route path="/example/blank" element={<Blank />} />
 
-              {/* Forms */}
-              <Route path="/example/form-elements" element={<FormElements />} />
+            {/* Forms */}
+            <Route path="/example/form-elements" element={<FormElements />} />
 
-              {/* Tables */}
-              <Route path="/example/basic-tables" element={<BasicTables />} />
+            {/* Tables */}
+            <Route path="/example/basic-tables" element={<BasicTables />} />
 
-              {/* Ui Elements */}
-              <Route path="/example/alerts" element={<Alerts />} />
-              <Route path="/example/avatars" element={<Avatars />} />
-              <Route path="/example/badge" element={<Badges />} />
-              <Route path="/example/buttons" element={<Buttons />} />
-              <Route path="/example/images" element={<Images />} />
-              <Route path="/example/videos" element={<Videos />} />
+            {/* Ui Elements */}
+            <Route path="/example/alerts" element={<Alerts />} />
+            <Route path="/example/avatars" element={<Avatars />} />
+            <Route path="/example/badge" element={<Badges />} />
+            <Route path="/example/buttons" element={<Buttons />} />
+            <Route path="/example/images" element={<Images />} />
+            <Route path="/example/videos" element={<Videos />} />
 
-              {/* Charts */}
-              <Route path="/example/line-chart" element={<LineChart />} />
-              <Route path="/example/bar-chart" element={<BarChart />} />
-            </Route>
+            {/* Charts */}
+            <Route path="/example/line-chart" element={<LineChart />} />
+            <Route path="/example/bar-chart" element={<BarChart />} />
+          </Route>
 
           {/* Fallback Route */}
           <Route path="*" element={<NotFound />} />

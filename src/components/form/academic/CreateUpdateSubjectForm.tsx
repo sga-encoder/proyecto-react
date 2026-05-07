@@ -4,17 +4,17 @@ import React from "react";
 import FormComponent, { PageConfig } from "../core/FormComponent";
 import * as Yup from "yup";
 
-import { careerService } from "../../../services/Academic/CareerService";
-import { Career } from "../../../models/Academic/Career";
+import {  subjectService } from "../../../services/Academic/SubjectService";
+import { Subject } from "../../../models/Academic/Subject";
 import { toast } from "../../ui/toast/Toaster";
 
 interface CreateUpdateSubjectFormProps {
-    data?: Career; // Data for update mode
+    data?: Subject; // Data for update mode
     onSuccess?: () => void;
     onCancel?: () => void;
 }
 
-const CreateUpdateCareerForm: React.FC<CreateUpdateSubjectFormProps> = ({ data, onSuccess, onCancel }) => {
+const CreateUpdateSubjectForm: React.FC<CreateUpdateSubjectFormProps> = ({ data, onSuccess, onCancel }) => {
     const isUpdate = !!data;
 
     // Flatten the user data if it exists so it matches form names
@@ -68,15 +68,15 @@ const CreateUpdateCareerForm: React.FC<CreateUpdateSubjectFormProps> = ({ data, 
         try {
             console.log("Valores procesados:", values);
 
-            const { id, created_at, updated_at, ...dataCareer } = values;
+            const { id, created_at, updated_at, ...dataSubject } = values;
             let response;
 
             if (isUpdate && data) {
                 console.log("Actualizando asignatura");
-                response = await careerService.update(data.id, dataCareer)
+                response = await subjectService.update(data.id, dataSubject)
             } else {
                 console.log("Creando asignatura");
-                response = await careerService.create(dataCareer)
+                response = await subjectService.create(dataSubject)
             }
 
             if (response) {
@@ -103,4 +103,4 @@ const CreateUpdateCareerForm: React.FC<CreateUpdateSubjectFormProps> = ({ data, 
     );
 };
 
-export default CreateUpdateCareerForm;
+export default CreateUpdateSubjectForm;
