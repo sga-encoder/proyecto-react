@@ -1,7 +1,8 @@
 import { useNavigate, Link } from "react-router";
 import * as Yup from "yup";
 import { ChevronLeftIcon } from "../../icons";
-import FormComponent, { PageConfig } from "../form/core/FormComponent";
+import FormComponent from "../form/core/FormComponent";
+import { PageConfig } from "../../models/Components/form/core/FormComponent";
 import SecurityService from "../../services/securityService";
 
 export default function SignInForm() {

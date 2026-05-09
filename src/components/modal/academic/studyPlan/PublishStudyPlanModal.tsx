@@ -3,20 +3,13 @@ import { Modal } from "../../../ui/modal";
 import { toast } from "../../../ui/toast/Toaster";
 import PublishStudyPlanForm from "../../../form/academic/StudyPlan/PublishStudyPlanForm";
 import { studyPlanService } from "../../../../services/Academic/StudyPlanServices";
+import { PublishStudyPlanModalProps } from "../../../../models/Components/modal/academic/StudyPlanModals";
+import Box from "../../../ui/layout/Box";
 
-interface PublishStudyPlanModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess?: () => void;
-  careerId: string;
-  currentPlanName: string;
-  years?: number[];
-  selectedYear?: number | null;
-  isPublished?: boolean;
-  selectedVersion?: { major: number; minor: number } | null;
-}
-
-
+/**
+ * PublishStudyPlanModal: Modal especializado para publicar/despublicar planes de estudio.
+ * Estandarizado con Box para el manejo de padding interno.
+ */
 const PublishStudyPlanModal: React.FC<PublishStudyPlanModalProps> = ({
   isOpen,
   onClose,
@@ -33,7 +26,7 @@ const PublishStudyPlanModal: React.FC<PublishStudyPlanModalProps> = ({
     try {
       const publishYearNum = parseInt(values.publishYear);
       const newPublishState = typeof isPublished === 'boolean' ? !isPublished : true;
-      
+
       await studyPlanService.updateIsPublished(
         careerId,
         currentPlanName,
@@ -52,11 +45,9 @@ const PublishStudyPlanModal: React.FC<PublishStudyPlanModalProps> = ({
     }
   };
 
-  console.log('isPublished', isPublished);
-
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="max-w-sm">
-      <div className="p-6">
+    <Modal isOpen={isOpen} onClose={onClose} maxW="sm">
+      <Box p={6}>
         <PublishStudyPlanForm
           currentPlanName={currentPlanName}
           years={years}
@@ -65,7 +56,7 @@ const PublishStudyPlanModal: React.FC<PublishStudyPlanModalProps> = ({
           onSubmit={handleFormSubmit}
           onCancel={onClose}
         />
-      </div>
+      </Box>
     </Modal>
   );
 };

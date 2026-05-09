@@ -1,29 +1,28 @@
 import React, { useMemo } from "react";
 import * as Yup from "yup";
 import { Modal } from "../../../ui/modal";
-import FormComponent, { PageConfig } from "../../../form/core/FormComponent";
+import FormComponent from "../../../form/core/FormComponent";
+import { PageConfig } from "../../../../models/Components/form/core/FormComponent";
 import { studyPlanService } from "../../../../services/Academic/StudyPlanServices";
 import { toast } from "../../../ui/toast/Toaster";
+import { RenameStudyPlanModalProps } from "../../../../models/Components/modal/academic/StudyPlanModals";
+import Box from "../../../ui/layout/Box";
 
-interface RenameStudyPlanModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess?: () => void;
-  currentName: string;
-  careerId: string;
-}
-
+/**
+ * RenameStudyPlanModal: Modal para cambiar el nombre de un plan de estudio.
+ * Estandarizado con Box para el manejo de padding interno.
+ */
 const RenameStudyPlanModal: React.FC<RenameStudyPlanModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
-  currentName,
+  currentPlanName,
   careerId,
 }) => {
   const formPages: PageConfig[] = useMemo(
     () => [
       {
-        title: `Renombrar planes: ${currentName}`,
+        title: `Renombrar planes: ${currentPlanName}`,
         sections: [
           [
             {
@@ -39,14 +38,14 @@ const RenameStudyPlanModal: React.FC<RenameStudyPlanModalProps> = ({
         ],
       },
     ],
-    [currentName]
+    [currentPlanName]
   );
 
   const handleSubmit = async (values: any) => {
     try {
       await studyPlanService.updatePlanName(
         careerId,
-        currentName,
+        currentPlanName,
         values.newName,
       );
 
@@ -60,15 +59,15 @@ const RenameStudyPlanModal: React.FC<RenameStudyPlanModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className="max-w-md">
-      <div className="p-6">
+    <Modal isOpen={isOpen} onClose={onClose} maxW="md">
+      <Box p={6}>
         <FormComponent
           pages={formPages}
           onSubmit={handleSubmit}
           onCancel={onClose}
           submitLabel="Cambiar"
         />
-      </div>
+      </Box>
     </Modal>
   );
 };

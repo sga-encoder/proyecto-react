@@ -7,7 +7,9 @@ import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
 import { getColumnsCareer, getActionsCareer } from "../../constants/academic/careerTableConfig";
-import { ActionConfig } from "../../components/tables/TableComponent";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import StatusIcon from "../../components/ui/StatusIcon";
+import { Icon } from "../../components/ui/Icon";
 
 export default function AcademicCareers() {
   const [state, dispatch] = useReducer(careerReducer, initialCareerState);
@@ -64,7 +66,7 @@ export default function AcademicCareers() {
       pageActions={[
         {
           name: `Agregar ${entityName}`,
-          icon: <PlusIcon className="w-4 h-4" />,
+          icon: <Icon icon={PlusIcon} size={4} />,
           onAction: handleCreate,
           shortcut: "A",
           variant: "primary",
@@ -81,9 +83,7 @@ export default function AcademicCareers() {
       entityName={entityName}
       onConfirmStatus={confirmStatusChange}
       crudModalIcon={(item) => (
-        <div className={`w-12 h-12 flex items-center justify-center rounded-full ${item?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>
-          <AlertIcon className="w-6 h-6" />
-        </div>
+        <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
       )}
       renderItemInfo={(item) => (
         <InfoList items={[{ label: "Nombre", value: item?.name }]} />

@@ -1,5 +1,5 @@
 import { BaseService } from "../BaseService";
-import { Subject } from "../../models/Academic/Subject";
+import { Subject } from "../../models/Pages/Academic/Subject";
 
 class SubjectService extends BaseService<Subject> {
     constructor() {

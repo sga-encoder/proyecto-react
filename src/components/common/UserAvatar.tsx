@@ -1,14 +1,13 @@
 import { useMemo } from "react";
 import { createAvatar } from "@dicebear/core";
 import { dylan } from "@dicebear/collection";
+import { UserAvatarProps } from "../../models/Components/common/UserAvatar";
+import Box from "../ui/layout/Box";
 
-interface UserAvatarProps {
-  seed: string;
-  size?: number;
-  className?: string;
-}
 
-export default function UserAvatar({ seed, size = 128, className }: UserAvatarProps) {
+export default function UserAvatar(props: UserAvatarProps) {
+  const { seed, size = 128, className, ...rest } = props;
+
   const avatar = useMemo(() => {
     return createAvatar(dylan, {
       seed,
@@ -17,10 +16,15 @@ export default function UserAvatar({ seed, size = 128, className }: UserAvatarPr
   }, [seed, size]);
 
   return (
-    <img 
+    <Box 
+      as="img"
       src={avatar} 
       alt="avatar" 
-      className={`object-cover ${className || "w-full h-full"}`}
+      objectFit="cover"
+      w={props.w || "full"}
+      h={props.h || "full"}
+      className={className}
+      {...rest}
     />
   );
 }

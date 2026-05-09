@@ -25,7 +25,7 @@ interface InputProps {
   scope?: "global" | "table" | "form" | "modal" | "sidebar";
 }
 
-import { useKeyboard } from "../../../../hooks/useKeybord";
+import { useKeyboard } from "../../../../hooks/useKeyboard";
 import ShortcutHint from "../../../common/ShortcutHint";
 import { useMemo, useRef } from "react";
 

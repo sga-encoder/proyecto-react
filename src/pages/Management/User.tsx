@@ -1,6 +1,6 @@
 import { useMemo, useReducer } from "react";
-import { Student, RegisterStudent } from "../../models/Users/Student";
-import { Teacher, RegisterTeacher } from "../../models/Users/Teacher";
+import { Student, RegisterStudent } from "../../models/Pages/Users/Student";
+import { Teacher, RegisterTeacher } from "../../models/Pages/Users/Teacher";
 import { studentService } from "../../services/Users/studentService";
 import { teacherService } from "../../services/Users/teacherService";
 import UserAvatar from "../../components/common/UserAvatar";
@@ -12,7 +12,7 @@ import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
 import { getColumnsUser, getActionsUser } from "../../constants/management/userTableConfig";
-import { ActionConfig } from "../../components/tables/TableComponent";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
 
 export default function ManagementUser() {
   const [state, dispatch] = useReducer(userReducer, initialUserState);

@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef } from "react";
-import { Subject } from "../../../models/Academic/Subject";
+import { Subject } from "../../../models/Pages/Academic/Subject";
 import { studyPlanService } from "../../../services/Academic/StudyPlanServices";
 import { careerService } from "../../../services/Academic/CareerService";
 import { subjectService } from "../../../services/Academic/SubjectService";
 import { toast } from "../../../components/ui/toast/Toaster";
-import { StudyPlan } from "../../../models/Academic/StudyPlan";
+import { StudyPlan } from "../../../models/Pages/Academic/StudyPlan";
 
 interface UseStudyPlanActionsProps {
     state: any; 

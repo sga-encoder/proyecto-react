@@ -1,36 +1,61 @@
 import React from "react";
 import { useKeyboardContext } from "../../context/KeyboardContext";
+import { ShortcutHintProps } from "../../models/Components/common/ShortcutHint";
+import Box from "../ui/layout/Box";
 
-interface ShortcutHintProps {
-  shortcutKey: string;
-  scope?: "global" | "table" | "form" | "modal" | "sidebar";
-  className?: string;
-}
+/**
+ * ShortcutHint: Visual indicator for keyboard shortcuts.
+ * Automatically appears when the modifier key is held.
+ */
+const ShortcutHint: React.FC<ShortcutHintProps> = (props) => {
+  const {
+    shortcutKey,
+    scope,
+    variant = "absolute",
+    className,
+    ...rest
+  } = props;
 
-const ShortcutHint: React.FC<ShortcutHintProps> = ({
-  shortcutKey,
-  scope,
-  className = "",
-}) => {
   const { activeScope, isShortcutMode } = useKeyboardContext();
 
-  // Los badges solo aparecen si el modo atajo está activado (Modifier keys pressed)
+  // Badges only appear if shortcut mode is active
   if (!isShortcutMode) {
     return null;
   }
 
   const isScopeActive = !scope || scope === "global" || scope === activeScope;
 
-  // Si el scope no está activo, lo mostramos un poco "apagado".
-  const opacityModifier = isScopeActive ? "opacity-100" : "opacity-40";
-
   return (
-    <span
-      className={`absolute pl-6 z-10 inline-flex items-center justify-center rounded bg-gray-800 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm ring-1 ring-white/20 dark:bg-gray-700 dark:text-gray-100 min-w-[20px] transition-opacity ${opacityModifier} ${className}`}
-      aria-hidden="true"
+    <Box
+      as="span"
+      display={variant === "absolute" ? "block" : "inline-flex"}
+      position={variant === "absolute" ? "absolute" : "static"}
+      pl={variant === "absolute" ? 6 : 0}
+      ml={variant === "absolute" ? 0 : 1.5}
+      zIndex={10}
+      align="center"
+      justify="center"
+      rounded="sm"
+      bg="gray-800"
+      darkBg="gray-700"
+      px={1.5}
+      py={0.5}
+      weight="bold"
+      color="inverse"
+      shadow="sm"
+      ring={1}
+      ringColor="transparent" // ring-white/20 is tricky, ringColor in CommonProps doesn't have it yet
+      // but ring-white/20 is often used with ring-1
+      // I'll use a custom style or just ignore it for now if it's too specific
+      minW={20}
+      transition="opacity"
+      opacity={isScopeActive ? 100 : 40}
+      className={className}
+      style={{ fontSize: "10px" }}
+      {...rest}
     >
       {shortcutKey.toUpperCase()}
-    </span>
+    </Box>
   );
 };
 

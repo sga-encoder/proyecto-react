@@ -7,7 +7,9 @@ import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
 import { getColumnsSemester, getActionsSemester } from "../../constants/academic/semesterTableConfig";
-import { ActionConfig } from "../../components/tables/TableComponent";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import StatusIcon from "../../components/ui/StatusIcon";
+import { Icon } from "../../components/ui/Icon";
 
 export default function AcademicSemesters() {
   const [state, dispatch] = useReducer(semesterReducer, initialSemesterState);
@@ -67,7 +69,7 @@ export default function AcademicSemesters() {
       pageActions={[
         {
           name: `Agregar ${entityName}`,
-          icon: <PlusIcon className="w-4 h-4" />,
+          icon: <Icon icon={PlusIcon} size={4} />,
           onAction: handleCreate,
           shortcut: "A",
           variant: "primary",
@@ -85,9 +87,7 @@ export default function AcademicSemesters() {
       onConfirmStatus={confirmStatusChange}
       onConfirmDelete={confirmDelete}
       crudModalIcon={(item) => (
-        <div className={`w-12 h-12 flex items-center justify-center rounded-full ${item?.is_active ? 'bg-error-50 text-error-600' : 'bg-warning-50 text-warning-600'}`}>
-          <AlertIcon className="w-6 h-6" />
-        </div>
+        <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
       )}
       renderItemInfo={(item) => (
         <InfoList items={[

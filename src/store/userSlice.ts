@@ -1,10 +1,8 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { User } from "../models/Users/User";
+import { User } from "../models/Pages/Users/User";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 
-interface UserState {
-    user: User | null;
-}
+import { UserState } from "../models/store/userSlice";
 
 const storage = new LocalStorageProvider();
 

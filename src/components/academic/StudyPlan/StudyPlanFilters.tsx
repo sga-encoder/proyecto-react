@@ -1,23 +1,7 @@
 import React from "react";
 import FilterSection from "../../form/composite/FilterSection";
+import { StudyPlanFiltersProps } from "../../../models/Components/academic/studyPlan/StudyPlanFilters";
 
-interface StudyPlanFiltersProps {
-    careers: any[];
-    uniquePlanNames: string[];
-    dynamicYears: number[];
-    dynamicVersions: string[];
-    selectedCareer: string;
-    selectedYear: number | null;
-    filterByName: string;
-    selectedVersion: { major: number; minor: number } | null;
-    hasUnsavedChanges: boolean;
-    isCurrentPlanPublished: boolean;
-    onFilterChange: (name: string, value: string) => void;
-    onSaveDraft: () => void;
-    onRename: () => void;
-    onCreatePlan: () => void;
-    onPublish: () => void;
-}
 
 export const StudyPlanFilters: React.FC<StudyPlanFiltersProps> = ({
     careers,

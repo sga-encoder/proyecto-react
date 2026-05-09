@@ -1,14 +1,7 @@
 import React from "react";
 
-interface InfoItem {
-  label: string;
-  value: React.ReactNode;
-  capitalize?: boolean;
-}
+import { InfoItem, InfoListProps } from "../../models/Components/ui/InfoList";
 
-interface InfoListProps {
-  items: (InfoItem | null | undefined)[];
-}
 
 /**
  * Componente simple para mostrar una lista de información tipo Clave: Valor

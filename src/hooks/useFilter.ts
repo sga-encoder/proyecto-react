@@ -1,9 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback } from "react";
 
-interface UseFilterOptions {
-  dispatch: any;
-}
+import { UseFilterOptions } from "../models/hooks/useFilter";
 
 /**
  * Hook personalizado para manejar filtrado y búsqueda

@@ -5,14 +5,10 @@ import RenameStudyPlanModal from "../../../components/modal/academic/studyPlan/R
 import CreateNewStudyPlanModal from "../../../components/modal/academic/studyPlan/CreateNewStudyPlanModal";
 import PublishStudyPlanModal from "../../../components/modal/academic/studyPlan/PublishStudyPlanModal";
 import ActionModal from "../../../components/modal/ActionModal";
-import { TrashBinIcon } from "../../../icons";
+import { TrashBinIcon, AlertIcon } from "../../../icons";
+import { Icon } from "../../ui/Icon";
+import { StudyPlanModalsProps } from "../../../models/Components/academic/studyPlan/StudyPlanModals.ts";
 
-interface StudyPlanModalsProps {
-    state: any;
-    dispatch: React.Dispatch<any>;
-    selectors: any;
-    actions: any;
-}
 
 export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
     state,
@@ -102,7 +98,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
                     handleCareerChange(selectedCareer, true);
                 }}
                 careerId={selectedCareer}
-                currentName={filterByName}
+                currentPlanName={filterByName}
             />
 
             <CreateNewStudyPlanModal
@@ -142,11 +138,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
                 description="Este plan está publicado. Para realizar cambios, se creará automáticamente una versión borrador. Los cambios se guardarán en la nueva versión sin afectar la publicada."
                 confirmLabel="Continuar y Crear Borrador"
                 variant="warning"
-                icon={
-                    <svg className="w-10 h-10 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4v2m0 0v.01M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
-                    </svg>
-                }
+                icon={<Icon icon={AlertIcon} size={10} color="warning-600" darkColor="warning-400" />}
             />
 
             <ActionModal
@@ -163,7 +155,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
                 description={`Se eliminará "${subjects.find((s: any) => s.id === itemToDelete?.id)?.name || 'la asignatura'}" de la mesa de trabajo actual. Deberás guardar el borrador para confirmar los cambios.`}
                 confirmLabel="Quitar"
                 variant="danger"
-                icon={<TrashBinIcon className="w-10 h-10 text-red-500" />}
+                icon={<Icon icon={TrashBinIcon} size={10} color="error-500" />}
             />
         </>
     );

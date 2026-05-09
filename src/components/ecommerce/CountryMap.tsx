@@ -3,9 +3,7 @@ import { VectorMap } from "@react-jvectormap/core";
 import { worldMill } from "@react-jvectormap/world";
 
 // Define the component props
-interface CountryMapProps {
-  mapColor?: string;
-}
+import { CountryMapProps } from "../../models/Components/ecommerce/CountryMap";
 
 const CountryMap: React.FC<CountryMapProps> = ({ mapColor }) => {
   return (

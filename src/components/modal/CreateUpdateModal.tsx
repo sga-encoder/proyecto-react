@@ -1,56 +1,38 @@
 import React from "react";
 import { Modal } from "../ui/modal";
-
-export interface CreateUpdateFormProps<T = any> {
-  data?: T;
-  onSuccess: () => void;
-  onCancel: () => void;
-}
-
-export interface CreateUpdateModalProps<T = any> {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess?: () => void;
-  data?: T;
-  FormComponent: React.ComponentType<CreateUpdateFormProps<T>>;
-  className?: string;
-}
-
-// Interfaz para los modales específicos (sin FormComponent)
-export interface SpecificCreateUpdateModalProps<T = any> {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess?: () => void;
-  data?: T;
-  className?: string;
-}
+import { CreateUpdateModalProps } from "../../models/Components/modal/CreateUpdateModal";
+import Box from "../ui/layout/Box";
 
 /**
- * Componente base reutilizable para modales de crear/actualizar
- * Simplifica la lógica común de abrir/cerrar y manejo de éxito
+ * CreateUpdateModal: Modal genérico para formularios de creación y edición.
+ * Encapsula la lógica de apertura y el contenedor estilizado.
  */
-const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
+export const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
   data,
   FormComponent,
-  className = "max-w-3xl",
+  className = "",
+  maxW,
 }) => {
+  const handleSuccess = () => {
+    if (onSuccess) onSuccess();
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className={className}>
-      <div className="p-6 sm:p-8">
+    <Modal isOpen={isOpen} onClose={onClose} className={className} maxW={maxW}>
+      <Box p={4} smP={6}>
         <FormComponent
           data={data}
-          onSuccess={() => {
-            onSuccess?.();
-            onClose();
-          }}
+          onSuccess={handleSuccess}
           onCancel={onClose}
         />
-      </div>
+      </Box>
     </Modal>
   );
 };
 
 export default CreateUpdateModal;
+export type { CreateUpdateFormProps, SpecificCreateUpdateModalProps } from "../../models/Components/modal/CreateUpdateModal";

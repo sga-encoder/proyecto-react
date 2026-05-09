@@ -1,4 +1,4 @@
-import { StudyPlan, StudyPlanItem } from "../../models/Academic/StudyPlan";
+import { StudyPlan, StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
 import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
 import { studyPlanWithVersionControll } from "./StudyPlanWithVersionControll";
 

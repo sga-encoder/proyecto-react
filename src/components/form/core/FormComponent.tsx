@@ -1,63 +1,18 @@
 import React, { useState, useMemo, useRef } from "react";
-import { Formik, Form, FormikValues, FormikHelpers } from "formik";
+import { Formik, Form, FormikValues } from "formik";
 import * as Yup from "yup";
-import { SelectTypeInputsProps } from "../composite/SelectTypeInputs";
-import { useKeyboard } from "../../../hooks/useKeybord";
+import { useKeyboard } from "../../../hooks/useKeyboard";
 import ShortcutHint from "../../common/ShortcutHint";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * A field descriptor — same shape as SelectTypeInputsProps.
- * Add a `validation` key with a Yup schema for per-field validation.
- */
-export type FieldConfig = SelectTypeInputsProps & {
-  /** Yup schema fragment for this field */
-  validation?: Yup.Schema;
-};
-
-/** A section = one row inside a FormGrid */
-export type Section = FieldConfig[];
-
-/** A page has an optional title and one or more sections (rows) */
-export interface PageConfig {
-  title?: string;
-  sections: Section[];
-}
-
-interface FormComponentProps {
-  /** Optional form heading */
-  title?: string;
-  /** Called with Formik values when the last step is submitted */
-  onSubmit: (values: FormikValues, helpers: FormikHelpers<FormikValues>) => void | Promise<void>;
-  /** Multi-page (step) configuration */
-  pages: PageConfig[];
-  /** Optional wrapper CSS class */
-  className?: string;
-  /** Submit button label (last page). Default: "Guardar" */
-  submitLabel?: string;
-  /** Next button label. Default: "Siguiente" */
-  nextLabel?: string;
-  /** Back button label. Default: "Atrás" */
-  backLabel?: string;
-  /** Initial values to override defaults from pages config */
-  initialValues?: FormikValues;
-  /** If true, user can click on any page number to navigate freely */
-  allowPageNavigation?: boolean;
-  /** Optional callback when the form is cancelled (e.g. via Escape) */
-  onCancel?: () => void;
-  /** Custom components to render inside the Formik context */
-  children?: React.ReactNode;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
+import { FormComponentProps, FieldConfig } from "../../../models/Components/form/core/FormComponent";
+import Box from "../../ui/layout/Box";
+import Flex from "../../ui/layout/Flex";
+import Heading from "../../ui/typography/Heading";
+import Button from "../../ui/button/Button";
+import { cn } from "../../ui/utils/propMapper";
+import FormSection from "./FormSection";
 
 /** Collect initial values from all pages / sections / switcher branches */
-function buildInitialValues(pages: PageConfig[]): FormikValues {
+function buildInitialValues(pages: any[]): FormikValues {
   const values: FormikValues = {};
 
   const processField = (field: any) => {
@@ -72,7 +27,6 @@ function buildInitialValues(pages: PageConfig[]): FormikValues {
       }
     }
 
-    // Recursively process switcher options
     if (field.type === "switcher" && field.options) {
       field.options.forEach((opt: any) => {
         if (opt.sections) {
@@ -85,7 +39,7 @@ function buildInitialValues(pages: PageConfig[]): FormikValues {
   };
 
   pages.forEach((page) =>
-    page.sections.forEach((section) =>
+    page.sections.forEach((section: any[]) =>
       section.forEach(processField)
     )
   );
@@ -93,7 +47,7 @@ function buildInitialValues(pages: PageConfig[]): FormikValues {
 }
 
 /** Build a Yup schema for only the fields on this page, including switcher branches */
-function buildPageSchema(page: PageConfig): Yup.ObjectSchema<any> {
+function buildPageSchema(page: any): Yup.ObjectSchema<any> {
   const shape: Record<string, Yup.Schema> = {};
 
   const processField = (field: any) => {
@@ -102,7 +56,6 @@ function buildPageSchema(page: PageConfig): Yup.ObjectSchema<any> {
       shape[key] = (field as any).validation;
     }
 
-    // Recursively process switcher options
     if (field.type === "switcher" && field.options) {
       field.options.forEach((opt: any) => {
         if (opt.sections) {
@@ -114,46 +67,15 @@ function buildPageSchema(page: PageConfig): Yup.ObjectSchema<any> {
     }
   };
 
-  page.sections.forEach((section) =>
+  page.sections.forEach((section: any[]) =>
     section.forEach(processField)
   );
 
   return Yup.object().shape(shape);
 }
 
-import FormSection from "./FormSection";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// FormComponent
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Declarative multi-step form component.
- *
- * - Uses Formik + Yup (validation per page/step).
- * - Each field is rendered through SelectTypeInputs, which auto-binds to the
- *   Formik context — no need to wire onChange / value manually.
- * - Supports all SelectTypeInputs types including "switcher" (DynamicFormSwitcher).
- *
- * @example
- * <FormComponent
- *   title="Crear Usuario"
- *   onSubmit={(values) => console.log(values)}
- *   pages={[
- *     {
- *       title: "Datos personales",
- *       sections: [
- *         [
- *           { type: "text",  name: "firstName", label: "Nombre",  validation: Yup.string().required() },
- *           { type: "email", name: "email",     label: "Correo",  validation: Yup.string().email().required() },
- *         ],
- *         [
- *           { type: "switcher", name: "role", label: "Rol", options: [...] },
- *         ],
- *       ],
- *     },
- *   ]}
- * />
  */
 const FormComponent: React.FC<FormComponentProps> = ({
   title,
@@ -181,7 +103,6 @@ const FormComponent: React.FC<FormComponentProps> = ({
     const processField = (field: FieldConfig): FieldConfig => {
       let updatedField = { ...field };
 
-      // Si es un switcher, procesar sus opciones recursivamente
       if (updatedField.type === "switcher" && updatedField.options) {
         updatedField.options = updatedField.options.map((opt: any) => {
           if (opt.sections) {
@@ -196,16 +117,12 @@ const FormComponent: React.FC<FormComponentProps> = ({
         });
       }
 
-      // Si el campo tiene nombre y no es oculto, le asignamos un atajo
       if (updatedField.name && !updatedField.hidden && shortcutIndex < alphabet.length) {
         const char = alphabet[shortcutIndex++];
         const fieldId = updatedField.id || updatedField.name || `field-${updatedField.name}`;
         
-        // Aseguramos que el campo tenga el ID para que document.getElementById funcione
         updatedField.id = fieldId;
 
-        // Solo registramos el manejador genérico si NO es un select, 
-        // ya que Select.tsx gestiona su propio foco mediante useRef de forma más segura.
         if (updatedField.type !== 'select') {
           sc[`field-focus-${char}-${updatedField.name}`] = {
             key: char,
@@ -217,7 +134,6 @@ const FormComponent: React.FC<FormComponentProps> = ({
               const el = document.getElementById(fieldId);
               if (el) {
                   (el as HTMLElement).focus();
-                  // Si es un date picker (readOnly), disparar el click para abrir el menú/calendario
                   if ((el as HTMLInputElement).readOnly) {
                       el.click();
                   }
@@ -281,7 +197,7 @@ const FormComponent: React.FC<FormComponentProps> = ({
     }
   }), [isLast, step, fieldShortcuts, onCancel]);
 
-  const { activateThisScope } = useKeyboard({ activateScope: "form", shortcuts: formShortcuts });
+  useKeyboard({ activateScope: "form", shortcuts: formShortcuts });
 
   return (
     <Formik
@@ -302,55 +218,66 @@ const FormComponent: React.FC<FormComponentProps> = ({
     >
       {({ isSubmitting }) => (
         <Form 
-          className={`w-full ${className}`} 
+          className={cn("w-full", className)} 
           noValidate
         >
-
           {/* ── Header ── */}
           {(title || pages.length > 1) && (
-            <div className="mb-6">
+            <Box mb={6}>
               {title && (
-                <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90">
+                <Heading level={2} size="xl" weight="semibold">
                   {title}
-                </h2>
+                </Heading>
               )}
 
               {pages.length > 1 && (
-                <div className="mt-3 flex items-center gap-2">
+                <Flex mt={3} align="center" gap={2}>
                   {pages.map((_, i) => (
                     <React.Fragment key={i}>
-                      <button
+                      <Box
+                        as="button"
                         type="button"
                         onClick={() => (allowPageNavigation || i < step) && setStep(i)}
-                        className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
-                          i === step
-                            ? "bg-brand-500 text-white"
-                            : (allowPageNavigation || i < step)
-                            ? "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-400 cursor-pointer hover:bg-brand-200"
-                            : "bg-gray-100 text-gray-400 dark:bg-gray-800 cursor-default"
-                        }`}
+                        display="flex"
+                        h={8}
+                        w={8}
+                        align="center"
+                        justify="center"
+                        rounded="full"
+                        size="xs"
+                        weight="semibold"
+                        transition="colors"
+                        bg={i === step ? "brand-500" : (allowPageNavigation || i < step) ? "brand-100" : "gray-100"}
+                        color={i === step ? "white" : (allowPageNavigation || i < step) ? "brand-700" : "gray-400"}
+                        darkBg={i === step ? "brand-500" : (allowPageNavigation || i < step) ? "brand-900/40" : "gray-800"}
+                        darkColor={i === step ? "white" : (allowPageNavigation || i < step) ? "brand-400" : "gray-400"}
+                        cursor={(allowPageNavigation || i < step) ? "pointer" : "default"}
+                        className={cn((allowPageNavigation || i < step) && "hover:bg-brand-200")}
                       >
                         {i + 1}
-                      </button>
+                      </Box>
                       {i < pages.length - 1 && (
-                        <div
-                          className={`h-0.5 flex-1 rounded transition-colors ${
-                            i < step ? "bg-brand-500" : "bg-gray-200 dark:bg-gray-700"
-                          }`}
+                        <Box
+                          h={0.5}
+                          flex={1}
+                          rounded="full"
+                          transition="colors"
+                          bg={i < step ? "brand-500" : "gray-200"}
+                          darkBg={i < step ? "brand-500" : "gray-700"}
                         />
                       )}
                     </React.Fragment>
                   ))}
-                </div>
+                </Flex>
               )}
-            </div>
+            </Box>
           )}
 
           {/* ── Page title ── */}
           {currentPage.title && (
-            <h3 className="mb-5 text-base font-medium text-gray-700 dark:text-gray-300">
+            <Heading level={3} size="base" weight="medium" color="muted" mb={5}>
               {currentPage.title}
-            </h3>
+            </Heading>
           )}
 
           {/* ── Content ── */}
@@ -358,31 +285,31 @@ const FormComponent: React.FC<FormComponentProps> = ({
           {children}
 
           {/* ── Navigation ── */}
-          <div
-            className={`mt-8 flex items-center ${
-              step > 0 ? "justify-between" : "justify-end"
-            }`}
+          <Flex
+            mt={8}
+            align="center"
+            justify={step > 0 ? "between" : "end"}
           >
             {step > 0 && (
-              <button
-                type="button"
+              <Button
+                variant="outline"
                 onClick={() => setStep((s) => s - 1)}
-                className="relative inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 group"
+                className="group relative"
               >
                 <ShortcutHint shortcutKey="⌘+←" className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
                 ← {backLabel}
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="relative inline-flex items-center gap-2 rounded-lg bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed group"
+              className="group relative"
             >
-               <ShortcutHint shortcutKey={isLast ? "⌘+Enter" : "⌘+→"} className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
+              <ShortcutHint shortcutKey={isLast ? "⌘+Enter" : "⌘+→"} className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
               {isLast ? submitLabel : `${nextLabel} →`}
-            </button>
-          </div>
+            </Button>
+          </Flex>
         </Form>
       )}
     </Formik>

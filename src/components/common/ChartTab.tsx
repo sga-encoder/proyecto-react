@@ -1,44 +1,70 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import Flex from "../ui/layout/Flex";
+import Surface from "../ui/layout/Surface";
+import Box from "../ui/layout/Box";
 
+/**
+ * ChartTab: Selector de pestañas tipo píldora para filtrar datos de gráficos.
+ * Utiliza el átomo especializado Surface para su estructura de fondo y bordes.
+ */
 const ChartTab: React.FC = () => {
   const [selected, setSelected] = useState<
     "optionOne" | "optionTwo" | "optionThree"
   >("optionOne");
 
-  const getButtonClass = (option: "optionOne" | "optionTwo" | "optionThree") =>
+  const commonBtnProps = {
+    as: "button" as const,
+    px: 3,
+    py: 2,
+    weight: "medium" as const,
+    w: "full" as const,
+    rounded: "md" as const,
+    size: "theme-sm" as const,
+    hoverColor: "gray-900" as const,
+    darkHoverColor: "white" as const,
+    transition: "colors" as const,
+  };
+
+  const getActiveProps = (option: "optionOne" | "optionTwo" | "optionThree") => 
     selected === option
-      ? "shadow-theme-xs text-gray-900 dark:text-white bg-white dark:bg-gray-800"
-      : "text-gray-500 dark:text-gray-400";
+      ? {
+          shadow: "theme-xs" as const,
+          color: "default" as const,
+          bg: "white" as const,
+          darkBg: "gray-800" as const,
+        }
+      : {
+          color: "muted" as const,
+        };
 
   return (
-    <div className="flex items-center gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900">
-      <button
-        onClick={() => setSelected("optionOne")}
-        className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900   dark:hover:text-white ${getButtonClass(
-          "optionOne"
-        )}`}
-      >
-        Monthly
-      </button>
+    <Surface variant="surface" p={1}>
+      <Flex align="center" gap={1}>
+        <Box
+          onClick={() => setSelected("optionOne")}
+          {...commonBtnProps}
+          {...getActiveProps("optionOne")}
+        >
+          Monthly
+        </Box>
 
-      <button
-        onClick={() => setSelected("optionTwo")}
-        className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900   dark:hover:text-white ${getButtonClass(
-          "optionTwo"
-        )}`}
-      >
-        Quarterly
-      </button>
+        <Box
+          onClick={() => setSelected("optionTwo")}
+          {...commonBtnProps}
+          {...getActiveProps("optionTwo")}
+        >
+          Quarterly
+        </Box>
 
-      <button
-        onClick={() => setSelected("optionThree")}
-        className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900   dark:hover:text-white ${getButtonClass(
-          "optionThree"
-        )}`}
-      >
-        Annually
-      </button>
-    </div>
+        <Box
+          onClick={() => setSelected("optionThree")}
+          {...commonBtnProps}
+          {...getActiveProps("optionThree")}
+        >
+          Annually
+        </Box>
+      </Flex>
+    </Surface>
   );
 };
 

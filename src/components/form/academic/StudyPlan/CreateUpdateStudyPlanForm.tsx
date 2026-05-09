@@ -2,21 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import * as Yup from "yup";
 import { PageConfig } from "../../core/FormComponent";
 import FormComponent from "../../core/FormComponent";
-import { Subject } from "../../../../models/Academic/Subject";
-import { StudyPlan } from "../../../../models/Academic/StudyPlan";
-
-interface CreateUpdateStudyPlanFormProps {
-    onFormSubmit?: (values: any) => void;
-    onSuccess?: () => void;
-    onCancel?: () => void;
-    data?: StudyPlan['subject'][number];
-    subjects: Subject[];
-    selectedSubject?: Subject;
-    planName?: string;
-    year?: number;
-    careerId?: string;
-    isPublished?: boolean;
-}
+import { CreateUpdateStudyPlanFormProps } from "../../../../models/Components/form/academic/StudyPlan/CreateUpdateStudyPlanForm";
 
 const CreateUpdateStudyPlanForm: React.FC<CreateUpdateStudyPlanFormProps> = ({
     onFormSubmit,

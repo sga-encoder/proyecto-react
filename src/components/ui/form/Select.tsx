@@ -2,27 +2,9 @@
 import { useState } from "react";
 import Label from "./Label";
 
-interface Option {
-  value: any;
-  label: string;
-}
+import { SelectOption as Option, SelectProps } from "../../../models/Components/ui/form/Select";
 
-interface SelectProps {
-  options: Option[];
-  placeholder?: string;
-  onChange?: (value: any) => void;
-  className?: string;
-  defaultValue?: any;
-  value?: any;
-  label?: string;
-  id?: string;
-  name?: string;
-  shortcutKey?: string;
-  scope?: "global" | "table" | "form" | "modal" | "sidebar";
-  disabled?: boolean;
-}
-
-import { useKeyboard } from "../../../hooks/useKeybord";
+import { useKeyboard } from "../../../hooks/useKeyboard";
 import ShortcutHint from "../../common/ShortcutHint";
 import React, { useMemo, useRef, useEffect } from "react";
 

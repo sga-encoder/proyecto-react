@@ -1,5 +1,5 @@
 import axios from "axios";
-import { User } from "../models/Users/User";
+import { User } from "../models/Pages/Users/User";
 import { StorageProvider } from "../storage/StorageProvider";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 import { store } from "../store/store";

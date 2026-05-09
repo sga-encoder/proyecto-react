@@ -1,48 +1,19 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import PageBreadcrumb from "../common/PageBreadCrumb";
 import PageMeta from "../common/PageMeta";
-import TableComponent, { ColumnConfig, ActionConfig } from "../tables/TableComponent";
-import FilterSection, { FilterFieldConfig, FilterActionConfig } from "../form/composite/FilterSection";
+import TableComponent from "../tables/TableComponent";
+import FilterSection from "../form/composite/FilterSection";
 import CrudModals from "../common/CrudModals";
 import { useFilter } from "../../hooks/useFilter";
-
-interface CrudPageLayoutProps {
-  // Metadatos de la página
-  title: string;
-  description?: string;
-  breadcrumb: string;
-
-  // Estado del reducer
-  state: any;
-  dispatch: React.Dispatch<any>;
-
-  // Tabla
-  columns: ColumnConfig[];
-  actions: ActionConfig[];
-
-  // Filtros
-  searchFields?: (string | ((item: any) => string))[];
-  searchPlaceholder?: string;
-  searchShortcutKey?: string;
-  filterFields?: FilterFieldConfig[];
-  clearShortcutKey?: string;
-  pageActions?: FilterActionConfig[];
-
-  // Modal de Crear/Editar
-  createModal: React.ReactNode;
-
-  // CrudModals (Estado + Eliminar)
-  entityName: string;
-  onConfirmStatus: () => void;
-  onConfirmDelete?: () => void;
-  crudModalIcon?: (item: any) => React.ReactNode;
-  renderItemInfo?: (item: any) => React.ReactNode;
-}
+import { CrudPageLayoutProps } from "../../models/Components/layout/CrudPageLayout";
+import Box from "../ui/layout/Box";
+import Stack from "../ui/layout/Stack";
+import Surface from "../ui/layout/Surface";
 
 /**
  * Layout reutilizable para páginas CRUD estándar.
  * Orquesta: PageMeta, PageBreadcrumb, FilterSection, Table, CreateModal y CrudModals.
+ * Refactorizado con la Opción B: Utiliza Surface para la tarjeta visual.
  */
 const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
   title,
@@ -71,11 +42,11 @@ const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
   const { handleFilteredData, handleSearch, handleFilterChange, handleClear } = useFilter({ dispatch });
 
   return (
-    <div>
+    <Box>
       <PageMeta title={title} description={description ?? ""} />
       <PageBreadcrumb pageTitle={breadcrumb} />
 
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <Surface variant="card">
         <FilterSection
           data={state.data}
           onFilteredData={handleFilteredData}
@@ -91,11 +62,11 @@ const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
           actions={pageActions}
         />
 
-        <div className="p-4 sm:p-6">
-          <div className="space-y-6">
+        <Box p={4} smP={6}>
+          <Stack spacing={6}>
             <TableComponent columns={columns} data={filteredData} actions={actions} />
-          </div>
-        </div>
+          </Stack>
+        </Box>
 
         {createModal}
 
@@ -108,8 +79,8 @@ const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
           icon={crudModalIcon}
           renderItemInfo={renderItemInfo}
         />
-      </div>
-    </div>
+      </Surface>
+    </Box>
   );
 };
 

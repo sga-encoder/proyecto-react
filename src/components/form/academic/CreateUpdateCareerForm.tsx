@@ -1,18 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
-import FormComponent, { PageConfig } from "../core/FormComponent";
+import FormComponent from "../core/FormComponent";
 import * as Yup from "yup";
 
 import { careerService } from "../../../services/Academic/CareerService";
-import { Career } from "../../../models/Academic/Career";
 import { toast } from "../../ui/toast/Toaster";
+import { CreateUpdateCareerFormProps } from "../../../models/Components/form/academic/CreateUpdateCareerForm";
+import { PageConfig } from "../../../models/Components/form/core/FormComponent";
 
-interface CreateUpdateCareerFormProps {
-    data?: Career; // Data for update mode
-    onSuccess?: () => void;
-    onCancel?: () => void;
-}
 
 const CreateUpdateCareerForm: React.FC<CreateUpdateCareerFormProps> = ({ data, onSuccess, onCancel }) => {
     const isUpdate = !!data;

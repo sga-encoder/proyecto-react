@@ -1,35 +1,31 @@
 import { Dialog, DialogPanel, Transition, TransitionChild } from "@headlessui/react";
 import React, { Fragment } from "react";
-import Button from "../button/Button";
+import Box from "../layout/Box";
+import Flex from "../layout/Flex";
+import Surface from "../layout/Surface";
+import IconButton from "../button/IconButton";
 
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  className?: string;
-  children: React.ReactNode;
-  showCloseButton?: boolean; // Prop to control close button visibility
-  isFullscreen?: boolean; // Default to false for backwards compatibility
-}
+import { ModalProps } from "../../../models/Components/ui/modal/Modal";
+import { cn } from "../utils/propMapper";
 
+/**
+ * Modal: Componente base para diálogos, refactorizado con componentes atómicos.
+ */
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   children,
   className,
-  showCloseButton = true, // Default to true for backwards compatibility
+  showCloseButton = true,
   isFullscreen = false,
+  maxW,
 }) => {
-  const contentClasses = isFullscreen
-    ? "w-full h-full"
-    : "relative w-full rounded-3xl bg-white dark:bg-gray-900 shadow-theme-xl";
-
-  // Garantizar que isOpen es un booleano válido
   const showModal = Boolean(isOpen);
 
   return (
     <Transition show={showModal} as={Fragment}>
       <Dialog onClose={onClose} className="relative z-99999">
-        {/* Backdrop with fade and blur */}
+        {/* Backdrop */}
         {!isFullscreen && (
           <TransitionChild
             as={Fragment}
@@ -40,12 +36,27 @@ export const Modal: React.FC<ModalProps> = ({
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-gray-400/50 backdrop-blur-[32px]" aria-hidden="true" />
+            <Box
+              position="fixed"
+              inset={0}
+              bg="gray-400"
+              bgOpacity={50}
+              className="backdrop-blur-[32px]"
+              aria-hidden="true"
+            />
           </TransitionChild>
         )}
 
-        {/* Full-screen container to center the panel */}
-        <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
+        {/* Center container */}
+        <Flex
+          position="fixed"
+          inset={0}
+          align="center"
+          justify="center"
+          overflow="auto"
+          p={4}
+          smP={6}
+        >
           <TransitionChild
             as={Fragment}
             enter="ease-out duration-300"
@@ -56,13 +67,28 @@ export const Modal: React.FC<ModalProps> = ({
             leaveTo="opacity-0 scale-95"
           >
             <DialogPanel
-              className={`${contentClasses} ${className} transition-all duration-300 ease-in-out`}
+              as={Surface}
+              variant="none"
+              w="full"
+              h={isFullscreen ? "full" : undefined}
+              rounded={isFullscreen ? "none" : "3xl"}
+              bg="white"
+              darkBg="gray-900"
+              shadow="theme-xl"
+              maxW={maxW}
+              position="relative"
+              className={cn("transition-all duration-300 ease-in-out", className)}
             >
               {showCloseButton && (
-                <Button
+                <IconButton
                   onClick={onClose}
-                  variant="outline"
-                  className="absolute right-3 top-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full p-0"
+                  variant="ghost"
+                  shape="circle"
+                  size="md"
+                  position="absolute"
+                  right={3}
+                  top={3}
+                  p={0}
                   aria-label="Cerrar"
                 >
                   <svg
@@ -79,13 +105,15 @@ export const Modal: React.FC<ModalProps> = ({
                       fill="currentColor"
                     />
                   </svg>
-                </Button>
+                </IconButton>
               )}
-              <div>{children}</div>
+              <Box>{children}</Box>
             </DialogPanel>
           </TransitionChild>
-        </div>
+        </Flex>
       </Dialog>
     </Transition>
   );
 };
+
+export default Modal;

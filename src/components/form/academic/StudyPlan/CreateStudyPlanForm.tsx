@@ -1,11 +1,9 @@
 import React from "react";
 import * as Yup from "yup";
 import FormComponent, { PageConfig } from "../../core/FormComponent";
+import { CreateStudyPlanFormProps } from "../../../../models/Components/form/academic/StudyPlan/CreateStudyPlanForm";
 
-interface CreateStudyPlanFormProps {
-  onSubmit: (values: { name: string; year: string }) => void;
-  onCancel?: () => void;
-}
+
 
 const CreateStudyPlanForm: React.FC<CreateStudyPlanFormProps> = ({
   onSubmit,

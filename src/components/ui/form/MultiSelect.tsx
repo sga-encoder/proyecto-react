@@ -1,20 +1,7 @@
 import type React from "react";
 import { useState, useEffect, useRef } from "react";
 
-interface Option {
-  value: string;
-  text: string;
-}
-
-interface MultiSelectProps {
-  label: string;
-  options: Option[];
-  defaultSelected?: string[];
-  value?: string[];
-  onChange?: (selected: string[]) => void;
-  disabled?: boolean;
-  placeholder?: string;
-}
+import { MultiSelectOption as Option, MultiSelectProps } from "../../../models/Components/ui/form/MultiSelect";
 
 const MultiSelect: React.FC<MultiSelectProps> = ({
   label,

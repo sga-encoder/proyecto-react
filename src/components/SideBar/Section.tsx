@@ -3,22 +3,20 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSidebar } from "../../context/SidebarContext";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ChevronDownIcon, HorizontaLDots } from "../../icons";
-import { useKeyboard } from "../../hooks/useKeybord";
+import { useKeyboard } from "../../hooks/useKeyboard";
 import ShortcutHint from "../common/ShortcutHint";
+import { SectionSideBarProps } from "../../models/Components/SideBar/Sidebar";
+import Box from "../ui/layout/Box";
+import Flex from "../ui/layout/Flex";
+import Heading from "../ui/typography/Heading";
+import Stack from "../ui/layout/Stack";
+import Surface from "../ui/layout/Surface";
+import { cn } from "../ui/utils/propMapper";
 
-type NavItem = {
-  name: string;
-  icon: React.ReactNode;
-  path?: string;
-  subItems?: { name: string; path: string; pro?: boolean; new?: boolean; _shortcutKey?: string }[];
-  _shortcutKey?: string;
-};
-
-interface SectionSideBarProps {
-  items: NavItem[];
-  title: string;
-}
-
+/**
+ * SectionSideBar: Renderiza una sección de navegación en la barra lateral.
+ * Refactorizado para utilizar el sistema Zero ClassName.
+ */
 const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
   const location = useLocation();
@@ -73,7 +71,6 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
       const navWithKey = { ...nav };
       
       if (nav.subItems) {
-        // Asignar al main item para abrir/cerrar
         const currentKey = keys[keyIdx++];
         navWithKey._shortcutKey = currentKey;
         sc[`sidebar-nav-${navIdx}`] = {
@@ -85,7 +82,6 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
            handler: () => handleSubmenuToggle(navIdx)
         };
         
-        // Asignar a los subitems
         navWithKey.subItems = nav.subItems.map((subItem, subIdx) => {
            const subKey = keys[keyIdx++];
            const subItemWithKey = { ...subItem };
@@ -127,83 +123,94 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
   });
 
   const renderMenuItems = () => (
-    <ul className="flex flex-col gap-4">
+    <Stack as="ul" spacing={4}>
       {processedItems.map((nav, index) => (
-        <li key={nav.name}>
+        <Box as="li" key={nav.name}>
           {nav.subItems ? (
-            <button
+            <Flex
+              as="button"
               onClick={() => handleSubmenuToggle(index)}
-              className={`menu-item group ${
-                openSubmenuIndex === index
-                  ? "menu-item-active"
-                  : "menu-item-inactive"
-              } cursor-pointer flex items-center w-full ${
-                !isExpanded && !isHovered
-                  ? "lg:justify-center"
-                  : "lg:justify-start"
-              }`}
+              cursor="pointer"
+              align="center"
+              w="full"
+              lgJustify={!isExpanded && !isHovered ? "center" : "start"}
+              className={cn(
+                "menu-item group",
+                openSubmenuIndex === index ? "menu-item-active" : "menu-item-inactive"
+              )}
             >
-              <span
-                className={`menu-item-icon-size ${
-                  openSubmenuIndex === index
-                    ? "menu-item-icon-active"
-                    : "menu-item-icon-inactive"
-                }`}
+              <Box
+                as="span"
+                className={cn(
+                  "menu-item-icon-size",
+                  openSubmenuIndex === index ? "menu-item-icon-active" : "menu-item-icon-inactive"
+                )}
               >
                 {nav.icon}
-              </span>
+              </Box>
               {(isExpanded || isHovered || isMobileOpen) && (
-                <span className="menu-item-text flex items-center gap-2">
+                <Flex align="center" gap={2} className="menu-item-text">
                   {nav.name}
                   {nav._shortcutKey && (
-                    <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                    <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" variant="inline" />
                   )}
-                </span>
+                </Flex>
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
-                <ChevronDownIcon
-                  className={`ml-auto w-5 h-5 transition-transform duration-200 ${
-                    openSubmenuIndex === index
-                      ? "rotate-180 text-brand-500"
-                      : ""
-                  }`}
-                />
+                <Surface
+                  as="span"
+                  ml="auto"
+                  w={5}
+                  h={5}
+                  transition="transform"
+                  duration={200}
+                  rotate={openSubmenuIndex === index ? 180 : 0}
+                  color={openSubmenuIndex === index ? "brand" : undefined}
+                >
+                  <ChevronDownIcon />
+                </Surface>
               )}
-            </button>
+            </Flex>
           ) : (
             nav.path && (
-              <Link
+              <Flex
+                as={Link as any}
                 to={nav.path}
-                className={`menu-item group flex items-center w-full ${
+                align="center"
+                w="full"
+                className={cn(
+                  "menu-item group",
                   location.pathname === nav.path ? "menu-item-active" : "menu-item-inactive"
-                }`}
+                )}
               >
-                <span
-                  className={`menu-item-icon-size ${
-                    location.pathname === nav.path
-                      ? "menu-item-icon-active"
-                      : "menu-item-icon-inactive"
-                  }`}
+                <Box
+                  as="span"
+                  className={cn(
+                    "menu-item-icon-size",
+                    location.pathname === nav.path ? "menu-item-icon-active" : "menu-item-icon-inactive"
+                  )}
                 >
                   {nav.icon}
-                </span>
+                </Box>
                 {(isExpanded || isHovered || isMobileOpen) && (
-                  <span className="menu-item-text flex items-center gap-2">
+                  <Flex align="center" gap={2} className="menu-item-text">
                     {nav.name}
                     {nav._shortcutKey && (
-                      <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                      <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" variant="inline" />
                     )}
-                  </span>
+                  </Flex>
                 )}
-              </Link>
+              </Flex>
             )
           )}
           {nav.subItems && (isExpanded || isHovered || isMobileOpen) && (
-            <div
-              ref={(el) => {
+            <Surface
+              ref={(el: HTMLDivElement | null) => {
                 subMenuRefs.current[`submenu-${index}`] = el;
               }}
-              className="overflow-hidden transition-all duration-300"
+              overflow="hidden"
+              transition
+              className="duration-300"
               style={{
                 height:
                   openSubmenuIndex === index
@@ -211,73 +218,84 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                     : "0px",
               }}
             >
-              <ul className="mt-2 space-y-1 ml-9">
+              <Stack as="ul" ml={9} mt={2} spacing={1}>
                 {nav.subItems.map((subItem) => (
-                  <li key={subItem.name}>
-                    <Link
+                  <Box as="li" key={subItem.name}>
+                    <Flex
+                      as={Link as any}
                       to={subItem.path}
-                      className={`menu-dropdown-item flex items-center ${
-                        location.pathname === subItem.path
-                          ? "menu-dropdown-item-active"
-                          : "menu-dropdown-item-inactive"
-                      }`}
+                      align="center"
+                      className={cn(
+                        "menu-dropdown-item",
+                        location.pathname === subItem.path ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive"
+                      )}
                     >
-                      <span className="flex items-center gap-2">
+                      <Flex align="center" gap={2}>
                         {subItem.name}
                         {subItem._shortcutKey && (
-                          <ShortcutHint shortcutKey={subItem._shortcutKey} scope="sidebar" className="!static !pl-1.5 !m-0" />
+                          <ShortcutHint shortcutKey={subItem._shortcutKey} scope="sidebar" variant="inline" />
                         )}
-                      </span>
-                      <span className="flex items-center gap-1 ml-auto">
+                      </Flex>
+                      <Flex align="center" gap={1} ml="auto">
                         {subItem.new && (
-                          <span
-                            className={`ml-auto ${
-                              location.pathname === subItem.path
-                                ? "menu-dropdown-badge-active"
-                                : "menu-dropdown-badge-inactive"
-                            } menu-dropdown-badge`}
+                          <Box
+                            as="span"
+                            ml="auto"
+                            className={cn(
+                              "menu-dropdown-badge",
+                              location.pathname === subItem.path ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"
+                            )}
                           >
                             new
-                          </span>
+                          </Box>
                         )}
                         {subItem.pro && (
-                          <span
-                            className={`ml-auto ${
-                              location.pathname === subItem.path
-                                ? "menu-dropdown-badge-active"
-                                : "menu-dropdown-badge-inactive"
-                            } menu-dropdown-badge`}
+                          <Box
+                            as="span"
+                            ml="auto"
+                            className={cn(
+                              "menu-dropdown-badge",
+                              location.pathname === subItem.path ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"
+                            )}
                           >
                             pro
-                          </span>
+                          </Box>
                         )}
-                      </span>
-                    </Link>
-                  </li>
+                      </Flex>
+                    </Flex>
+                  </Box>
                 ))}
-              </ul>
-            </div>
+              </Stack>
+            </Surface>
           )}
-        </li>
+        </Box>
       ))}
-    </ul>
+    </Stack>
   );
 
   return (
-    <div>
-      <h2
-        className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-        }`}
+    <Box>
+      <Heading
+        level={2}
+        size="sm"
+        weight="medium"
+        transform="uppercase"
+        mb={4}
+        color="muted"
+        leading="20px"
       >
-        {isExpanded || isHovered || isMobileOpen ? (
-          title
-        ) : (
-          <HorizontaLDots className="size-6" />
-        )}
-      </h2>
+        <Flex lgJustify={!isExpanded && !isHovered ? "center" : "start"}>
+          {isExpanded || isHovered || isMobileOpen ? (
+            title
+          ) : (
+            <Surface as="span" w={6} h={6}>
+              <HorizontaLDots />
+            </Surface>
+          )}
+        </Flex>
+      </Heading>
       {renderMenuItems()}
-    </div>
+    </Box>
   );
 };
 

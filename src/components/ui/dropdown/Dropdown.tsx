@@ -1,46 +1,73 @@
-import type React from "react";
-import { useEffect, useRef } from "react";
+import React, { useRef, useEffect } from "react";
+import Surface from "../layout/Surface";
+import { getLayoutClasses, getVisualClasses, extractDOMProps, cn } from "../utils/propMapper";
+import { DropdownProps } from "../../../models/Components/ui/dropdown/Dropdown";
 
-interface DropdownProps {
-  isOpen: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-  className?: string;
-}
+/**
+ * Dropdown: Base component for menus.
+ * Uses Surface for visual structure and supports Zero ClassName props.
+ */
+export const Dropdown: React.FC<DropdownProps> = (props) => {
+  const {
+    isOpen,
+    onClose,
+    triggerRef,
+    children,
+    className = "",
+    ...rest
+  } = props;
 
-export const Dropdown: React.FC<DropdownProps> = ({
-  isOpen,
-  onClose,
-  children,
-  className = "",
-}) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node) &&
-        !(event.target as HTMLElement).closest(".dropdown-toggle")
-      ) {
-        onClose();
+      // Ignoramos si el click es dentro del dropdown
+      if (dropdownRef.current && dropdownRef.current.contains(event.target as Node)) {
+        return;
       }
+      
+      // Ignoramos si el click es en el trigger (para dejar que el trigger maneje el toggle)
+      if (triggerRef?.current && triggerRef.current.contains(event.target as Node)) {
+        return;
+      }
+
+      onClose();
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
+  const finalClasses = cn(
+    "absolute right-0 mt-2",
+    getLayoutClasses(props),
+    getVisualClasses(props),
+    className
+  );
+
   return (
-    <div
+    <Surface
       ref={dropdownRef}
-      className={`absolute z-40  right-0 mt-2  rounded-xl border border-gray-200 bg-white  shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark ${className}`}
+      id="dropdown-container"
+      rounded="xl"
+      border
+      bg="white"
+      darkBg="gray-900"
+      shadow="lg"
+      zIndex={40}
+      className={finalClasses}
+      {...extractDOMProps(rest)}
     >
       {children}
-    </div>
+    </Surface>
   );
 };
+
+export default Dropdown;

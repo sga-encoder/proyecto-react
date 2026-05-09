@@ -5,7 +5,7 @@ import {
   incrementVersion as incrementUtility,
   ParsedStudyPlanName
 } from "../../utils/Academic/studyPlanUtils";
-import { StudyPlanItem } from "../../models/Academic/StudyPlan";
+import { StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
 
 class StudyPlanWithVersionControll extends BaseService<StudyPlanItem> {
   constructor() {

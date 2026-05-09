@@ -1,16 +1,8 @@
 import React from "react";
-import { useDropzone, Accept } from "react-dropzone";
+import { useDropzone } from "react-dropzone";
 import Label from "../Label";
 
-export interface DropZoneProps {
-  label?: string;
-  onDrop?: (acceptedFiles: File[]) => void;
-  accept?: Accept;
-  className?: string;
-  hint?: string;
-  error?: boolean;
-  disabled?: boolean;
-}
+import { DropZoneProps } from "../../../../models/Components/ui/form/input/DropZone";
 
 const DropZone: React.FC<DropZoneProps> = ({
   label,

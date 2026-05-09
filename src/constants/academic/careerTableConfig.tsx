@@ -1,6 +1,8 @@
-import { ActionConfig, ColumnConfig } from "../../components/tables/TableComponent";
-import { Career } from "../../models/Academic/Career";
+import { ColumnConfig } from "../../models/Components/tables/TableComponent";
+import { Career } from "../../models/Pages/Academic/Career";
 import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon } from "../../icons";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import { Icon } from "../../components/ui/Icon";
 
 export const getColumnsCareer = (): ColumnConfig[] => [
     { label: "Código", key: "code", type: "text" },
@@ -21,27 +23,29 @@ export const getActionsCareer = (
     handleUpdate: (row: Career) => void,
     handleDisable: (row: Career) => void,
     handleView: (row: Career) => void
-): ActionConfig[] => [
+): ActionConfig<Career>[] => [
     {
+        name: "Editar",
         shortcut: "e",
-        icon: <PencilIcon />,
-        onAction: (row) => handleUpdate(row as Career),
+        icon: <Icon icon={PencilIcon} size={4} />,
+        onAction: (row) => handleUpdate(row),
     },
     {
-        icon: <HorizontaLDots />,
+        name: "Opciones",
+        icon: <Icon icon={HorizontaLDots} size={4} />,
         shortcut: "o",
         actions: [
             {
-                name: (row) => (row as Career).is_active ? "Desactivar" : "Activar",
+                name: (row) => row.is_active ? "Desactivar" : "Activar",
                 shortcut: "d",
-                icon: <BoltIcon />,
-                onAction: (row) => handleDisable(row as Career),
+                icon: <Icon icon={BoltIcon} size={4} />,
+                onAction: (row) => handleDisable(row),
             },
             {
                 name: "Ver",
                 shortcut: "v",
-                icon: <EyeIcon />,
-                onAction: (row) => handleView(row as Career),
+                icon: <Icon icon={EyeIcon} size={4} />,
+                onAction: (row) => handleView(row),
             }
         ]
     },

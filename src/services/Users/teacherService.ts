@@ -1,4 +1,4 @@
-import { Teacher, RegisterTeacher } from "../../models/Users/Teacher";
+import { Teacher, RegisterTeacher } from "../../models/Pages/Users/Teacher";
 import { BaseUserService } from "./baseUserService";
 
 class TeacherService extends BaseUserService<Teacher, RegisterTeacher> {

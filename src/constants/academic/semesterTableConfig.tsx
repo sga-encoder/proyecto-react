@@ -1,6 +1,8 @@
-import { ActionConfig, ColumnConfig } from "../../components/tables/TableComponent";
-import { Semester } from "../../models/Academic/Semester";
+import { ColumnConfig } from "../../models/Components/tables/TableComponent";
+import { Semester } from "../../models/Pages/Academic/Semester";
 import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon, TrashBinIcon } from "../../icons";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import { Icon } from "../../components/ui/Icon";
 
 export const getColumnsSemester = (): ColumnConfig[] => [
     { label: "Código", key: "code", type: "text" },
@@ -22,33 +24,35 @@ export const getActionsSemester = (
     handleDisable: (row: Semester) => void,
     handleView: (row: Semester) => void,
     handleDelete: (row: Semester) => void
-): ActionConfig[] => [
+): ActionConfig<Semester>[] => [
     {
+        name: "Editar",
         shortcut: "e",
-        icon: <PencilIcon />,
-        onAction: (row) => handleUpdate(row as Semester),
+        icon: <Icon icon={PencilIcon} size={4} />,
+        onAction: (row) => handleUpdate(row),
     },
     {
-        icon: <HorizontaLDots />,
+        name: "Opciones",
+        icon: <Icon icon={HorizontaLDots} size={4} />,
         shortcut: "o",
         actions: [
             {
-                name: (row) => (row as Semester).is_active ? "Desactivar" : "Activar",
+                name: (row) => row.is_active ? "Desactivar" : "Activar",
                 shortcut: "d",
-                icon: <BoltIcon />,
-                onAction: (row) => handleDisable(row as Semester),
+                icon: <Icon icon={BoltIcon} size={4} />,
+                onAction: (row) => handleDisable(row),
             },
             {
                 name: "Ver",
                 shortcut: "v",
-                icon: <EyeIcon />,
-                onAction: (row) => handleView(row as Semester),
+                icon: <Icon icon={EyeIcon} size={4} />,
+                onAction: (row) => handleView(row),
             },
             {
                 name: "Eliminar",
                 shortcut: "x",
-                icon: <TrashBinIcon />,
-                onAction: (row) => handleDelete(row as Semester),
+                icon: <Icon icon={TrashBinIcon} size={4} />,
+                onAction: (row) => handleDelete(row),
             }
         ]
     },

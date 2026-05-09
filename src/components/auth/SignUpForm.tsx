@@ -4,7 +4,8 @@ import {
 } from "react-router";
 import * as Yup from "yup";
 import { ChevronLeftIcon } from "../../icons";
-import FormComponent, { PageConfig } from "../form/core/FormComponent";
+import FormComponent from "../form/core/FormComponent";
+import { PageConfig } from "../../models/Components/form/core/FormComponent";
 
 export default function SignUpForm() {
   // const navigate = useNavigate();

@@ -1,23 +1,10 @@
 import React, { useState } from "react";
 import TypeSwitcher from "./TypeSwitcher";
 import FormSection from "../core/FormSection";
-import { useKeyboard } from "../../../hooks/useKeybord";
-
-export interface FormOption {
-  label: string;
-  value: string;
-  form?: React.ReactNode;
-  sections?: any[][]; // FieldConfig[][]
-}
-
-interface DynamicFormSwitcherProps {
-  options: FormOption[];
-  label?: string;
-  defaultValue?: string;
-  value?: string;
-  onChange?: (value: string) => void;
-  error?: string;
-}
+import { useKeyboard } from "../../../hooks/useKeyboard";
+import { DynamicFormSwitcherProps } from "../../../models/Components/form/logic/DynamicFormSwitcher";
+import Box from "../../ui/layout/Box";
+import { cn } from "../../ui/utils/propMapper";
 
 /**
  * Componente que renderiza botones de selección y muestra dinámicamente
@@ -66,7 +53,7 @@ const DynamicFormSwitcher: React.FC<DynamicFormSwitcherProps> = ({
   useKeyboard({ shortcuts: switcherShortcuts });
 
   return (
-    <div className="w-full">
+    <Box w="full">
       {/* 1. Selector visual de botones */}
       <TypeSwitcher 
         label={label}
@@ -77,7 +64,7 @@ const DynamicFormSwitcher: React.FC<DynamicFormSwitcherProps> = ({
       />
       
       {/* 2. Área de renderizado dinámico del componente */}
-      <div className="mt-6 pt-6 border-t border-gray-100 dark:border-white/[0.05] animate-fadeIn transition-all duration-300">
+      <Box mt={6} pt={6} borderTop className={cn("animate-fadeIn transition-all duration-300")}>
         {selectedOption ? (
           <>
             {selectedOption.sections ? (
@@ -87,8 +74,8 @@ const DynamicFormSwitcher: React.FC<DynamicFormSwitcherProps> = ({
             )}
           </>
         ) : null}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 

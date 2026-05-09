@@ -1,18 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
-import FormComponent, { PageConfig } from "../core/FormComponent";
+import FormComponent from "../core/FormComponent";
 import * as Yup from "yup";
+import { PageConfig } from "../../../models/Components/form/core/FormComponent";
 
-import {  subjectService } from "../../../services/Academic/SubjectService";
-import { Subject } from "../../../models/Academic/Subject";
+import { subjectService } from "../../../services/Academic/SubjectService";
 import { toast } from "../../ui/toast/Toaster";
+import { CreateUpdateSubjectFormProps } from "../../../models/Components/form/academic/CreateUpdateSubjectForm";
 
-interface CreateUpdateSubjectFormProps {
-    data?: Subject; // Data for update mode
-    onSuccess?: () => void;
-    onCancel?: () => void;
-}
+
 
 const CreateUpdateSubjectForm: React.FC<CreateUpdateSubjectFormProps> = ({ data, onSuccess, onCancel }) => {
     const isUpdate = !!data;

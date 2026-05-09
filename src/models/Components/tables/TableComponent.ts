@@ -1,0 +1,21 @@
+import { ActionConfig } from "../common/ActionButton";
+
+export interface ColumnConfig {
+  label: string;
+  key: string;
+  type: "text" | "imgText" | "multiImg" | "status" | "date";
+  default?: any;
+  render?: (row: any) => any;
+}
+
+
+export interface TableComponentProps {
+  data: any[];
+  columns: ColumnConfig[];
+  actions?: ActionConfig[];
+}
+
+
+
+
+

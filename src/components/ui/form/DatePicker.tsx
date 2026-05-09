@@ -6,7 +6,7 @@ import { CalenderIcon } from "../../../icons";
 import Hook = flatpickr.Options.Hook;
 import DateOption = flatpickr.Options.DateOption;
 import ShortcutHint from "../../common/ShortcutHint";
-import { useKeyboard } from "../../../hooks/useKeybord";
+import { useKeyboard } from "../../../hooks/useKeyboard";
 
 type PropsType = {
   id: string;

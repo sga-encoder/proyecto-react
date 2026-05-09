@@ -3,19 +3,15 @@
 import React
 // ,{ useEffect } 
 from "react";
-import FormComponent, { PageConfig } from "../core/FormComponent";
+import FormComponent from "../core/FormComponent";
 import * as Yup from "yup";
+import { PageConfig } from "../../../models/Components/form/core/FormComponent";
 
 // import { careerService } from "../../../services/Academic/CareerService";
 import { semesterService } from "../../../services/Academic/SemesterService";
-import { Semester } from "../../../models/Academic/Semester";
 import { toast } from "../../ui/toast/Toaster";
+import { CreateUpdateSemesterFormProps } from "../../../models/Components/form/academic/CreateUpdateSemesterForm";
 
-interface CreateUpdateSemesterFormProps {
-    data?: Semester; // Data for update mode
-    onSuccess?: () => void;
-    onCancel?: () => void;
-}
 
 const CreateUpdateSemesterForm: React.FC<CreateUpdateSemesterFormProps> = ({ data, onSuccess, onCancel }) => {
     const isUpdate = !!data;

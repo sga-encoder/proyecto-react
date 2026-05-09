@@ -1,15 +1,6 @@
 import React from "react";
 import ActionModal from "../modal/ActionModal";
-
-interface CrudModalsProps {
-  state: any;
-  dispatch: any;
-  entityName: string;
-  onConfirmStatus: () => void;
-  onConfirmDelete?: () => void;
-  renderItemInfo?: (item: any) => React.ReactNode;
-  icon?: (item: any) => React.ReactNode;
-}
+import { CrudModalsProps } from "../../models/Components/common/CrudModals";
 
 /**
  * Componente centralizado para los modales de confirmación de CRUD (Estado y Eliminación)

@@ -1,15 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { toast } from "../components/ui/toast/Toaster";
 
-interface CrudOptions {
-  service: any;
-  dispatch: any;
-  state: any;
-  entityName?: string;
-  onLoad?: boolean;
-  customFetch?: () => Promise<void>;
-  transformUpdateData?: (item: any) => any;
-}
+import { CrudOptions } from "../models/hooks/useCrud";
 
 /**
  * Hook genérico para manejar operaciones CRUD estándar

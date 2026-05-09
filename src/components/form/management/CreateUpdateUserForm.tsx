@@ -1,18 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import FormComponent, { PageConfig } from "../core/FormComponent";
+import FormComponent from "../core/FormComponent";
 import * as Yup from "yup";
+import { PageConfig } from "../../../models/Components/form/core/FormComponent";
 
 import { userService } from "../../../services/Users/userService";
-import { RegisterStudent } from "../../../models/Users/Student";
-import { RegisterTeacher } from "../../../models/Users/Teacher";
+import { RegisterStudent } from "../../../models/Pages/Users/Student";
+import { RegisterTeacher } from "../../../models/Pages/Users/Teacher";
 import { toast } from "../../ui/toast/Toaster";
+import { CreateUpdateUserFormProps } from "../../../models/Components/form/management/CreateUpdateUserForm";
 
-interface CreateUpdateUserFormProps {
-  data?: any; // Data for update mode
-  onSuccess?: () => void;
-  onCancel?: () => void;
-}
 
 const CreateUpdateUserForm: React.FC<CreateUpdateUserFormProps> = ({ data, onSuccess, onCancel }) => {
   const isUpdate = !!data;

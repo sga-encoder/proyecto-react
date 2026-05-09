@@ -1,16 +1,7 @@
 import type React from "react";
 import { Link } from "react-router";
 
-interface DropdownItemProps {
-  tag?: "a" | "button";
-  to?: string;
-  onClick?: () => void;
-  onItemClick?: () => void;
-  baseClassName?: string;
-  className?: string;
-  disabled?: boolean;
-  children: React.ReactNode;
-}
+import { DropdownItemProps } from "../../../models/Components/ui/dropdown/DropdownItem";
 
 export const DropdownItem: React.FC<DropdownItemProps> = ({
   tag = "button",

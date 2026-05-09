@@ -1,6 +1,9 @@
-import { StudyPlan } from "../../models/Academic/StudyPlan";
-import { Subject } from "../../models/Academic/Subject";
-import { ActionConfig, ColumnConfig } from "../../components/tables/TableComponent";
+import { StudyPlan } from "../../models/Pages/Academic/StudyPlan";
+import { Subject } from "../../models/Pages/Academic/Subject";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import { ColumnConfig } from "../../models/Components/tables/TableComponent";
+import { PlusIcon, PencilIcon, TrashBinIcon } from "../../icons";
+import { Icon } from "../../components/ui/Icon";
 
 export const getColumnsSubject = (): ColumnConfig[] => [
     { label: "Código", key: "code", type: "text" },
@@ -31,23 +34,26 @@ export const getColumnsStudyPlan = (subjects: Subject[]): ColumnConfig[] => [
     },
 ];
 
-export const getActionsSubject = (onAdd: (subject: Subject) => void): ActionConfig[] => [
+export const getActionsSubject = (onAdd: (subject: Subject) => void): ActionConfig<Subject>[] => [
     {
-        icon: <span className="material-icons">+</span>,
-        onAction: (row: any) => onAdd(row as Subject),
+        name: "Agregar",
+        icon: <Icon icon={PlusIcon} size={4} />,
+        onAction: (row) => onAdd(row),
     },
 ];
 
 export const getActionsStudyPlan = (
     onEdit: (item: StudyPlan['subject'][number]) => void,
     onDelete: (item: StudyPlan['subject'][number]) => void
-): ActionConfig[] => [
+): ActionConfig<StudyPlan['subject'][number]>[] => [
     {
-        icon: <span className="material-icons">editar</span>,
-        onAction: (row: any) => onEdit(row as StudyPlan['subject'][number]),
+        name: "Editar",
+        icon: <Icon icon={PencilIcon} size={4} />,
+        onAction: (row) => onEdit(row),
     },
     {
-        icon: <span className="material-icons">delete</span>,
-        onAction: (row: any) => onDelete(row as StudyPlan['subject'][number]),
+        name: "Eliminar",
+        icon: <Icon icon={TrashBinIcon} size={4} />,
+        onAction: (row) => onDelete(row),
     }
 ];

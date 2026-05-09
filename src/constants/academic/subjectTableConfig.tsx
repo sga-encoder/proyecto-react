@@ -1,5 +1,6 @@
-import { ActionConfig, ColumnConfig } from "../../components/tables/TableComponent";
-import { Subject } from "../../models/Academic/Subject";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import { ColumnConfig } from "../../models/Components/tables/TableComponent";
+import { Subject } from "../../models/Pages/Academic/Subject";
 import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon } from "../../icons";
 
 export const getColumnsSubject = (): ColumnConfig[] => [
@@ -22,27 +23,29 @@ export const getActionsSubject = (
     handleUpdate: (row: Subject) => void,
     handleDisable: (row: Subject) => void,
     handleView: (row: Subject) => void
-): ActionConfig[] => [
+): ActionConfig<Subject>[] => [
     {
+        name: "Editar",
         shortcut: "e",
         icon: <PencilIcon />,
-        onAction: (row) => handleUpdate(row as Subject),
+        onAction: (row) => handleUpdate(row),
     },
     {
+        name: "Opciones",
         icon: <HorizontaLDots />,
         shortcut: "o",
         actions: [
             {
-                name: (row) => (row as Subject).is_active ? "Desactivar" : "Activar",
+                name: (row) => row.is_active ? "Desactivar" : "Activar",
                 shortcut: "d",
                 icon: <BoltIcon />,
-                onAction: (row) => handleDisable(row as Subject),
+                onAction: (row) => handleDisable(row),
             },
             {
                 name: "Ver",
                 shortcut: "v",
                 icon: <EyeIcon />,
-                onAction: (row) => handleView(row as Subject),
+                onAction: (row) => handleView(row),
             }
         ]
     },

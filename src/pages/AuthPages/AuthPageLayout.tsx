@@ -2,6 +2,9 @@ import React from "react";
 import GridShape from "../../components/common/GridShape";
 import { Link } from "react-router";
 import ThemeTogglerTwo from "../../components/common/ThemeTogglerTwo";
+import Box from "../../components/ui/layout/Box";
+import Flex from "../../components/ui/layout/Flex";
+import Text from "../../components/ui/typography/Text";
 
 export default function AuthLayout({
   children,
@@ -9,14 +12,32 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative p-6 bg-white z-1 dark:bg-gray-900 sm:p-0">
-      <div className="relative flex flex-col justify-center w-full h-screen lg:flex-row dark:bg-gray-900 sm:p-0">
+    <Box position="relative" p={6} bg="white" darkBg="gray-900" zIndex={1} smP={0}>
+      <Flex 
+        position="relative" 
+        direction="col" 
+        justify="center" 
+        w="full" 
+        h="screen" 
+        lgDirection="row" 
+        darkBg="gray-900" 
+        smP={0}
+      >
         {children}
-        <div className="items-center hidden w-full h-full lg:w-1/2 bg-brand-950 dark:bg-white/5 lg:grid">
-          <div className="relative flex items-center justify-center z-1">
+        <Box 
+          display="none" 
+          lgDisplay="grid" 
+          align="center" 
+          w="full" 
+          h="full" 
+          lgW="1/2" 
+          bg="brand-950" 
+          darkBg="white/5"
+        >
+          <Flex position="relative" align="center" justify="center" zIndex={1}>
             {/* <!-- ===== Common Grid Shape Start ===== --> */}
             <GridShape />
-            <div className="flex flex-col items-center max-w-xs">
+            <Flex direction="col" align="center" maxW="xs">
               <Link to="/" className="block mb-4">
                 <img
                   width={231}
@@ -25,16 +46,16 @@ export default function AuthLayout({
                   alt="Logo"
                 />
               </Link>
-              <p className="text-center text-gray-400 dark:text-white/60">
+              <Text align="center" color="muted">
                 Free and Open-Source Tailwind CSS Admin Dashboard Template
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="fixed z-50 hidden bottom-6 right-6 sm:block">
+              </Text>
+            </Flex>
+          </Flex>
+        </Box>
+        <Box position="fixed" zIndex={50} display="none" bottom={6} right={6} smBlock>
           <ThemeTogglerTwo />
-        </div>
-      </div>
-    </div>
+        </Box>
+      </Flex>
+    </Box>
   );
 }

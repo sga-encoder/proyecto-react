@@ -1,17 +1,8 @@
 import React from "react";
 import * as Yup from "yup";
-import FormComponent, { PageConfig } from "../../core/FormComponent";
-
-interface PublishStudyPlanFormProps {
-  onSubmit: (values: { publishYear: string }) => void;
-  onCancel?: () => void;
-  currentPlanName: string;
-  years: number[];
-  isPublished: boolean;
-  initialValues?: {
-    publishYear?: string;
-  };
-}
+import FormComponent from "../../core/FormComponent";
+import { PageConfig } from "../../../../models/Components/form/core/FormComponent";
+import {PublishStudyPlanFormProps} from "../../../../models/Components/form/academic/StudyPlan/PublishStudyPlanForm";
 
 const PublishStudyPlanForm: React.FC<PublishStudyPlanFormProps> = ({
   onSubmit,
@@ -56,7 +47,7 @@ const PublishStudyPlanForm: React.FC<PublishStudyPlanFormProps> = ({
     <FormComponent
       title={!isPublished ? "Publicar Plan" : "Despublicar Plan"}
       pages={pages}
-      onSubmit={(values) => onSubmit(values as { publishYear: string })}
+      onSubmit={(values: any) => onSubmit(values as { publishYear: string })}
       onCancel={onCancel}
       submitLabel={!isPublished ? "Publicar" : "Despublicar"}
       initialValues={initialValues}

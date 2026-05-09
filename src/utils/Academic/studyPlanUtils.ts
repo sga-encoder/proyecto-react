@@ -1,12 +1,5 @@
 
-export interface ParsedStudyPlanName {
-  displayName: string;
-  status: 'public' | 'draft' | 'private';
-  version: {
-    major: number;
-    minor: number;
-  };
-}
+import { ParsedStudyPlanName } from "../../models/utils/Academic/studyPlanUtils";
 
 /**
  * Parses a study plan name string in the format: "nombre|status:public|version:1.0"

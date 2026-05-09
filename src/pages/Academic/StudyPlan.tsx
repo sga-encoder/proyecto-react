@@ -9,6 +9,9 @@ import { StudyPlanFilters } from "../../components/academic/StudyPlan/StudyPlanF
 import { AvailableSubjects } from "../../components/academic/StudyPlan/AvailableSubjects";
 import { CurrentPlanContent } from "../../components/academic/StudyPlan/CurrentPlanContent";
 import { StudyPlanSummary } from "../../components/academic/StudyPlan/StudyPlanSummary";
+import Surface from "../../components/ui/layout/Surface";
+import Box from "../../components/ui/layout/Box";
+import Flex from "../../components/ui/layout/Flex";
 
 export default function AcademicStudyPlan() {
     const { state, dispatch, selectors } = useStudyPlanState();
@@ -49,11 +52,11 @@ export default function AcademicStudyPlan() {
     } = actions;
 
     return (
-        <div>
+        <Box>
             <PageMeta title="Planes de Estudio" description="Gestiona los planes de estudio de la institución" />
             <PageBreadcrumb pageTitle="Planes de Estudio" />
 
-            <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+            <Surface variant="card">
                 <StudyPlanFilters
                     careers={careers}
                     uniquePlanNames={uniquePlanNames}
@@ -89,7 +92,7 @@ export default function AcademicStudyPlan() {
                         version={selectedVersion ? `${selectedVersion.major}.${selectedVersion.minor}` : "0.0"}
                         isPublished={isCurrentPlanPublished}
                         subjectsCount={workingPlanItems.length}
-                        totalCredits={workingPlanItems.reduce((acc, item) => {
+                        totalCredits={workingPlanItems.reduce((acc: number, item: any) => {
                             const subject = subjects.find(s => s.id === item.id);
                             return acc + (Number(subject?.credits) || 0);
                         }, 0)}
@@ -104,9 +107,9 @@ export default function AcademicStudyPlan() {
                             : null}
                     />
                 )}
-                <div className="p-4 sm:p-6">
+                <Box p={4} smP={6}>
                     {isPlanSelected && (
-                        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+                        <Flex direction="col" gap={8} lgDirection="row" lgAlign="start">
                             <AvailableSubjects
                                 subjectsAvailableToAdd={subjectsAvailableToAdd}
                                 filteredData={filteredData}
@@ -134,9 +137,9 @@ export default function AcademicStudyPlan() {
                                     actions.handleRemoveItemFromPublishedPlan(plan);
                                 }}
                             />
-                        </div>
+                        </Flex>
                     )}
-                </div>
+                </Box>
 
                 <StudyPlanModals
                     state={state}
@@ -144,7 +147,7 @@ export default function AcademicStudyPlan() {
                     selectors={selectors}
                     actions={actions}
                 />
-            </div>
-        </div>
+            </Surface>
+        </Box>
     );
 }

@@ -1,13 +1,6 @@
 import { useState } from "react";
 
-interface SwitchProps {
-  label: string;
-  defaultChecked?: boolean;
-  checked?: boolean;
-  disabled?: boolean;
-  onChange?: (checked: boolean) => void;
-  color?: "blue" | "gray"; // Added prop to toggle color theme
-}
+import { SwitchProps } from "../../../../models/Components/ui/form/switch/Switch";
 
 const Switch: React.FC<SwitchProps> = ({
   label,

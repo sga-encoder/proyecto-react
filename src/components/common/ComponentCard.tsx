@@ -1,37 +1,46 @@
-interface ComponentCardProps {
-  title: string;
-  children: React.ReactNode;
-  className?: string; // Additional custom classes for styling
-  desc?: string; // Description text
-}
+import React from "react";
+import { ComponentCardProps } from "../../models/Components/common/ComponentCard";
+import Box from "../ui/layout/Box";
+import Heading from "../ui/typography/Heading";
+import Text from "../ui/typography/Text";
+import Stack from "../ui/layout/Stack";
+import Surface from "../ui/layout/Surface";
 
-const ComponentCard: React.FC<ComponentCardProps> = ({
-  title,
-  children,
-  className = "",
-  desc = "",
-}) => {
+/**
+ * ComponentCard: Contenedor estandarizado para bloques de UI con título y descripción.
+ * Utiliza el átomo especializado Surface para su estructura visual de tarjeta y divisores.
+ */
+const ComponentCard: React.FC<ComponentCardProps> = (props) => {
+  const {
+    title,
+    children,
+    desc = "",
+    ...rest
+  } = props;
+
   return (
-    <div
-      className={`rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] ${className}`}
-    >
+    <Surface variant="card" {...rest}>
       {/* Card Header */}
-      <div className="px-6 py-5">
-        <h3 className="text-base font-medium text-gray-800 dark:text-white/90">
+      <Box px={6} py={5}>
+        <Heading level={6}>
           {title}
-        </h3>
+        </Heading>
         {desc && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {desc}
-          </p>
+          <Box mt={1}>
+            <Text variant="small">
+              {desc}
+            </Text>
+          </Box>
         )}
-      </div>
+      </Box>
 
-      {/* Card Body */}
-      <div className="p-4 border-t border-gray-100 dark:border-gray-800 sm:p-6">
-        <div className="space-y-6">{children}</div>
-      </div>
-    </div>
+      {/* Card Body - Wrapped in a Surface to handle the borderTop delimiter */}
+      <Surface borderTop={4} p={4} smP={6}>
+        <Stack spacing={6}>
+          {children}
+        </Stack>
+      </Surface>
+    </Surface>
   );
 };
 

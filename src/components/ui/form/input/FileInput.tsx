@@ -1,14 +1,7 @@
 import { FC } from "react";
 import Label from "../Label";
 
-interface FileInputProps {
-  label?: string;
-  id?: string;
-  name?: string;
-  disabled?: boolean;
-  className?: string;
-  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
-}
+import { FileInputProps } from "../../../../models/Components/ui/form/input/FileInput";
 
 const FileInput: FC<FileInputProps> = ({ 
   label, 

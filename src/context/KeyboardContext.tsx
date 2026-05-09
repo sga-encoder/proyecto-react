@@ -15,37 +15,7 @@ import {
 // Tipos
 // ─────────────────────────────────────────────
  
-type Scope = "global" | "table" | "form" | "modal" | "sidebar";
- 
-interface ShortcutDefinition {
-  key: string;         // "e", "1", "enter", "escape"
-  alt?: boolean;       // Alt / Option
-  mod?: boolean;       // Ctrl (Win) o Cmd (Mac)
-  shift?: boolean;
-  scope: Scope;        // en qué scope se activa
-  description: string; // para el overlay de ayuda (Mod+?)
-  handler: () => void;
-}
- 
- interface KeyboardContextType {
-  // Registrar / desregistrar atajos
-  register: (id: string, shortcut: ShortcutDefinition) => void;
-  unregister: (id: string) => void;
- 
-  // Cambiar el scope activo usando un stack para soportar modales y superposiciones
-  pushScope: (scope: Scope) => void;
-  popScope: (scope: Scope) => void;
-  setScope: (scope: Scope) => void; // mantenemos por compatibilidad manual
-  activeScope: Scope;
- 
-  // Para el overlay de ayuda
-  shortcuts: Map<string, ShortcutDefinition>;
-
-  // Flag true cuando la tecla modificadora principal se mantiene oprimida
-  isShortcutMode: boolean;
-  // Sistema Mac o PC
-  isMac: boolean;
-}
+import { Scope, ShortcutDefinition, KeyboardContextType } from "../models/context/KeyboardContext";
 
 const KeyboardContext = createContext<KeyboardContextType | undefined>(undefined);
 

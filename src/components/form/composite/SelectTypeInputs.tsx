@@ -12,150 +12,12 @@ import Switch from "../../ui/form/switch/Switch";
 import FileInput from "../../ui/form/input/FileInput";
 import DropZone from "../../ui/form/input/DropZone";
 import PhoneInput from "../../ui/form/group/PhoneInput";
-import DynamicFormSwitcher, { FormOption } from "../logic/DynamicFormSwitcher";
-import { Accept } from "react-dropzone";
+import DynamicFormSwitcher from "../logic/DynamicFormSwitcher";
 import { EyeCloseIcon, EyeIcon, TimeIcon } from "../../../icons";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Interfaces
-// ─────────────────────────────────────────────────────────────────────────────
-
-export interface BaseInputProps {
-  label?: string;
-  name?: string;
-  id?: string;
-  className?: string;
-  error?: boolean;
-  hint?: string;
-  value?: any;
-  disabled?: boolean;
-  checked?: boolean;
-  hidden?: boolean;
-  shortcutKey?: string;
-  scope?: "global" | "table" | "form" | "modal" | "sidebar";
-}
-
-export interface TextInputConfig extends BaseInputProps {
-  type: "text" | "email" | "number";
-  placeholder?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  startIcon?: React.ReactNode;
-  endIcon?: React.ReactNode;
-}
-
-export interface TextAreaInputConfig extends BaseInputProps {
-  type: "textarea";
-  placeholder?: string;
-  rows?: number;
-  onChange?: (value: string) => void;
-}
-
-export interface SelectInputConfig extends BaseInputProps {
-  type: "select";
-  options: { label: string; value: any }[];
-  placeholder?: string;
-  onChange?: (value: any) => void;
-  defaultValue?: any;
-}
-
-export interface MultiSelectInputConfig extends BaseInputProps {
-  type: "multi-select";
-  options: { label: string; value: string }[];
-  placeholder?: string;
-  onChange?: (selectedValues: string[]) => void;
-  defaultValue?: string[];
-  value?: string[];
-}
-
-export interface PasswordInputConfig extends BaseInputProps {
-  type: "password";
-  placeholder?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-}
-
-export interface DateInputConfig extends BaseInputProps {
-  type: "date";
-  placeholder?: string;
-  /** Controlled value: ISO string or Date object */
-  value?: string | Date;
-  onChange?: (dates: Date[], currentDateString: string) => void;
-}
-
-export interface TimeInputConfig extends BaseInputProps {
-  type: "time";
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-}
-
-export interface PaymentInputConfig extends BaseInputProps {
-  type: "payment";
-  placeholder?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-}
-
-export interface RadioInputConfig extends BaseInputProps {
-  type: "radio";
-  onChange?: (value: string) => void;
-}
-
-export interface CheckboxInputConfig extends BaseInputProps {
-  type: "checkbox";
-  onChange?: (checked: boolean) => void;
-}
-
-export interface SwitchInputConfig extends BaseInputProps {
-  type: "switch";
-  onChange?: (checked: boolean) => void;
-  color?: "blue" | "gray";
-  defaultChecked?: boolean;
-}
-
-export interface FileInputConfig extends BaseInputProps {
-  type: "file";
-  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
-}
-
-export interface DropZoneInputConfig extends BaseInputProps {
-  type: "dropzone";
-  accept?: Accept;
-  onDrop?: (acceptedFiles: File[]) => void;
-}
-
-export interface PhoneInputConfig extends BaseInputProps {
-  type: "phone";
-  countries: { code: string; label: string }[];
-  placeholder?: string;
-  onChange?: (phoneNumber: string) => void;
-  selectPosition?: "start" | "end";
-}
-
-export interface SwitcherInputConfig extends BaseInputProps {
-  type: "switcher";
-  options: FormOption[];
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-}
-
-export interface HiddenInputConfig extends BaseInputProps {
-  type: "hidden";
-}
-
-export type SelectTypeInputsProps =
-  | TextInputConfig
-  | TextAreaInputConfig
-  | SelectInputConfig
-  | MultiSelectInputConfig
-  | PasswordInputConfig
-  | DateInputConfig
-  | TimeInputConfig
-  | PaymentInputConfig
-  | RadioInputConfig
-  | CheckboxInputConfig
-  | SwitchInputConfig
-  | FileInputConfig
-  | DropZoneInputConfig
-  | PhoneInputConfig
-  | SwitcherInputConfig
-  | HiddenInputConfig;
+import Icon from "../../ui/Icon";
+import { SelectTypeInputsProps, PasswordInputConfig } from "../../../models/Components/form/composite/SelectTypeInputs";
+import Box from "../../ui/layout/Box";
+import { cn } from "../../ui/utils/propMapper";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Internal: password toggle helper
@@ -189,9 +51,9 @@ const PasswordInput: React.FC<
           className="cursor-pointer"
         >
           {showPassword ? (
-            <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+            <Icon icon={EyeIcon} size={5} color="gray-500" darkColor="gray-400" />
           ) : (
-            <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+            <Icon icon={EyeCloseIcon} size={5} color="gray-500" darkColor="gray-400" />
           )}
         </button>
       }
@@ -200,15 +62,10 @@ const PasswordInput: React.FC<
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Formik auto-binding (safe outside Formik — useContext never throws)
+// Formik auto-binding
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Returns Formik field state for `name` when inside a <Formik> tree.
- * Returns undefined values when used outside a Formik context.
- */
 function useFormikField(name?: string) {
-  // useContext(FormikContext) returns undefined when not inside Formik — safe.
   const formik = useContext(FormikContext as React.Context<any>);
 
   if (!formik || !name) {
@@ -221,16 +78,16 @@ function useFormikField(name?: string) {
     };
   }
 
-  const value   = formik.values[name];
-  const error   = formik.errors[name];
+  const value = formik.values[name];
+  const error = formik.errors[name];
   const touched = formik.touched[name];
   const hasError = !!(touched && error);
 
   return {
-    fValue:     value,
-    fError:     hasError,
-    fHint:      hasError ? String(error) : undefined,
-    setField:   (val: any) => formik.setFieldValue(name, val),
+    fValue: value,
+    fError: hasError,
+    fHint: hasError ? String(error) : undefined,
+    setField: (val: any) => formik.setFieldValue(name, val),
     setTouched: () => formik.setFieldTouched(name, true),
   };
 }
@@ -239,20 +96,13 @@ function useFormikField(name?: string) {
 // Dispatcher
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Dispatcher component that auto-connects to Formik context when available.
- * Props passed explicitly always take precedence over Formik auto-binding.
- * However, when using Formik, fValue is the dynamic state.
- */
 const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
   const { fValue, fError, fHint, setField, setTouched } = useFormikField(props.name);
 
-  // Explicit props win, then Formik, then defaults
-  const err  = props.error ?? fError  ?? false;
-  const hint = props.hint  ?? fHint;
+  const err = props.error ?? fError ?? false;
+  const hint = props.hint ?? fHint;
 
   switch (props.type) {
-    // ── Text / Email / Number ─────────────────────────────────────────────
     case "text":
     case "email":
     case "number":
@@ -280,7 +130,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Textarea ──────────────────────────────────────────────────────────
     case "textarea":
       return (
         <TextArea
@@ -301,7 +150,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Password ──────────────────────────────────────────────────────────
     case "password":
       return (
         <PasswordInput
@@ -316,7 +164,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Select ────────────────────────────────────────────────────────────
     case "select":
       return (
         <Select
@@ -337,7 +184,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Multi-select ──────────────────────────────────────────────────────
     case "multi-select":
       return (
         <MultiSelect
@@ -354,7 +200,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Date ──────────────────────────────────────────────────────────────
     case "date":
       return (
         <DatePicker
@@ -373,7 +218,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Time ──────────────────────────────────────────────────────────────
     case "time":
       return (
         <Input
@@ -390,11 +234,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           className={props.className}
           error={err}
           hint={hint}
-          endIcon={<TimeIcon className="size-6 text-gray-500 dark:text-gray-400" />}
+          endIcon={<Icon icon={TimeIcon} size={6} color="gray-500" darkColor="gray-400" />}
         />
       );
 
-    // ── Payment ───────────────────────────────────────────────────────────
     case "payment":
       return (
         <Input
@@ -409,22 +252,21 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
             props.onChange?.(e);
           }}
           onBlur={setTouched}
-          className={`pl-[62px] ${props.className || ""}`}
+          className={cn("pl-[62px]", props.className)}
           error={err}
           hint={hint}
           startIcon={
-            <div className="flex h-11 w-[46px] items-center justify-center border-r border-gray-200 dark:border-gray-800">
+            <Box display="flex" h={11} w="[46px]" align="center" justify="center" borderRight borderColor="gray-200" darkBorderColor="gray-800">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="6.25" cy="10" r="5.625" fill="#E80B26" />
                 <circle cx="13.75" cy="10" r="5.625" fill="#F59D31" />
                 <path d="M10 14.1924C11.1508 13.1625 11.875 11.6657 11.875 9.99979C11.875 8.33383 11.1508 6.8371 10 5.80713C8.84918 6.8371 8.125 8.33383 8.125 9.99979C8.125 11.6657 8.84918 13.1625 10 14.1924Z" fill="#FC6020" />
               </svg>
-            </div>
+            </Box>
           }
         />
       );
 
-    // ── Radio ─────────────────────────────────────────────────────────────
     case "radio":
       return (
         <Radio
@@ -442,7 +284,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Checkbox ──────────────────────────────────────────────────────────
     case "checkbox":
       return (
         <Checkbox
@@ -458,7 +299,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Switch ────────────────────────────────────────────────────────────
     case "switch":
       return (
         <Switch
@@ -474,7 +314,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── File ──────────────────────────────────────────────────────────────
     case "file":
       return (
         <FileInput
@@ -490,7 +329,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Dropzone ──────────────────────────────────────────────────────────
     case "dropzone":
       return (
         <DropZone
@@ -507,7 +345,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Phone ─────────────────────────────────────────────────────────────
     case "phone":
       return (
         <PhoneInput
@@ -528,7 +365,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Switcher ──────────────────────────────────────────────────────────
     case "switcher":
       return (
         <DynamicFormSwitcher
@@ -543,7 +379,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
-    // ── Hidden ────────────────────────────────────────────────────────────
     case "hidden":
       return (
         <input

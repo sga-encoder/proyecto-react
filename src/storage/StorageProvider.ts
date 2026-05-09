@@ -1,6 +1,2 @@
-export interface StorageProvider {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
-    removeItem(key: string): void;
-    clear(): void;
-}
+import { StorageProvider } from "../models/storage/StorageProvider";
+export type { StorageProvider };
