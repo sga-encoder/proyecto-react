@@ -1,11 +1,11 @@
+import React from "react";
 import { Link } from "react-router";
-
-// Assume these icons are imported from an icon library
-import {
-  GridIcon,
-} from "../icons";
+import { GridIcon } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
 import SectionSideBar from "../components/SideBar/Section";
+import { SIDEBAR_VARIANTS } from "../components/ui/utils/variants";
+import Box from "../components/ui/layout/Box";
+import Flex from "../components/ui/layout/Flex";
 
 type NavItem = {
   name: string;
@@ -20,7 +20,7 @@ const gestionItems: NavItem[] = [
     name: "Gestion",
     subItems: [{ name: "Usuarios", path: "/management/users", pro: false }],
   },
-   {
+  {
     icon: <GridIcon />,
     name: "Academico",
     subItems: [
@@ -32,31 +32,32 @@ const gestionItems: NavItem[] = [
   }
 ];
 
+/**
+ * AppSidebar: Layout principal de navegación lateral.
+ * Refactorizado para utilizar el sistema Zero ClassName sin llamadas manuales a cn().
+ */
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
 
+  const isFullWidth = isExpanded || isMobileOpen || isHovered;
+
   return (
-    <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
-        ${
-          isExpanded || isMobileOpen
-            ? "w-[290px]"
-            : isHovered
-            ? "w-[290px]"
-            : "w-[90px]"
-        }
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0`}
+    <Box
+      as="aside"
+      className={SIDEBAR_VARIANTS.root}
+      w={isFullWidth ? 290 : 90}
+      translateX={isMobileOpen ? 0 : "-full"}
+      lgTranslateX={0}
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div
-        className={`py-8 flex ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-        }`}
+      <Flex 
+        className={SIDEBAR_VARIANTS.logoArea}
+        justify="start"
+        lgJustify={!isFullWidth ? "center" : "start"}
       >
         <Link to="/">
-          {isExpanded || isHovered || isMobileOpen ? (
+          {isFullWidth ? (
             <>
               <img
                 className="dark:hidden"
@@ -82,15 +83,16 @@ const AppSidebar: React.FC = () => {
             />
           )}
         </Link>
-      </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
-        <nav className="mb-6">
-          <div className="flex flex-col gap-4">
+      </Flex>
+      
+      <Box className={SIDEBAR_VARIANTS.nav}>
+        <Box as="nav" mb={6}>
+          <Flex direction="col" gap={4}>
             <SectionSideBar items={gestionItems} title="Menu" />
-          </div>
-        </nav>
-      </div>
-    </aside>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

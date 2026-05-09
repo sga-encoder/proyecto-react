@@ -137,7 +137,7 @@ const ActionButton = <T,>(props: ActionButtonProps<T>) => {
           {action.actions!.map((subAction, idx) => {
             const subActionName = typeof subAction.name === "function" ? subAction.name(context) : subAction.name;
             const subActionDisabled = typeof subAction.disabled === "function" ? subAction.disabled(context) : subAction.disabled;
-            const subKey = subAction.shortcut || (subActionName && typeof subActionName === "string" ? subActionName.charAt(0).toLowerCase() : String(idx));
+            const subKey = subAction.shortcut || (typeof subActionName === "string" ? subActionName.charAt(0).toLowerCase() : String(idx));
 
             return (
               <DropdownItem

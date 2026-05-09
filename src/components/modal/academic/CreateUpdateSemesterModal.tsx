@@ -10,7 +10,7 @@ const CreateUpdateSemesterModal: React.FC<SpecificCreateUpdateModalProps> = (pro
   <CreateUpdateModal
     {...props}
     FormComponent={CreateUpdateSemesterForm}
-    maxW="xl"
+    maxW="md"
   />
 );
 

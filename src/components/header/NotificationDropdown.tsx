@@ -40,7 +40,7 @@ export default function NotificationDropdown() {
       >
         <Stack p={3} spacing={3} h={480}>
           {/* Panel header */}
-          <Flex align="center" justify="between">
+          <Flex variant="spread">
             <Heading level={5}>Notification</Heading>
             <IconButton onClick={toggleDropdown} variant="ghost">
               <CloseIcon />

@@ -35,7 +35,7 @@ const ComponentCard: React.FC<ComponentCardProps> = (props) => {
       </Box>
 
       {/* Card Body - Wrapped in a Surface to handle the borderTop delimiter */}
-      <Surface borderTop={4} p={4} smP={6}>
+      <Surface variant="cardBody" borderTop={4}>
         <Stack spacing={6}>
           {children}
         </Stack>

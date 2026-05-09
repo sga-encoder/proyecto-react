@@ -8,7 +8,7 @@ import { getLayoutClasses, getTypographyClasses, extractDOMProps, cn } from "../
  */
 export const Text: React.FC<TextProps> = (props) => {
   const {
-    variant = "body",
+    variant = "muted",
     children,
     id,
     className,
@@ -19,9 +19,7 @@ export const Text: React.FC<TextProps> = (props) => {
 
   // Variant default styles (can be overridden by specific props)
   const variantClasses: string[] = [];
-  if (variant === "body") {
-    variantClasses.push("text-theme-sm text-gray-500 dark:text-gray-400");
-  } else if (variant === "strong") {
+  if (variant === "strong") {
     variantClasses.push("text-theme-sm font-medium text-gray-800 dark:text-white/90");
   } else if (variant === "muted") {
     variantClasses.push("text-theme-sm text-gray-500 dark:text-gray-400");

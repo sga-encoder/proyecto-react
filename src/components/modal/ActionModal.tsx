@@ -11,7 +11,7 @@ import Stack from "../ui/layout/Stack";
 import Heading from "../ui/typography/Heading";
 import Text from "../ui/typography/Text";
 import Surface from "../ui/layout/Surface";
-import { cn } from "../ui/utils/propMapper";
+import { MODAL_FOOTER_VARIANTS, SURFACE_VARIANTS } from "../ui/utils/variants";
 
 /**
  * ActionModal: Un modal versátil para confirmaciones, advertencias o acciones rápidas.
@@ -58,7 +58,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
   });
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxW={440}>
+    <Modal isOpen={isOpen} onClose={onClose} maxW="md">
       <Box p={6} smP={8}>
         <Stack align="center" spacing={6} alignText="center">
           {/* 0. Título (opcional) */}
@@ -105,13 +105,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
           {/* 3. Bloque de Datos / Contenido Adicional */}
           {data && (
             <Box w="full" alignText="left">
-              <Surface
-                p={4}
-                rounded="xl"
-                border
-                bg="gray-50/50"
-                darkBg="white/5"
-              >
+              <Surface className={SURFACE_VARIANTS.dataBlock}>
                 {typeof data === "string" ? (
                   <Text variant="small" weight="medium" mono wrap="break-words">
                     {data}
@@ -124,12 +118,12 @@ const ActionModal: React.FC<ActionModalProps> = ({
           )}
 
           {/* 4. Footer de Botones */}
-          <Flex align="center" justify="center" w="full" gap={3} mt={2}>
+          <Flex className={MODAL_FOOTER_VARIANTS.container}>
             <Button
               variant="outline"
               onClick={onClose}
               fullWidth
-              className={cn("flex items-center justify-center gap-2")}
+              className={MODAL_FOOTER_VARIANTS.button}
               disabled={isLoading}
             >
               {cancelLabel}
@@ -139,7 +133,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
               variant={variant}
               onClick={onConfirm}
               fullWidth
-              className={cn("flex items-center justify-center gap-2")}
+              className={MODAL_FOOTER_VARIANTS.button}
               loading={isLoading}
             >
               {confirmLabel}

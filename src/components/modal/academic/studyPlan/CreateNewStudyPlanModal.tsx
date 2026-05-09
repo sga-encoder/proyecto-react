@@ -19,8 +19,8 @@ const CreateNewStudyPlanModal: React.FC<CreateNewStudyPlanModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxW="sm">
-      <Box p={6}>
+    <Modal isOpen={isOpen} onClose={onClose} maxW="md">
+      <Box variant="cardBody">
         <CreateStudyPlanForm
           onSubmit={handleFormSubmit}
           onCancel={onClose}

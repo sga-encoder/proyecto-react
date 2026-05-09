@@ -184,7 +184,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
                   })}
                   {actions && (
                     <TableCell>
-                    <Flex align="center" gap={2}>
+                    <Flex variant="row-xs">
                         {actions?.map((action, actionIdx) => {
                           const actionName = typeof action.name === "function" ? action.name(row) : action.name;
                           const shortcutKey = action.shortcut || (actionName && typeof actionName === "string" ? actionName.charAt(0).toLowerCase() : ["a", "b", "c"][actionIdx] || "x");

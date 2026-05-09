@@ -86,6 +86,30 @@ export function useCrud({
     // o navegar a una página de detalle.
   }, [entityName]);
 
+  const handleSave = useCallback(async (values: any) => {
+    const isUpdate = !!state.createModal.selectedItem;
+    const id = state.createModal.selectedItem?.id;
+    
+    try {
+      let response;
+      if (isUpdate && id) {
+        response = await service.update(id, values);
+      } else {
+        response = await service.create(values);
+      }
+
+      if (response) {
+        toast.success(`${entityName} ${isUpdate ? "actualizado/a" : "creado/a"} correctamente`);
+        dispatch({ type: "CLOSE_CREATE_MODAL" });
+        await fetchData();
+      }
+    } catch (error: any) {
+      console.error(`[useCrud] Error al guardar ${entityName}:`, error);
+      const errorMessage = error.response?.data?.message || `Error al guardar ${entityName}`;
+      toast.error(errorMessage);
+    }
+  }, [service, dispatch, state.createModal.selectedItem, entityName, fetchData]);
+
   return {
     fetchData,
     handleCreate,
@@ -95,5 +119,6 @@ export function useCrud({
     handleView,
     confirmStatusChange,
     confirmDelete,
+    handleSave,
   };
 }

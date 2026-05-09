@@ -389,6 +389,9 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         />
       );
 
+    case "custom":
+      return <>{props.render()}</>;
+
     default:
       const exhaustiveCheck: never = props;
       return exhaustiveCheck;

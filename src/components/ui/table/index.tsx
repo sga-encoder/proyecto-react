@@ -33,28 +33,37 @@ interface TableCellProps {
   tag?: "th" | "td" | "div"; // Custom tag (e.g. 'div' for cards)
 }
 
+import { TABLE_ROW_VARIANTS } from "../utils/variants";
+import { cn } from "../utils/propMapper";
+
 // Table Component
 const Table: React.FC<TableProps> = ({ children, className = "" }) => {
-  return <table className={`min-w-full ${className}`.trim()}>{children}</table>;
+  return <table className={cn("min-w-full", className)}>{children}</table>;
 };
 
 // TableHeader Component
 const TableHeader: React.FC<TableHeaderProps> = ({ children, className = "" }) => {
-  const baseClasses = "border-b border-gray-100 dark:border-white/[0.05]";
-  return <thead className={`${baseClasses} ${className}`.trim()}>{children}</thead>;
+  return <thead className={cn(TABLE_ROW_VARIANTS.header, className)}>{children}</thead>;
 };
 
 // TableBody Component
 const TableBody: React.FC<TableBodyProps> = ({ children, className = "" }) => {
   const baseClasses = "divide-y divide-gray-100 dark:divide-white/[0.05]";
-  return <tbody className={`${baseClasses} ${className}`.trim()}>{children}</tbody>;
+  return <tbody className={cn(baseClasses, className)}>{children}</tbody>;
 };
 
 // TableRow Component
 const TableRow: React.FC<TableRowProps> = ({ children, isSelected = false, className = "" }) => {
-  const baseClasses = "transition-colors";
-  const selectedClasses = isSelected ? "bg-brand-50/50 dark:bg-brand-900/20" : "hover:bg-gray-50 dark:hover:bg-gray-800/50";
-  return <tr className={`${baseClasses} ${selectedClasses} ${className}`.trim()}>{children}</tr>;
+  return (
+    <tr 
+      className={cn(
+        isSelected ? TABLE_ROW_VARIANTS.selected : TABLE_ROW_VARIANTS.base,
+        className
+      )}
+    >
+      {children}
+    </tr>
+  );
 };
 
 // TableCell Component
@@ -66,10 +75,10 @@ const TableCell: React.FC<TableCellProps> = ({
 }) => {
   const CellTag = tag || (isHeader ? "th" : "td");
   const baseClasses = isHeader 
-    ? "px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
-    : "px-5 py-3 text-sm text-gray-800 dark:text-white/90";
+    ? TABLE_ROW_VARIANTS.header
+    : TABLE_ROW_VARIANTS.cell;
     
-  return <CellTag className={`${baseClasses} ${className}`.trim()}>{children}</CellTag>;
+  return <CellTag className={cn(baseClasses, className)}>{children}</CellTag>;
 };
 
 export { Table, TableHeader, TableBody, TableRow, TableCell };

@@ -12,10 +12,11 @@ import Heading from "../ui/typography/Heading";
 import Stack from "../ui/layout/Stack";
 import Surface from "../ui/layout/Surface";
 import { cn } from "../ui/utils/propMapper";
+import { SIDEBAR_NAV_VARIANTS } from "../ui/utils/variants";
 
 /**
  * SectionSideBar: Renderiza una sección de navegación en la barra lateral.
- * Refactorizado para utilizar el sistema Zero ClassName.
+ * Refactorizado para utilizar el sistema Zero ClassName y variantes semánticas.
  */
 const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
@@ -135,21 +136,21 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
               w="full"
               lgJustify={!isExpanded && !isHovered ? "center" : "start"}
               className={cn(
-                "menu-item group",
-                openSubmenuIndex === index ? "menu-item-active" : "menu-item-inactive"
+                SIDEBAR_NAV_VARIANTS.item,
+                openSubmenuIndex === index && SIDEBAR_NAV_VARIANTS.itemActive
               )}
             >
               <Box
                 as="span"
                 className={cn(
-                  "menu-item-icon-size",
-                  openSubmenuIndex === index ? "menu-item-icon-active" : "menu-item-icon-inactive"
+                  "w-5 h-5",
+                  openSubmenuIndex === index ? "text-brand-500" : "text-gray-500"
                 )}
               >
                 {nav.icon}
               </Box>
               {(isExpanded || isHovered || isMobileOpen) && (
-                <Flex align="center" gap={2} className="menu-item-text">
+                <Flex variant="row-xs" className="ml-3">
                   {nav.name}
                   {nav._shortcutKey && (
                     <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" variant="inline" />
@@ -179,21 +180,21 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                 align="center"
                 w="full"
                 className={cn(
-                  "menu-item group",
-                  location.pathname === nav.path ? "menu-item-active" : "menu-item-inactive"
+                  SIDEBAR_NAV_VARIANTS.item,
+                  location.pathname === nav.path && SIDEBAR_NAV_VARIANTS.itemActive
                 )}
               >
                 <Box
                   as="span"
                   className={cn(
-                    "menu-item-icon-size",
-                    location.pathname === nav.path ? "menu-item-icon-active" : "menu-item-icon-inactive"
+                    "w-5 h-5",
+                    location.pathname === nav.path ? "text-brand-500" : "text-gray-500"
                   )}
                 >
                   {nav.icon}
                 </Box>
                 {(isExpanded || isHovered || isMobileOpen) && (
-                  <Flex align="center" gap={2} className="menu-item-text">
+                  <Flex variant="row-xs" className="ml-3">
                     {nav.name}
                     {nav._shortcutKey && (
                       <ShortcutHint shortcutKey={nav._shortcutKey} scope="sidebar" variant="inline" />
@@ -226,39 +227,30 @@ const SectionSideBar: React.FC<SectionSideBarProps> = ({ items, title }) => {
                       to={subItem.path}
                       align="center"
                       className={cn(
-                        "menu-dropdown-item",
-                        location.pathname === subItem.path ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive"
+                        SIDEBAR_NAV_VARIANTS.subItem,
+                        location.pathname === subItem.path ? "text-gray-900 dark:text-white" : "text-gray-500"
                       )}
                     >
-                      <Flex align="center" gap={2}>
+                      <Flex variant="row-xs">
                         {subItem.name}
                         {subItem._shortcutKey && (
                           <ShortcutHint shortcutKey={subItem._shortcutKey} scope="sidebar" variant="inline" />
                         )}
                       </Flex>
                       <Flex align="center" gap={1} ml="auto">
-                        {subItem.new && (
+                        {(subItem.new || subItem.pro) && (
                           <Box
                             as="span"
                             ml="auto"
-                            className={cn(
-                              "menu-dropdown-badge",
-                              location.pathname === subItem.path ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"
-                            )}
+                            px={2}
+                            py={0.5}
+                            rounded="full"
+                            size="xs"
+                            weight="medium"
+                            bg={location.pathname === subItem.path ? "white" : "brand-500"}
+                            textColor={location.pathname === subItem.path ? "brand-500" : "white"}
                           >
-                            new
-                          </Box>
-                        )}
-                        {subItem.pro && (
-                          <Box
-                            as="span"
-                            ml="auto"
-                            className={cn(
-                              "menu-dropdown-badge",
-                              location.pathname === subItem.path ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"
-                            )}
-                          >
-                            pro
+                            {subItem.new ? "new" : "pro"}
                           </Box>
                         )}
                       </Flex>

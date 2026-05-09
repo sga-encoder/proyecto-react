@@ -1,6 +1,7 @@
-import React from "react";
+import { forwardRef } from "react";
 import { UserMenuTriggerProps } from "../../../models/Components/ui/button/UserMenuTrigger";
 import Text from "../typography/Text";
+import { MENU_TRIGGER_VARIANTS } from "../utils/variants";
 
 const ChevronDown = ({ open }: { open: boolean }) => (
   <svg
@@ -23,9 +24,9 @@ const ChevronDown = ({ open }: { open: boolean }) => (
 
 /**
  * UserMenuTrigger: Botón de activación del menú de usuario.
- * Muestra el avatar circular, el nombre y el chevron de estado.
+ * Utiliza MENU_TRIGGER_VARIANTS para centralizar estilos.
  */
-export const UserMenuTrigger = React.forwardRef<HTMLButtonElement, UserMenuTriggerProps>(({
+export const UserMenuTrigger = forwardRef<HTMLButtonElement, UserMenuTriggerProps>(({
   label,
   isOpen,
   onClick,
@@ -36,9 +37,9 @@ export const UserMenuTrigger = React.forwardRef<HTMLButtonElement, UserMenuTrigg
       type="button"
       ref={ref}
       onClick={onClick}
-      className="dropdown-toggle flex items-center gap-3 text-gray-700 dark:text-gray-400"
+      className={MENU_TRIGGER_VARIANTS.button}
     >
-      <span className="overflow-hidden rounded-full h-11 w-11 flex-shrink-0">
+      <span className={MENU_TRIGGER_VARIANTS.avatarWrapper}>
         {avatarComponent}
       </span>
       <Text variant="muted" weight="medium">{label}</Text>
@@ -46,5 +47,7 @@ export const UserMenuTrigger = React.forwardRef<HTMLButtonElement, UserMenuTrigg
     </button>
   );
 });
+
+UserMenuTrigger.displayName = "UserMenuTrigger";
 
 export default UserMenuTrigger;

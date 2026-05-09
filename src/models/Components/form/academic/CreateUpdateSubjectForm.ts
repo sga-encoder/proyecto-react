@@ -1,7 +1,5 @@
 import { Subject } from "../../../Pages/Academic/Subject";
+import { CreateUpdateFormProps } from "../../modal/CreateUpdateModal";
 
-export interface CreateUpdateSubjectFormProps {
-    data?: Subject;
-    onSuccess?: () => void;
-    onCancel?: () => void;
+export interface CreateUpdateSubjectFormProps extends CreateUpdateFormProps<Subject> {
 }

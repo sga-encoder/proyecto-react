@@ -38,7 +38,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
     const isPublishedPlanWarningOpen = Boolean(rawIsPublishedPlanWarningOpen);
 
     const { isCurrentPlanPublished } = selectors;
-    const { handleCareerChange, handleConfirmPublishedPlanWarning } = actions;
+    const { handleConfirmPublishedPlanWarning } = actions;
 
 
     return (
@@ -93,10 +93,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
             <RenameStudyPlanModal
                 isOpen={isRenamingModalOpen}
                 onClose={() => dispatch({ type: "TOGGLE_RENAMING_MODAL", payload: false })}
-                onSuccess={() => {
-                    dispatch({ type: "TOGGLE_RENAMING_MODAL", payload: false });
-                    handleCareerChange(selectedCareer, true);
-                }}
+                onSuccess={actions.handleRenamePlan}
                 careerId={selectedCareer}
                 currentPlanName={filterByName}
             />
@@ -104,23 +101,13 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
             <CreateNewStudyPlanModal
                 isOpen={isCreatePlanModalOpen}
                 onClose={() => dispatch({ type: "TOGGLE_CREATE_PLAN_MODAL", payload: false })}
-                onSubmit={(name, year) => {
-                    dispatch({ type: "SET_FILTER_BY_NAME", payload: name });
-                    dispatch({ type: "SET_SELECTED_YEAR", payload: year });
-                    dispatch({ type: "SET_SELECTED_VERSION", payload: { major: 0, minor: 0 } });
-                    dispatch({ type: "SET_WORKING_ITEMS", payload: [] });
-                    dispatch({ type: "SET_HAS_UNSAVED_CHANGES", payload: false });
-                    dispatch({ type: "TOGGLE_CREATE_PLAN_MODAL", payload: false });
-                }}
+                onSubmit={actions.handleCreateNewPlan}
             />
 
             <PublishStudyPlanModal
                 isOpen={isPublishModalOpen}
                 onClose={() => dispatch({ type: "TOGGLE_PUBLISH_MODAL", payload: false })}
-                onSuccess={() => {
-                    dispatch({ type: "TOGGLE_PUBLISH_MODAL", payload: false });
-                    handleCareerChange(selectedCareer, true);
-                }}
+                onSuccess={actions.handlePublishPlan}
                 careerId={selectedCareer}
                 currentPlanName={filterByName}
                 isPublished={isCurrentPlanPublished}

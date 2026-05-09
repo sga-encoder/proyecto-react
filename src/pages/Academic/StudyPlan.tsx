@@ -12,11 +12,14 @@ import { StudyPlanSummary } from "../../components/academic/StudyPlan/StudyPlanS
 import Surface from "../../components/ui/layout/Surface";
 import Box from "../../components/ui/layout/Box";
 import Flex from "../../components/ui/layout/Flex";
+import { entityNameStudyPlan } from "../../constants/academic/studyPlanConfig";
 
 export default function AcademicStudyPlan() {
     const { state, dispatch, selectors } = useStudyPlanState();
     const actions = useStudyPlanActions({ state, dispatch, selectors });
     const { handleFilteredData, handleSearch, handleFilterChange, handleClear } = useFilter({ dispatch });
+
+    const entityName = entityNameStudyPlan;
 
     const {
         careers,
@@ -53,8 +56,8 @@ export default function AcademicStudyPlan() {
 
     return (
         <Box>
-            <PageMeta title="Planes de Estudio" description="Gestiona los planes de estudio de la institución" />
-            <PageBreadcrumb pageTitle="Planes de Estudio" />
+            <PageMeta title={entityName} description={`Gestiona los ${entityName} de la institución`} />
+            <PageBreadcrumb pageTitle={entityName} />
 
             <Surface variant="card">
                 <StudyPlanFilters

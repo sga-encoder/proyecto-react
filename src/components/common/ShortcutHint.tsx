@@ -3,6 +3,9 @@ import { useKeyboardContext } from "../../context/KeyboardContext";
 import { ShortcutHintProps } from "../../models/Components/common/ShortcutHint";
 import Box from "../ui/layout/Box";
 
+import { SHORTCUT_HINT_VARIANTS } from "../ui/utils/variants";
+import { cn } from "../ui/utils/propMapper";
+
 /**
  * ShortcutHint: Visual indicator for keyboard shortcuts.
  * Automatically appears when the modifier key is held.
@@ -28,29 +31,13 @@ const ShortcutHint: React.FC<ShortcutHintProps> = (props) => {
   return (
     <Box
       as="span"
-      display={variant === "absolute" ? "block" : "inline-flex"}
-      position={variant === "absolute" ? "absolute" : "static"}
-      pl={variant === "absolute" ? 6 : 0}
-      ml={variant === "absolute" ? 0 : 1.5}
       zIndex={10}
-      align="center"
-      justify="center"
-      rounded="sm"
-      bg="gray-800"
-      darkBg="gray-700"
-      px={1.5}
-      py={0.5}
-      weight="bold"
-      color="inverse"
-      shadow="sm"
-      ring={1}
-      ringColor="transparent" // ring-white/20 is tricky, ringColor in CommonProps doesn't have it yet
-      // but ring-white/20 is often used with ring-1
-      // I'll use a custom style or just ignore it for now if it's too specific
-      minW={20}
-      transition="opacity"
-      opacity={isScopeActive ? 100 : 40}
-      className={className}
+      className={cn(
+        SHORTCUT_HINT_VARIANTS.base,
+        variant === "absolute" ? SHORTCUT_HINT_VARIANTS.absolute : SHORTCUT_HINT_VARIANTS.inline,
+        isScopeActive ? SHORTCUT_HINT_VARIANTS.active : SHORTCUT_HINT_VARIANTS.inactive,
+        className
+      )}
       style={{ fontSize: "10px" }}
       {...rest}
     >

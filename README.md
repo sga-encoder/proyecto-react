@@ -1,197 +1,760 @@
-# TailAdmin React - Free React Tailwind Admin Dashboard Template
+# Guía de Desarrollo del Proyecto
 
-TailAdmin is a free and open-source admin dashboard template built on **React and Tailwind CSS**, providing developers
-with everything they need to create a comprehensive, data-driven back-end,
-dashboard, or admin panel solution for upcoming web projects.
+Guía completa para entender y crear nuevas páginas usando la arquitectura del proyecto. Cubre `TableComponent`, `FormComponent`, el sistema de atajos de teclado y el patrón CRUD estándar.
 
-With TailAdmin, you get access to all the necessary dashboard UI components, elements, and pages required to build a
-feature-rich and complete dashboard or admin panel. Whether you're building dashboard or admin panel for a complex web
-application or a simple website, TailAdmin is the perfect solution to help you get up and running quickly.
+---
 
-![TailAdmin React.js Dashboard Preview](./banner.png)
+## Tabla de Contenidos
 
-## Overview
+1. [Arquitectura General](#1-arquitectura-general)
+2. [TableComponent](#2-tablecomponent)
+3. [FormComponent](#3-formcomponent)
+4. [Sistema de Atajos de Teclado](#4-sistema-de-atajos-de-teclado)
+5. [Cómo Crear una Nueva Página CRUD](#5-cómo-crear-una-nueva-página-crud)
+6. [Referencia Rápida](#6-referencia-rápida)
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and
-control panels. It's built on:
+---
 
-- React 19
-- TypeScript
-- Tailwind CSS v4
+## 1. Arquitectura General
 
-### Quick Links
+El proyecto usa un patrón en capas bien definido para páginas de gestión de datos:
 
-- [✨ Visit Website](https://tailadmin.com)
-- [📄 Documentation](https://tailadmin.com/docs)
-- [⬇️ Download](https://tailadmin.com/download)
-- [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1214477970819985778)
-- [⚡ Get PRO Version](https://tailadmin.com/pricing)
+```
+Page (src/pages/)
+  └── CrudPageLayout              ← Layout estándar CRUD
+        ├── FilterSection         ← Búsqueda y filtros
+        ├── TableComponent        ← Tabla de datos
+        └── CrudModals            ← Modales de confirmación
 
-### Demos
+Lógica (src/hooks/ + src/Reducer/ + src/constants/)
+  ├── useCrud                     ← Operaciones CRUD genéricas
+  ├── BaseReducer / createBaseReducer   ← Estado de la página
+  └── *Config.tsx                 ← Columnas, acciones, filtros, formulario
 
-- [Free Version](https://free-react-demo.tailadmin.com/)
-- [Pro Version](https://react-demo.tailadmin.com)
-
-### Other Versions
-
-- [HTML Version](https://github.com/TailAdmin/tailadmin-free-tailwind-dashboard-template)
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
-- [Angular Version](https://github.com/TailAdmin/free-angular-tailwind-dashboard)
-- [Laravel Version](https://github.com/TailAdmin/tailadmin-laravel)
-
-## Installation
-
-### Prerequisites
-
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
-
-- Node.js 18.x or later (recommended to use Node.js 20.x or later)
-
-### Cloning the Repository
-
-Clone the repository using the following command:
-
-```bash
-git clone https://github.com/TailAdmin/free-react-tailwind-admin-dashboard.git
+Formulario (dentro del modal)
+  └── FormComponent               ← Formulario declarativo multi-paso
 ```
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+Cada página real (no Example) sigue exactamente este patrón, lo que hace que agregar una nueva entidad sea un proceso predecible y rápido.
 
-1. Install dependencies:
+---
 
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
+## 2. TableComponent
 
-2. Start the development server:
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
+**Ruta:** `src/components/tables/TableComponent.tsx`
 
-## Components
+Componente de tabla con soporte responsivo (tabla en desktop, tarjetas en móvil), selección de filas, acciones por fila y atajos de teclado integrados.
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using React.js and Tailwind CSS. The
-template includes:
+### Props
 
-- Sophisticated and accessible sidebar
-- Data visualization components
-- Prebuilt profile management and 404 page
-- Tables and Charts(Line and Bar)
-- Authentication forms and input elements
-- Alerts, Dropdowns, Modals, Buttons and more
-- FAQ & Accordion, Testimonials, and Carousels
-- Can't forget Dark Mode 🕶️
+| Prop | Tipo | Descripción |
+|------|------|-------------|
+| `data` | `any[]` | Array de objetos a mostrar |
+| `columns` | `ColumnConfig[]` | Definición de columnas |
+| `actions` | `ActionConfig[]` | Acciones disponibles por fila (opcional) |
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+### ColumnConfig
 
-## Feature Comparison
+```ts
+interface ColumnConfig {
+  label: string;            // Encabezado de la columna
+  key: string;              // Campo del objeto (soporta notación punto: "profile.name")
+  type: "text" | "imgText" | "multiImg" | "status" | "date";
+  default?: any;            // Valor por defecto si la key no existe
+  render?: (row: any) => any; // Transformación personalizada del valor
+}
+```
 
-### Free Version
+#### Tipos de celda disponibles
 
-- 1 Unique Dashboard
-- 35+ dashboard components
-- 50+ UI elements
-- Basic Figma design files
-- Community support
+**`text`** — texto simple:
+```ts
+{ label: "Código", key: "code", type: "text" }
+```
 
-### Pro Version
+**`status`** — badge de estado (requiere `render` para configurar lógica):
+```ts
+{
+  label: "Estado",
+  key: "is_active",
+  type: "status",
+  render: (row) => ({
+    status: row.is_active,
+    textLogic: (s: boolean) => s ? "Activo" : "Inactivo",
+    statusLogic: (s: boolean) => s ? "success" : "error",
+  })
+}
+```
 
-- 7 Unique Dashboards: Analytics, Ecommerce, Marketing, CRM, SaaS, Stocks, Logistics (more coming soon)
-- 500+ dashboard components and UI elements
-- Complete Figma design file
-- Email support
+**`imgText`** — imagen + texto (para avatares con nombre):
+```ts
+{
+  label: "Usuario",
+  key: "profile",
+  type: "imgText",
+  render: (row) => ({
+    image: row.profile.avatar_url,
+    text: `${row.profile.first_name} ${row.profile.last_name}`,
+  })
+}
+```
 
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
+**`date`** — fecha formateada:
+```ts
+{ label: "Fecha", key: "created_at", type: "date" }
+```
 
-## Changelog
+### ActionConfig (acciones por fila)
 
-### Version 2.1.0 - [Dec 30, 2025]
+```ts
+interface ActionConfig<T = any> {
+  name?: string | ((row: T) => string);  // Nombre (puede ser dinámico)
+  icon?: ReactNode;                       // Ícono del botón
+  shortcut?: string;                      // Tecla del atajo (una letra)
+  variant?: "primary" | "outline" | ...;
+  onAction?: (row: T) => void;            // Acción directa
+  actions?: ActionConfig<T>[];            // Sub-acciones (genera dropdown)
+  disabled?: boolean | ((row: T) => boolean);
+}
+```
 
-- Resolved Date Picker positioning and input issues in Charts.
+**Ejemplo — acción simple + dropdown:**
+```ts
+const actions: ActionConfig<Career>[] = [
+  {
+    shortcut: "e",
+    icon: <Icon icon={PencilIcon} size={4} />,
+    onAction: (row) => handleUpdate(row),
+  },
+  {
+    icon: <Icon icon={HorizontaLDots} size={4} />,
+    shortcut: "o",
+    actions: [                            // ← genera un dropdown
+      {
+        name: (row) => row.is_active ? "Desactivar" : "Activar",
+        shortcut: "d",
+        icon: <Icon icon={BoltIcon} size={4} />,
+        onAction: (row) => handleDisable(row),
+      },
+      {
+        name: "Ver",
+        shortcut: "v",
+        icon: <Icon icon={EyeIcon} size={4} />,
+        onAction: (row) => handleView(row),
+      }
+    ]
+  },
+];
+```
 
-### Version 2.0.2 - [March 25, 2025]
+### Atajos automáticos de la tabla
 
-- Upgraded to React 19
-- Included overrides for packages to prevent peer dependency errors.
-- Migrated from react-flatpickr to flatpickr package for React 19 support
+Al hacer clic en la tabla (activando el scope `table`):
 
-### Version 2.0.1 - [February 27, 2025]
+| Atajo | Acción |
+|-------|--------|
+| `1`–`9` | Selecciona la fila correspondiente |
+| `↑` / `↓` | Navega entre filas |
+| `Ctrl/Cmd + Alt + [shortcut]` | Ejecuta la acción de la fila seleccionada |
+| `Escape` | Deselecciona la fila activa |
 
-#### Update Overview
+---
 
-- Upgraded to Tailwind CSS v4 for better performance and efficiency.
-- Updated class usage to match the latest syntax and features.
-- Replaced deprecated class and optimized styles.
+## 3. FormComponent
 
-#### Next Steps
+**Ruta:** `src/components/form/core/FormComponent.tsx`
 
-- Run npm install or yarn install to update dependencies.
-- Check for any style changes or compatibility issues.
-- Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-- This update keeps the project up to date with the latest Tailwind improvements. 🚀
+Formulario declarativo multi-paso basado en Formik + Yup. Define todo el formulario mediante configuración de datos (sin JSX en la página).
 
-### Version 2.0.0 - [February 2025]
+### Props principales
 
-A major update with comprehensive redesign and modern React patterns implementation.
+| Prop | Tipo | Descripción |
+|------|------|-------------|
+| `pages` | `PageConfig[]` | Configuración declarativa del formulario (pasos) |
+| `onSubmit` | `(values, helpers) => void` | Callback al enviar el último paso |
+| `initialValues` | `FormikValues` | Valores iniciales (para modo edición) |
+| `title` | `string` | Título del formulario (opcional) |
+| `submitLabel` | `string` | Texto del botón enviar (default: `"Guardar"`) |
+| `allowPageNavigation` | `boolean` | Permite navegar libremente entre pasos |
+| `onCancel` | `() => void` | Callback para el botón "Cancelar" / `Escape` |
 
-#### Major Improvements
+### Estructura de PageConfig
 
-- Complete UI redesign with modern React patterns
-- New features: collapsible sidebar, chat, and calendar
-- Improved performance and accessibility
-- Updated data visualization using ApexCharts
+```ts
+interface PageConfig {
+  title?: string;          // Título del paso
+  sections: Section[];     // Secciones = filas del formulario
+}
 
-#### Key Features
+// Una Section es un array de FieldConfig (campos en la misma fila)
+type Section = FieldConfig[];
+```
 
-- Redesigned dashboards (Ecommerce, Analytics, Marketing, CRM)
-- Enhanced navigation with React Router integration
-- Advanced tables with sorting and filtering
-- Calendar with drag-and-drop support
-- New UI components and improved existing ones
+### FieldConfig — tipos de campo disponibles
 
-#### Breaking Changes
+```ts
+type FieldConfig = {
+  type: string;            // Tipo del campo (ver abajo)
+  name: string;            // Key en los valores de Formik
+  label?: string;          // Etiqueta visible
+  placeholder?: string;
+  value?: any;             // Valor inicial por defecto
+  hidden?: boolean;        // Oculta el campo (se incluye en valores pero no se muestra)
+  validation?: Yup.Schema; // Validación Yup para este campo
+  id?: string;             // ID del elemento HTML (para atajos de foco)
+}
+```
 
-- Updated sidebar component API
-- Migrated charts to ApexCharts
-- Revised authentication system
+#### Tipos de campo soportados
 
-[Read more](https://tailadmin.com/docs/update-logs/react) on this release.
+| `type` | Descripción |
+|--------|-------------|
+| `"text"` | Input de texto |
+| `"textarea"` | Área de texto |
+| `"email"` | Input email |
+| `"password"` | Input contraseña |
+| `"number"` | Input numérico |
+| `"select"` | Select desplegable |
+| `"multi-select"` | Select múltiple |
+| `"checkbox"` | Casilla de verificación |
+| `"switch"` | Toggle switch |
+| `"switcher"` | Selector de sección condicional (muestra/oculta secciones) |
+| `"date"` | Selector de fecha |
 
-### Version 1.3.7 - [June 20, 2024]
+### Ejemplo completo de páginas
 
-#### Enhancements
+```ts
+// src/constants/academic/careerConfig.tsx
+export const getformUpdateCreateCareer = (): PageConfig[] => [
+  {
+    title: "Datos de la Carrera",
+    sections: [
+      // Cada array interno = una fila del formulario
+      [
+        {
+          type: "text",
+          name: "code",
+          label: "Código",
+          placeholder: "Ej. ING-SIS",
+          validation: Yup.string().required("El código es requerido"),
+        },
+      ],
+      [
+        {
+          type: "text",
+          name: "name",
+          label: "Nombre",
+          placeholder: "Ej. Ingeniería de Sistemas",
+          validation: Yup.string().required("El nombre es requerido"),
+        },
+      ],
+      [
+        {
+          type: "textarea",
+          name: "description",
+          label: "Descripción",
+          validation: Yup.string().required("La descripción es requerida"),
+        },
+      ],
+    ],
+  },
+];
+```
 
-1. Remove Repetition of DefaultLayout in every Pages
-2. Add ClickOutside Component for reduce repeated functionality in Header Message, Notification and User Dropdowns.
+**Formulario multi-paso (dos páginas):**
+```ts
+export const getformCreateUser = (): PageConfig[] => [
+  {
+    title: "Datos Personales",
+    sections: [
+      [
+        { type: "text", name: "first_name", label: "Nombre", validation: Yup.string().required() },
+        { type: "text", name: "last_name", label: "Apellido", validation: Yup.string().required() },
+      ],
+      [
+        { type: "email", name: "email", label: "Correo", validation: Yup.string().email().required() },
+      ],
+    ],
+  },
+  {
+    title: "Acceso",
+    sections: [
+      [
+        { type: "password", name: "password", label: "Contraseña", validation: Yup.string().min(8).required() },
+      ],
+      [
+        {
+          type: "select",
+          name: "role",
+          label: "Rol",
+          options: [
+            { value: "STUDENT", label: "Estudiante" },
+            { value: "TEACHER", label: "Docente" },
+          ],
+          validation: Yup.string().required(),
+        },
+      ],
+    ],
+  },
+];
+```
 
-### Version 1.3.6 - [Jan 31, 2024]
+### Atajos automáticos del formulario
 
-#### Enhancements
+| Atajo | Acción |
+|-------|--------|
+| `Ctrl/Cmd + Alt + [a-z]` | Enfoca el campo asignado (se asigna alfabéticamente) |
+| `Ctrl/Cmd + →` | Avanza al siguiente paso |
+| `Ctrl/Cmd + ←` | Retrocede al paso anterior |
+| `Ctrl/Cmd + Enter` | Envía el formulario |
+| `Ctrl/Cmd + Alt + Escape` | Cancela el formulario |
 
-1. Integrate flatpickr in [Date Picker/Form Elements]
-2. Change color after select an option [Select Element/Form Elements].
-3. Make it functional [Multiselect Dropdown/Form Elements].
-4. Make best value editable [Pricing Table One/Pricing Table].
-5. Rearrange Folder structure.
+---
 
-### Version 1.2.0 - [Apr 28, 2023]
+## 4. Sistema de Atajos de Teclado
 
-- Add Typescript in TailAdmin React.
+### Cómo funciona
 
-### Version 1.0.0 - Initial Release - [Mar 13, 2023]
+El sistema usa un `KeyboardProvider` en la raíz de la app que mantiene una **pila de scopes**. Solo los atajos del scope activo se ejecutan.
 
-- Initial release of TailAdmin React.
+**Scopes disponibles:** `"global"` | `"table"` | `"form"` | `"modal"` | `"sidebar"`
 
-## License
+```
+Pila de scopes: [global] → [global, table] → [global, table, form]
+                 ↑ activo siempre es el último elemento
+```
 
-TailAdmin React.js Free Version is released under the MIT License.
+### Modificadores
 
-## Support
+- Los atajos de campos y filas usan `Ctrl/Cmd + Alt + tecla`
+- Los atajos de navegación (Enter, →, ←, Escape) NO requieren modificador adicional cuando el scope está activo
+- En Mac, `Cmd` actúa como `Ctrl`
 
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing
-and maintaining this template.
+### Registrar atajos en una página nueva
+
+Usa el hook `useKeyboard` directamente en el componente:
+
+```ts
+import { useKeyboard } from "../../hooks/useKeyboard";
+
+// En el componente:
+useKeyboard({
+  shortcuts: {
+    "entity-create": {
+      key: "n",
+      mod: true,    // requiere Ctrl/Cmd
+      alt: true,    // requiere Alt
+      scope: "global",
+      description: "Crear nuevo elemento",
+      handler: handleCreate,
+    },
+    "entity-refresh": {
+      key: "r",
+      mod: true,
+      alt: true,
+      scope: "global",
+      description: "Refrescar lista",
+      handler: fetchData,
+    },
+  },
+});
+```
+
+> Los atajos de `TableComponent` y `FormComponent` se registran automáticamente — no necesitas hacerlo manualmente para ellos.
+
+### ShortcutHint — indicador visual
+
+El componente `ShortcutHint` muestra una insignia con la tecla del atajo. Aparece **solo** cuando el usuario mantiene presionado `Ctrl/Cmd + Alt` (modo atajo activo):
+
+```tsx
+import ShortcutHint from "../common/ShortcutHint";
+
+<Button className="group relative">
+  <ShortcutHint
+    shortcutKey="N"
+    scope="global"           // Solo visible si este scope está activo
+    className="-top-3 -right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+  />
+  Crear Nuevo
+</Button>
+```
+
+---
+
+## 5. Cómo Crear una Nueva Página CRUD
+
+Sigue estos pasos para agregar una nueva entidad al proyecto. El ejemplo usa una entidad `Departamento`.
+
+### Paso 1 — Crear el modelo
+
+```ts
+// src/models/Pages/Academic/Department.ts
+export interface Department {
+  id: number;
+  code: string;
+  name: string;
+  is_active: boolean;
+}
+```
+
+### Paso 2 — Crear el servicio
+
+```ts
+// src/services/Academic/DepartmentService.ts
+import { BaseService } from "../BaseService";
+import { Department } from "../../models/Pages/Academic/Department";
+
+class DepartmentService extends BaseService<Department> {
+  constructor() {
+    super("/academic/departments/");
+  }
+}
+
+export const departmentService = new DepartmentService();
+```
+
+### Paso 3 — Crear el Reducer
+
+```ts
+// src/Reducer/Academic/departmentReducer.ts
+import { Department } from "../../models/Academic/Department";
+import { createBaseReducer, BaseState, BaseAction } from "../BaseReducer";
+
+export type DepartmentFilterState = {
+  search: string;
+  status: string;
+};
+
+export type DepartmentState = BaseState<Department, Department, DepartmentFilterState>;
+export type DepartmentAction = BaseAction<Department, Department, DepartmentFilterState>;
+
+const initialFilters: DepartmentFilterState = { search: "", status: "" };
+const { initialState, reducer } = createBaseReducer<Department, Department, DepartmentFilterState>(initialFilters);
+
+export const initialDepartmentState = initialState;
+export const departmentReducer = reducer;
+```
+
+### Paso 4 — Crear la configuración (config)
+
+Este archivo centraliza columnas, acciones, filtros y definición del formulario:
+
+```tsx
+// src/constants/academic/departmentConfig.tsx
+import * as Yup from "yup";
+import { PencilIcon, BoltIcon, PlusIcon, HorizontaLDots } from "../../icons";
+import { Icon } from "../../components/ui/Icon";
+import { ColumnConfig } from "../../models/Components/tables/TableComponent";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+import { FilterFieldConfig } from "../../models/Components/form/composite/FilterSection";
+import { PageConfig } from "../../models/Components/form/core/FormComponent";
+import { Department } from "../../models/Pages/Academic/Department";
+
+export const entityNameDepartment = "Departamento";
+
+// ── Acciones de página (botones en la barra superior) ──
+export const getPagesActionsDepartment = (handleCreate: () => void): ActionConfig[] => [
+  {
+    name: `Agregar ${entityNameDepartment}`,
+    icon: <Icon icon={PlusIcon} size={4} />,
+    onAction: handleCreate,
+    shortcut: "A",
+    variant: "primary",
+  },
+];
+
+// ── Filtros ──
+export const getFilterFieldsDepartment = (): FilterFieldConfig[] => [
+  {
+    type: "select",
+    name: "status",
+    dataKey: "is_active",
+    label: "Estado",
+    options: [
+      { value: true, label: "Activo" },
+      { value: false, label: "Inactivo" },
+    ],
+    placeholder: "Todos los estados",
+    shortcutKey: "E",
+  },
+];
+
+// ── Columnas de la tabla ──
+export const getColumnsDepartment = (): ColumnConfig[] => [
+  { label: "Código", key: "code", type: "text" },
+  { label: "Nombre", key: "name", type: "text" },
+  {
+    label: "Estado",
+    key: "is_active",
+    type: "status",
+    render: (row: Department) => ({
+      status: row.is_active,
+      textLogic: (s: boolean) => (s ? "Activo" : "Inactivo"),
+      statusLogic: (s: boolean) => (s ? "success" : "error"),
+    }),
+  },
+];
+
+// ── Acciones de fila ──
+export const getActionsDepartment = (
+  handleUpdate: (row: Department) => void,
+  handleDisable: (row: Department) => void,
+  handleView: (row: Department) => void
+): ActionConfig<Department>[] => [
+  {
+    shortcut: "e",
+    icon: <Icon icon={PencilIcon} size={4} />,
+    onAction: (row) => handleUpdate(row),
+  },
+  {
+    icon: <Icon icon={HorizontaLDots} size={4} />,
+    shortcut: "o",
+    actions: [
+      {
+        name: (row) => (row.is_active ? "Desactivar" : "Activar"),
+        shortcut: "d",
+        icon: <Icon icon={BoltIcon} size={4} />,
+        onAction: (row) => handleDisable(row),
+      },
+    ],
+  },
+];
+
+// ── Formulario crear/editar ──
+export const getFormDepartment = (): PageConfig[] => [
+  {
+    title: "Datos del Departamento",
+    sections: [
+      [
+        {
+          type: "text",
+          name: "code",
+          label: "Código",
+          placeholder: "Ej. DEP-01",
+          validation: Yup.string().required("El código es requerido"),
+        },
+      ],
+      [
+        {
+          type: "text",
+          name: "name",
+          label: "Nombre",
+          placeholder: "Ej. Ciencias Básicas",
+          validation: Yup.string().required("El nombre es requerido"),
+        },
+      ],
+    ],
+  },
+];
+```
+
+### Paso 5 — Crear el formulario (Form component)
+
+```tsx
+// src/components/form/academic/CreateUpdateDepartmentForm.tsx
+import FormComponent from "../core/FormComponent";
+import { FormikValues } from "formik";
+import { getFormDepartment } from "../../../constants/academic/departmentConfig";
+
+interface Props {
+  onSubmit: (values: FormikValues) => void;
+  onCancel: () => void;
+  initialValues?: FormikValues;
+}
+
+export default function CreateUpdateDepartmentForm({ onSubmit, onCancel, initialValues }: Props) {
+  return (
+    <FormComponent
+      pages={getFormDepartment()}
+      onSubmit={(values, helpers) => {
+        onSubmit(values);
+        helpers.setSubmitting(false);
+      }}
+      initialValues={initialValues}
+      onCancel={onCancel}
+      submitLabel="Guardar"
+    />
+  );
+}
+```
+
+### Paso 6 — Crear el modal
+
+```tsx
+// src/components/modal/academic/CreateUpdateDepartmentModal.tsx
+import { CreateUpdateModal } from "../../modal/CreateUpdateModal";
+import CreateUpdateDepartmentForm from "../../form/academic/CreateUpdateDepartmentForm";
+import { FormikValues } from "formik";
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+  onSave: (values: FormikValues) => void;
+  data?: any;
+}
+
+export default function CreateUpdateDepartmentModal({ isOpen, onClose, onSuccess, onSave, data }: Props) {
+  return (
+    <CreateUpdateModal isOpen={isOpen} onClose={onClose} title="Departamento">
+      <CreateUpdateDepartmentForm
+        onSubmit={async (values) => {
+          await onSave(values);
+          onSuccess();
+        }}
+        onCancel={onClose}
+        initialValues={data}
+      />
+    </CreateUpdateModal>
+  );
+}
+```
+
+### Paso 7 — Crear la página
+
+```tsx
+// src/pages/Academic/Departments.tsx
+import { useMemo, useReducer } from "react";
+import { departmentService } from "../../services/Academic/DepartmentService";
+import { departmentReducer, initialDepartmentState } from "../../Reducer/Academic/departmentReducer";
+import { useCrud } from "../../hooks/useCrud";
+import CrudPageLayout from "../../components/layout/CrudPageLayout";
+import InfoList from "../../components/ui/InfoList";
+import CreateUpdateDepartmentModal from "../../components/modal/academic/CreateUpdateDepartmentModal";
+import {
+  entityNameDepartment,
+  getColumnsDepartment,
+  getActionsDepartment,
+  getFilterFieldsDepartment,
+  getPagesActionsDepartment,
+} from "../../constants/academic/departmentConfig";
+import { ActionConfig } from "../../models/Components/common/ActionButton";
+
+export default function AcademicDepartments() {
+  const [state, dispatch] = useReducer(departmentReducer, initialDepartmentState);
+  const { createModal } = state;
+
+  const {
+    fetchData,
+    handleCreate,
+    handleUpdate,
+    handleStatus: handleDisable,
+    handleView,
+    confirmStatusChange,
+    handleSave,
+  } = useCrud({
+    service: departmentService,
+    dispatch,
+    state,
+    entityName: entityNameDepartment,
+    onLoad: true,
+  });
+
+  const columns = useMemo(() => getColumnsDepartment(), []);
+  const actions = useMemo<ActionConfig[]>(
+    () => getActionsDepartment(handleUpdate, handleDisable, handleView),
+    [handleUpdate, handleDisable, handleView]
+  );
+  const filterFields = useMemo(() => getFilterFieldsDepartment(), []);
+  const pageActions = useMemo(() => getPagesActionsDepartment(handleCreate), [handleCreate]);
+
+  return (
+    <CrudPageLayout
+      title={`Gestión de ${entityNameDepartment}`}
+      description={`Página de gestión de ${entityNameDepartment}`}
+      breadcrumb={`Gestión De ${entityNameDepartment}`}
+      state={state}
+      dispatch={dispatch}
+      columns={columns}
+      actions={actions}
+      searchFields={["name", "code"]}
+      searchPlaceholder={`Buscar ${entityNameDepartment}...`}
+      filterFields={filterFields}
+      pageActions={pageActions}
+      createModal={
+        <CreateUpdateDepartmentModal
+          isOpen={createModal.isOpen}
+          onClose={() => dispatch({ type: "CLOSE_CREATE_MODAL" })}
+          onSuccess={fetchData}
+          onSave={handleSave}
+          data={createModal.selectedItem}
+        />
+      }
+      entityName={entityNameDepartment}
+      onConfirmStatus={confirmStatusChange}
+      renderItemInfo={(item) => (
+        <InfoList items={[{ label: "Nombre", value: item?.name }]} />
+      )}
+    />
+  );
+}
+```
+
+### Paso 8 — Registrar la ruta en App.tsx
+
+```tsx
+// src/App.tsx — agregar dentro del bloque ProtectedRoute
+import AcademicDepartments from "./pages/Academic/Departments";
+
+// Dentro de <Route element={<ProtectedRoute />}> → <Route element={<AppLayout />}>:
+<Route path="/academic/departments" element={<AcademicDepartments />} />
+```
+
+### Paso 9 — Agregar al Sidebar (opcional)
+
+Agregar el ítem de navegación en `src/components/SideBar/Section.tsx` siguiendo el patrón de los ítems existentes de la sección `academic`.
+
+---
+
+## 6. Referencia Rápida
+
+### Archivos a crear por entidad nueva
+
+| Archivo | Propósito |
+|---------|-----------|
+| `src/models/Pages/[Módulo]/[Entidad].ts` | Interfaz TypeScript de la entidad |
+| `src/services/[Módulo]/[Entidad]Service.ts` | Servicio HTTP (extiende BaseService) |
+| `src/Reducer/[Módulo]/[entidad]Reducer.ts` | Estado + reducer (usa `createBaseReducer`) |
+| `src/constants/[módulo]/[entidad]Config.tsx` | Columnas, acciones, filtros, formulario |
+| `src/components/form/[módulo]/CreateUpdate[Entidad]Form.tsx` | Wrapper de FormComponent |
+| `src/components/modal/[módulo]/CreateUpdate[Entidad]Modal.tsx` | Modal con el form |
+| `src/pages/[Módulo]/[Entidades].tsx` | Página con CrudPageLayout |
+
+### Atajos de teclado por scope
+
+| Scope | Activación | Atajos disponibles |
+|-------|-----------|-------------------|
+| `global` | Siempre activo | Atajos de página (crear, refrescar, filtrar) |
+| `table` | Clic sobre la tabla | `1-9` filas, `↑↓` navegación, letras de acciones |
+| `form` | Al montar el formulario | `Ctrl+Alt+a-z` campos, `Ctrl+→/←` pasos, `Ctrl+Enter` enviar |
+| `modal` | Al abrir un modal | Atajos específicos del modal |
+
+### Convenciones de nombres de atajos
+
+- **Página:** letra mayúscula (`"A"` para Agregar, `"E"` para Estado, `"F"` para Filtrar)
+- **Acciones de fila:** letra minúscula (`"e"` editar, `"d"` desactivar, `"v"` ver, `"o"` opciones)
+- **Campos de formulario:** asignados automáticamente en orden alfabético por `FormComponent`
+
+### Patrón de fetchData personalizado
+
+Cuando una entidad necesita combinar múltiples endpoints (como Users que mezcla students + teachers):
+
+```ts
+useCrud({
+  service: userService,          // servicio base (para create/update/delete)
+  dispatch,
+  state,
+  entityName: entityNameUser,
+  onLoad: true,
+  customFetch: async () => {    // ← sobreescribe el GET estándar
+    const students = await studentService.get();
+    const teachers = await teacherService.get();
+    dispatch({ type: "SET_DATA", payload: [...students, ...teachers] });
+  },
+  transformUpdateData: (raw) => ({ // ← transforma datos antes de abrir modal edición
+    ...raw,
+    first_name: raw.profile.first_name,
+    last_name: raw.profile.last_name,
+  }),
+});
+```

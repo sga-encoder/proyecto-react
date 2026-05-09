@@ -1,8 +1,7 @@
-import React from "react";
-import * as Yup from "yup";
+import React, { useMemo } from "react";
 import FormComponent from "../../core/FormComponent";
-import { PageConfig } from "../../../../models/Components/form/core/FormComponent";
-import {PublishStudyPlanFormProps} from "../../../../models/Components/form/academic/StudyPlan/PublishStudyPlanForm";
+import { PublishStudyPlanFormProps } from "../../../../models/Components/form/academic/StudyPlan/PublishStudyPlanForm";
+import { getformPublishStudyPlan } from "../../../../constants/academic/studyPlanConfig";
 
 const PublishStudyPlanForm: React.FC<PublishStudyPlanFormProps> = ({
   onSubmit,
@@ -12,36 +11,9 @@ const PublishStudyPlanForm: React.FC<PublishStudyPlanFormProps> = ({
   isPublished,
   initialValues,
 }) => {
-  const pages: PageConfig[] = [
-    {
-      title: `Plan Actual: ${currentPlanName}`,
-      sections: [
-        [
-          {
-            type: "select",
-            name: "publishYear",
-            label: "Selecciona Año a Publicar",
-            placeholder: "Selecciona un año",
-            options: (() => {
-              const currentYear = new Date().getFullYear();
-              const maxYear = years.length > 0 ? Math.max(...years) : 0;
-              
-              const finalYears = [...years];
-              if (maxYear < currentYear) {
-                finalYears.push(currentYear);
-              }
-              
-              return Array.from(new Set(finalYears))
-                .sort((a, b) => b - a)
-                .map(y => ({ label: y.toString(), value: y.toString() }));
-            })(),
-            validation: Yup.string().required("Selecciona un año"),
-            hidden: isPublished
-          },
-        ],
-      ],
-    },
-  ];
+  const pages = useMemo(() => 
+    getformPublishStudyPlan(currentPlanName, years, isPublished),
+  [currentPlanName, years, isPublished]);
 
   return (
     <FormComponent

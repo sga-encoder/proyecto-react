@@ -1,38 +1,13 @@
-import React from "react";
-import * as Yup from "yup";
-import FormComponent, { PageConfig } from "../../core/FormComponent";
+import React, { useMemo } from "react";
+import FormComponent from "../../core/FormComponent";
 import { CreateStudyPlanFormProps } from "../../../../models/Components/form/academic/StudyPlan/CreateStudyPlanForm";
-
-
+import { getformCreateStudyPlan } from "../../../../constants/academic/studyPlanConfig";
 
 const CreateStudyPlanForm: React.FC<CreateStudyPlanFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  const pages: PageConfig[] = [
-    {
-      sections: [
-        [
-          {
-            type: "text",
-            name: "name",
-            label: "Nombre del Plan",
-            placeholder: "Ej. Plan 2024-1",
-            validation: Yup.string().required("Ingresa un nombre para el plan"),
-          },
-        ],
-        [
-          {
-            type: "number",
-            name: "year",
-            label: "Año del Plan",
-            placeholder: "Ej. 2025",
-            validation: Yup.string().required("Selecciona un año"),
-          },
-        ],
-      ],
-    },
-  ];
+  const pages = useMemo(() => getformCreateStudyPlan(), []);
 
   return (
     <FormComponent

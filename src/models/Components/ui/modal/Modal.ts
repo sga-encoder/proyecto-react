@@ -1,9 +1,11 @@
-export interface ModalProps {
+import { LayoutProps, VisualProps } from "../CommonProps";
+
+export interface ModalProps extends LayoutProps, VisualProps {
   isOpen: boolean;
   onClose: () => void;
   className?: string;
   children: React.ReactNode;
   showCloseButton?: boolean;
   isFullscreen?: boolean;
-  maxW?: string | number;
+  maxW?: LayoutProps["maxW"];
 }

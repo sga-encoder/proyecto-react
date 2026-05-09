@@ -1,11 +1,9 @@
 import { Subject } from "../../../../Pages/Academic/Subject";
 import { StudyPlan } from "../../../../Pages/Academic/StudyPlan";
+import { CreateUpdateFormProps } from "../../../modal/CreateUpdateModal";
 
-export interface CreateUpdateStudyPlanFormProps {
+export interface CreateUpdateStudyPlanFormProps extends CreateUpdateFormProps<StudyPlan['subject'][number]> {
     onFormSubmit?: (values: any) => void;
-    onSuccess?: () => void;
-    onCancel?: () => void;
-    data?: StudyPlan['subject'][number];
     subjects: Subject[];
     selectedSubject?: Subject;
     planName?: string;

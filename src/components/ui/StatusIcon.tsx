@@ -7,14 +7,14 @@ interface StatusIconProps {
   icon: React.ReactNode;
 }
 
+import { getStatusVariant } from "./utils/variants";
+
 /**
  * StatusIcon: Centralized component for status indicators with icons.
  * Encapsulates the visual logic for active/inactive states in modals and lists.
  */
 const StatusIcon: React.FC<StatusIconProps> = ({ isActive, icon }) => {
-  // If active, it's usually showing a warning/danger color because the action is "deactivate"
-  // If inactive, it's showing a warning/primary color because the action is "activate"
-  // Based on user's pattern: Active -> Error (Red), Inactive -> Warning (Orange/Yellow)
+  const variant = getStatusVariant(isActive);
   
   return (
     <Flex 
@@ -23,9 +23,7 @@ const StatusIcon: React.FC<StatusIconProps> = ({ isActive, icon }) => {
       w={12} 
       h={12} 
       rounded="full"
-      bg={isActive ? "error-50" : "warning-50"}
-      color={isActive ? "error-600" : "warning-600"}
-      darkBg="white/[0.05]"
+      className={variant.container}
     >
       <Box w={6} h={6}>
         {icon}

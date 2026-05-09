@@ -8,6 +8,8 @@ import Text from "../../ui/typography/Text";
 import Stack from "../../ui/layout/Stack";
 import GridItem from "../../ui/grid/GridItem";
 
+import { FORM_SECTION_VARIANTS } from "../../ui/utils/variants";
+
 const FormSection: React.FC<FormSectionProps> = ({
   sections,
   title,
@@ -20,12 +22,12 @@ const FormSection: React.FC<FormSectionProps> = ({
       {(title || description) && (
         <Stack spacing={1}>
           {title && (
-            <Heading level={6}>
+            <Heading className={FORM_SECTION_VARIANTS.title}>
               {title}
             </Heading>
           )}
           {description && (
-            <Text variant="small">
+            <Text className={FORM_SECTION_VARIANTS.desc}>
               {description}
             </Text>
           )}

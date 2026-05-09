@@ -6,21 +6,31 @@ import Surface from "../layout/Surface";
 import IconButton from "../button/IconButton";
 
 import { ModalProps } from "../../../models/Components/ui/modal/Modal";
-import { cn } from "../utils/propMapper";
+import { cn, getLayoutClasses, getVisualClasses } from "../utils/propMapper";
 
 /**
  * Modal: Componente base para diálogos, refactorizado con componentes atómicos.
  */
-export const Modal: React.FC<ModalProps> = ({
-  isOpen,
-  onClose,
-  children,
-  className,
-  showCloseButton = true,
-  isFullscreen = false,
-  maxW,
-}) => {
+export const Modal: React.FC<ModalProps> = (props) => {
+  const {
+    isOpen,
+    onClose,
+    children,
+    className,
+    showCloseButton = true,
+    isFullscreen = false,
+    maxW,
+    ...rest
+  } = props;
+  
   const showModal = Boolean(isOpen);
+
+  const classes = cn(
+    "transition-all duration-300 ease-in-out",
+    getLayoutClasses(rest),
+    getVisualClasses(rest),
+    className
+  );
 
   return (
     <Transition show={showModal} as={Fragment}>
@@ -40,8 +50,7 @@ export const Modal: React.FC<ModalProps> = ({
               position="fixed"
               inset={0}
               bg="gray-400"
-              bgOpacity={50}
-              className="backdrop-blur-[32px]"
+              className="bg-opacity-50 backdrop-blur-[32px]"
               aria-hidden="true"
             />
           </TransitionChild>
@@ -77,7 +86,7 @@ export const Modal: React.FC<ModalProps> = ({
               shadow="theme-xl"
               maxW={maxW}
               position="relative"
-              className={cn("transition-all duration-300 ease-in-out", className)}
+              className={classes}
             >
               {showCloseButton && (
                 <IconButton

@@ -276,6 +276,63 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         }
     };
 
+    /**
+     * ACCIÓN: RENOMBRAR PLAN
+     */
+    const handleRenamePlan = async (newName: string) => {
+        try {
+            await studyPlanService.updatePlanName(selectedCareer, filterByName, newName);
+            toast.success("Planes de estudio actualizados correctamente");
+            dispatch({ type: "TOGGLE_RENAMING_MODAL", payload: false });
+            await handleCareerChange(selectedCareer, true);
+        } catch (error) {
+            console.error(error);
+            toast.error("Error al actualizar los planes");
+        }
+    };
+
+    /**
+     * ACCIÓN: PUBLICAR/DESPUBLICAR PLAN
+     */
+    const handlePublishPlan = async (publishYear: string) => {
+        if (!selectedVersion || selectedYear === null) return;
+        try {
+            const publishYearNum = parseInt(publishYear);
+            const isPublished = currentSelectedPlanData?.is_published || false;
+            const newPublishState = !isPublished;
+
+            await studyPlanService.updateIsPublished(
+                selectedCareer,
+                filterByName,
+                publishYearNum,
+                newPublishState,
+                selectedVersion,
+                selectedYear
+            );
+
+            toast.success(`Plan ${newPublishState ? 'publicado' : 'despublicado'} correctamente`);
+            dispatch({ type: "TOGGLE_PUBLISH_MODAL", payload: false });
+            await handleCareerChange(selectedCareer, true);
+        } catch (error) {
+            console.error(error);
+            toast.error("Error al procesar la publicación");
+        }
+    };
+
+    /**
+     * ACCIÓN: CREAR NUEVO PLAN (Inicialización)
+     */
+    const handleCreateNewPlan = (name: string, year: string | number) => {
+        const yearNum = typeof year === 'string' ? parseInt(year) : year;
+        dispatch({ type: "SET_FILTER_BY_NAME", payload: name });
+        dispatch({ type: "SET_SELECTED_YEAR", payload: yearNum });
+        dispatch({ type: "SET_SELECTED_VERSION", payload: { major: 0, minor: 0 } });
+        dispatch({ type: "SET_WORKING_ITEMS", payload: [] });
+        dispatch({ type: "SET_HAS_UNSAVED_CHANGES", payload: false });
+        dispatch({ type: "TOGGLE_CREATE_PLAN_MODAL", payload: false });
+        studyPlanService.clearLocalDraft();
+    };
+
     return {
         handleCareerChange,
         handleNameFilterChange,
@@ -286,5 +343,8 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         handleSaveDraft,
         handleConfirmPublishedPlanWarning,
         handleRemoveItemFromPublishedPlan,
+        handleRenamePlan,
+        handlePublishPlan,
+        handleCreateNewPlan
     };
 };

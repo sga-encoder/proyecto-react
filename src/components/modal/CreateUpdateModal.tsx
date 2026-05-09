@@ -11,10 +11,11 @@ export const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
+  onSave,
   data,
   FormComponent,
   className = "",
-  maxW,
+  maxW = "xl",
 }) => {
   const handleSuccess = () => {
     if (onSuccess) onSuccess();
@@ -27,6 +28,7 @@ export const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
         <FormComponent
           data={data}
           onSuccess={handleSuccess}
+          onSave={onSave}
           onCancel={onClose}
         />
       </Box>

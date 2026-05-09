@@ -4,21 +4,19 @@ import { Teacher, RegisterTeacher } from "../../models/Pages/Users/Teacher";
 import { studentService } from "../../services/Users/studentService";
 import { teacherService } from "../../services/Users/teacherService";
 import UserAvatar from "../../components/common/UserAvatar";
-import { PlusIcon } from "../../icons";
 import CreateUpdateUserModal from "../../components/modal/management/CreateUpdateUserModal";
 import { userService } from "../../services/Users/userService";
 import { userReducer, initialUserState } from "../../Reducer/Management/userReducer";
 import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
-import { getColumnsUser, getActionsUser } from "../../constants/management/userTableConfig";
+import { entityNameUser, getColumnsUser, getActionsUser, getFilterFieldsUser, getPagesActionsUser } from "../../constants/management/userConfig";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
 
 export default function ManagementUser() {
   const [state, dispatch] = useReducer(userReducer, initialUserState);
   const { createModal } = state;
 
-  const entityName = "Usuario";
 
   const {
     fetchData,
@@ -26,12 +24,13 @@ export default function ManagementUser() {
     handleUpdate,
     handleStatus: handleDisable,
     handleView,
-    confirmStatusChange
+    confirmStatusChange,
+    handleSave
   } = useCrud({
     service: userService,
     dispatch,
     state,
-    entityName: entityName,
+    entityName: entityNameUser,
     onLoad: true,
     customFetch: async () => {
       const students = await studentService.get();
@@ -54,17 +53,20 @@ export default function ManagementUser() {
     }
   });
 
+  const filterFields = useMemo(() => getFilterFieldsUser(), []);
+  const pageActions = useMemo(() => getPagesActionsUser(handleCreate), [handleCreate]);
+
   const columns = useMemo(() => getColumnsUser(), []);
 
-  const actions = useMemo<ActionConfig[]>(() => 
-    getActionsUser(handleUpdate, handleDisable, handleView), 
+  const actions = useMemo<ActionConfig[]>(() =>
+    getActionsUser(handleUpdate, handleDisable, handleView),
   [handleUpdate, handleDisable, handleView]);
 
   return (
     <CrudPageLayout
-      title={`Gestión de ${entityName}`}
-      description={`Página de gestión de ${entityName}`}
-      breadcrumb={`Gestión De ${entityName}`}
+      title={`Gestión de ${entityNameUser}`}
+      description={`Página de gestión de ${entityNameUser}`}
+      breadcrumb={`Gestión De ${entityNameUser}`}
       state={state}
       dispatch={dispatch}
       columns={columns}
@@ -74,50 +76,19 @@ export default function ManagementUser() {
         "code",
         (u: Student | Teacher) => `${u.profile.first_name} ${u.profile.last_name}`,
       ]}
-      searchPlaceholder={`Buscar ${entityName}...`}
-      filterFields={[
-        {
-          type: "select",
-          name: "role",
-          label: "Rol",
-          options: [
-            { value: "STUDENT", label: "Estudiante" },
-            { value: "TEACHER", label: "Profesor" },
-          ],
-          placeholder: "Todos los roles",
-          shortcutKey: "R",
-        },
-        {
-          type: "select",
-          name: "status",
-          dataKey: "is_active",
-          label: "Estado",
-          options: [
-            { value: true, label: "Activo" },
-            { value: false, label: "Inactivo" },
-          ],
-          placeholder: "Todos los estados",
-          shortcutKey: "E",
-        },
-      ]}
-      pageActions={[
-        {
-          name: `Agregar ${entityName}`,
-          icon: <PlusIcon className="w-4 h-4" />,
-          onAction: handleCreate,
-          shortcut: "A",
-          variant: "primary",
-        },
-      ]}
+      searchPlaceholder={`Buscar ${entityNameUser}...`}
+      filterFields={filterFields}
+      pageActions={pageActions}
       createModal={
         <CreateUpdateUserModal
           isOpen={createModal.isOpen}
           onClose={() => dispatch({ type: "CLOSE_CREATE_MODAL" })}
           onSuccess={fetchData}
+          onSave={handleSave}
           data={createModal.selectedItem}
         />
       }
-      entityName={entityName}
+      entityName={entityNameUser}
       onConfirmStatus={confirmStatusChange}
       crudModalIcon={(item) => <UserAvatar seed={item?.email || ""} />}
       renderItemInfo={(item) => (

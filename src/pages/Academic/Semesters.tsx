@@ -1,12 +1,18 @@
 import { useMemo, useReducer } from "react";
 import { semesterService } from "../../services/Academic/SemesterService";
-import { PlusIcon, AlertIcon } from "../../icons";
+import { AlertIcon } from "../../icons";
 import CreateUpdateSemesterModal from "../../components/modal/academic/CreateUpdateSemesterModal";
 import { semesterReducer, initialSemesterState } from "../../Reducer/Academic/semesterReducer";
 import { useCrud } from "../../hooks/useCrud";
 import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
-import { getColumnsSemester, getActionsSemester } from "../../constants/academic/semesterTableConfig";
+import { 
+  entityNameSemester, 
+  getColumnsSemester, 
+  getActionsSemester, 
+  getFilterFieldsSemester, 
+  getPagesActionsSemester 
+} from "../../constants/academic/semesterConfig";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
 import StatusIcon from "../../components/ui/StatusIcon";
 import { Icon } from "../../components/ui/Icon";
@@ -14,9 +20,6 @@ import { Icon } from "../../components/ui/Icon";
 export default function AcademicSemesters() {
   const [state, dispatch] = useReducer(semesterReducer, initialSemesterState);
   const { createModal } = state;
-
-  const entityName = "Semestre";
-
 
   const {
     fetchData,
@@ -26,64 +29,47 @@ export default function AcademicSemesters() {
     handleDelete,
     handleView,
     confirmStatusChange,
-    confirmDelete
+    confirmDelete,
+    handleSave
   } = useCrud({
     service: semesterService,
     dispatch,
     state,
-    entityName: entityName,
+    entityName: entityNameSemester,
     onLoad: true,
   });
 
   const columns = useMemo(() => getColumnsSemester(), []);
-
   const actions = useMemo<ActionConfig[]>(() => 
     getActionsSemester(handleUpdate, handleDisable, handleView, handleDelete), 
   [handleUpdate, handleDisable, handleView, handleDelete]);
 
+  const filterFields = useMemo(() => getFilterFieldsSemester(), []);
+  const pageActions = useMemo(() => getPagesActionsSemester(handleCreate), [handleCreate]);
+
   return (
     <CrudPageLayout
-      title={`Gestión de ${entityName}`}
-      description={`Página de gestión de ${entityName}`}
-      breadcrumb={`Gestión De ${entityName}`}
+      title={`Gestión de ${entityNameSemester}`}
+      description={`Página de gestión de ${entityNameSemester}`}
+      breadcrumb={`Gestión De ${entityNameSemester}`}
       state={state}
       dispatch={dispatch}
       columns={columns}
       actions={actions}
       searchFields={["name", "code"]}
-      searchPlaceholder={`Buscar ${entityName}...`}
-      filterFields={[
-        {
-          type: "select",
-          name: "status",
-          dataKey: "is_active",
-          label: "Estado",
-          options: [
-            { value: true, label: "Activo" },
-            { value: false, label: "Inactivo" },
-          ],
-          placeholder: "Todos los estados",
-          shortcutKey: "E",
-        },
-      ]}
-      pageActions={[
-        {
-          name: `Agregar ${entityName}`,
-          icon: <Icon icon={PlusIcon} size={4} />,
-          onAction: handleCreate,
-          shortcut: "A",
-          variant: "primary",
-        },
-      ]}
+      searchPlaceholder={`Buscar ${entityNameSemester}...`}
+      filterFields={filterFields}
+      pageActions={pageActions}
       createModal={
         <CreateUpdateSemesterModal
           isOpen={createModal.isOpen}
           onClose={() => dispatch({ type: "CLOSE_CREATE_MODAL" })}
           onSuccess={fetchData}
+          onSave={handleSave}
           data={createModal.selectedItem}
         />
       }
-      entityName={entityName}
+      entityName={entityNameSemester}
       onConfirmStatus={confirmStatusChange}
       onConfirmDelete={confirmDelete}
       crudModalIcon={(item) => (
@@ -92,7 +78,7 @@ export default function AcademicSemesters() {
       renderItemInfo={(item) => (
         <InfoList items={[
           { label: "Nombre", value: item?.name },
-          { label: "Código", value: item?.code },
+          { label: "Código", value: item?.code }
         ]} />
       )}
     />

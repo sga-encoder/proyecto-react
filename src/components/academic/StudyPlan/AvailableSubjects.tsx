@@ -2,7 +2,7 @@ import React from "react";
 import FilterSection from "../../../components/form/composite/FilterSection";
 import TableComponent from "../../../components/tables/TableComponent";
 import { PlusIcon } from "../../../icons";
-import { getColumnsSubject, getActionsSubject } from "../../../constants/academic/StudyPlan";
+import { getColumnsSubject, getActionsSubject } from "../../../constants/academic/studyPlanConfig";
 import { AvailableSubjectsProps } from "../../../models/Components/academic/studyPlan/AvailableSubjects";
 
 import Box from "../../ui/layout/Box";
@@ -28,10 +28,13 @@ export const AvailableSubjects: React.FC<AvailableSubjectsProps> = ({
     const searchShortcutKey = "F";
     const clearShortcutKey = "L";
 
+    const columns = React.useMemo(() => getColumnsSubject(), []);
+    const actions = React.useMemo(() => getActionsSubject(handleCreateStudyPlan), [handleCreateStudyPlan]);
+
     return (
         <Box lgW="30%" position="sticky" top={6}>
             <Stack spacing={6}>
-                <Flex align="center" gap={3}>
+                <Flex variant="row-sm">
                     <IconBox 
                         variant="brand" 
                         icon={<Icon icon={PlusIcon} size={5} color="brand-600" darkColor="brand-400" />} 
@@ -56,9 +59,9 @@ export const AvailableSubjects: React.FC<AvailableSubjectsProps> = ({
                 
                 <Box>
                     <TableComponent
-                        columns={getColumnsSubject()}
+                        columns={columns}
                         data={filteredData.length > 0 ? filteredData.filter(s => !subjectsInCurrentPlanIds.has(s.id)) : subjectsAvailableToAdd}
-                        actions={getActionsSubject(handleCreateStudyPlan)}
+                        actions={actions}
                     />
                 </Box>
             </Stack>

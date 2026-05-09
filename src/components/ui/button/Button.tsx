@@ -1,12 +1,14 @@
-import React from "react";
+import { forwardRef } from "react";
 import { ButtonProps } from "../../../models/Components/ui/button/Button";
 import { getLayoutClasses, getVisualClasses, getInteractiveClasses, getTypographyClasses, extractDOMProps, cn } from "../utils/propMapper";
+import { BUTTON_VARIANTS } from "../utils/variants";
 
 /**
  * Button: Interactive atom for actions.
  * Integrates with the Zero ClassName system while maintaining its semantic variants.
+ * Uses BUTTON_VARIANTS for centralized styling.
  */
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
   const {
     children,
     size = "md",
@@ -22,28 +24,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => 
     ...rest
   } = props;
 
-  // Size Styles
-  const sizeClasses = {
-    sm: "px-4 py-3 text-sm",
-    md: "px-5 py-3.5 text-sm",
-  };
-
-  // Variant Styles
-  const variantClasses = {
-    primary:
-      "bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300",
-    outline:
-      "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300",
-    danger:
-      "bg-error-500 text-white shadow-theme-xs hover:bg-error-600 disabled:bg-error-300",
-    warning:
-      "bg-warning-500 text-white shadow-theme-xs hover:bg-warning-600 disabled:bg-warning-300",
-  };
-
   const finalClasses = cn(
-    "inline-flex items-center justify-center gap-2 rounded-lg transition font-medium",
-    sizeClasses[size as "sm" | "md"],
-    variantClasses[variant as "primary" | "outline" | "danger" | "warning"],
+    BUTTON_VARIANTS.base,
+    BUTTON_VARIANTS.sizes[size as keyof typeof BUTTON_VARIANTS.sizes],
+    BUTTON_VARIANTS.variants[variant as keyof typeof BUTTON_VARIANTS.variants],
     (disabled || loading) && "cursor-not-allowed opacity-70",
     getLayoutClasses(props),
     getVisualClasses(props),
@@ -74,5 +58,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => 
     </button>
   );
 });
+
+Button.displayName = "Button";
 
 export default Button;

@@ -1,12 +1,13 @@
-import React from "react";
+import { forwardRef } from "react";
 import { IconButtonProps } from "../../../models/Components/ui/button/IconButton";
 import { getLayoutClasses, getVisualClasses, getInteractiveClasses, extractDOMProps, cn } from "../utils/propMapper";
+import { BUTTON_VARIANTS } from "../utils/variants";
 
 /**
- * IconButton: Botón de icono estandarizado y generalizado.
- * Abstrae los estilos de los botones cuadrados o circulares de acción.
+ * IconButton: Botón de icono estandarizado.
+ * Utiliza BUTTON_VARIANTS para centralizar la consistencia visual con el sistema de diseño.
  */
-export const IconButton: React.FC<IconButtonProps> = (props) => {
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>((props, ref) => {
   const {
     onClick,
     children,
@@ -22,31 +23,20 @@ export const IconButton: React.FC<IconButtonProps> = (props) => {
     mobile: "block lg:hidden",
     desktop: "hidden lg:flex",
     always: "flex",
-  }[showOn];
+  }[showOn as NonNullable<IconButtonProps["showOn"]>];
 
   const shapeClasses = {
     circle: "rounded-full",
     rounded: "rounded-lg",
-  }[shape];
-
-  const sizeClasses = {
-    sm: "w-8 h-8",
-    md: "w-10 h-10",
-    lg: "w-11 h-11",
-  }[size];
-
-  const variantClasses = {
-    ghost: "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800",
-    bordered: "text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-800",
-    none: "",
-  }[variant as string] || "";
+  }[shape as NonNullable<IconButtonProps["shape"]>];
 
   const finalClasses = cn(
     "items-center justify-center transition-colors",
+    BUTTON_VARIANTS.base,
+    BUTTON_VARIANTS.iconSizes[size as keyof typeof BUTTON_VARIANTS.iconSizes],
+    BUTTON_VARIANTS.variants[variant as keyof typeof BUTTON_VARIANTS.variants],
     visibilityClasses,
     shapeClasses,
-    sizeClasses,
-    variantClasses,
     getLayoutClasses(props),
     getVisualClasses(props),
     getInteractiveClasses(props),
@@ -55,6 +45,7 @@ export const IconButton: React.FC<IconButtonProps> = (props) => {
 
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       className={finalClasses}
@@ -63,6 +54,8 @@ export const IconButton: React.FC<IconButtonProps> = (props) => {
       {children}
     </button>
   );
-};
+});
+
+IconButton.displayName = "IconButton";
 
 export default IconButton;

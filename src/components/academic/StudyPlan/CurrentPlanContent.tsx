@@ -2,7 +2,7 @@ import React from "react";
 import FilterSection from "../../../components/form/composite/FilterSection";
 import TableComponent from "../../../components/tables/TableComponent";
 import { PlusIcon, DocsIcon } from "../../../icons";
-import { getColumnsStudyPlan, getActionsStudyPlan } from "../../../constants/academic/StudyPlan";
+import { getColumnsStudyPlan, getActionsStudyPlan } from "../../../constants/academic/studyPlanConfig";
 import { CurrentPlanContentProps } from "../../../models/Components/academic/studyPlan/CurrentPlanContent";
 
 import Box from "../../ui/layout/Box";
@@ -27,10 +27,16 @@ export const CurrentPlanContent: React.FC<CurrentPlanContentProps> = ({
 }) => {
     const vStr = selectedVersion ? `${selectedVersion.major}.${selectedVersion.minor}` : "N/A";
 
+    const columns = React.useMemo(() => getColumnsStudyPlan(subjects), [subjects]);
+    const actions = React.useMemo(() => getActionsStudyPlan(
+        handleEditStudyPlan,
+        handleRemoveItem
+    ), [handleEditStudyPlan, handleRemoveItem]);
+
     return (
         <Box flex={1} lgW="70%" pt={8} lgPt={0} lgPl={8} borderTop lgBorderTop={0} lgBorderLeft>
             <Stack spacing={6}>
-                <Flex align="center" gap={3}>
+                <Flex variant="row-sm">
                     <IconBox 
                         variant="brand" 
                         icon={<Icon icon={DocsIcon} size={5} color="brand-600" darkColor="brand-400" />} 
@@ -48,22 +54,18 @@ export const CurrentPlanContent: React.FC<CurrentPlanContentProps> = ({
                     onClear={onClear}
                     clearShortcutKey="L"
                     actions={[{
-                        name: 'Agregar manual',
+                        shortcut: "a",
                         icon: <Icon icon={PlusIcon} size={4} />,
                         onAction: handleCreateStudyPlan,
-                        shortcut: "A",
                         variant: "primary",
                     }]}
                 />
                 
                 <Box>
                     <TableComponent
-                        columns={getColumnsStudyPlan(subjects)}
+                        columns={columns}
                         data={workingPlanItems}
-                        actions={getActionsStudyPlan(
-                            handleEditStudyPlan,
-                            handleRemoveItem
-                        )}
+                        actions={actions}
                     />
                 </Box>
             </Stack>

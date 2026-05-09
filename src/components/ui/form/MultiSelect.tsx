@@ -1,7 +1,10 @@
-import type React from "react";
-import { useState, useEffect, useRef } from "react";
-
-import { MultiSelectOption as Option, MultiSelectProps } from "../../../models/Components/ui/form/MultiSelect";
+import React, { useState, useEffect, useRef } from "react";
+import { MultiSelectProps } from "../../../models/Components/ui/form/MultiSelect";
+import Box from "../layout/Box";
+import Flex from "../layout/Flex";
+import Surface from "../layout/Surface";
+import Text from "../typography/Text";
+import { cn } from "../utils/propMapper";
 
 const MultiSelect: React.FC<MultiSelectProps> = ({
   label,
@@ -91,16 +94,15 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
   };
 
   return (
-    <div className="w-full" ref={dropdownRef}>
-      <label
-        className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
-        id={`${label}-label`}
-      >
-        {label}
-      </label>
+    <Box w="full" ref={dropdownRef}>
+      {label && (
+        <Text as="label" variant="strong" className="mb-1.5 block" id={`${label}-label`}>
+          {label}
+        </Text>
+      )}
 
-      <div className="relative z-20 inline-block w-full">
-        <div className="relative flex flex-col items-center">
+      <Box position="relative" zIndex={20} display="inline-block" w="full">
+        <Box position="relative" display="flex" direction="col" align="center">
           <div
             onClick={toggleDropdown}
             onKeyDown={handleKeyDown}
@@ -112,22 +114,28 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
             aria-disabled={disabled}
             tabIndex={disabled ? -1 : 0}
           >
-            <div
-              className={`mb-2 flex min-h-11  rounded-lg border border-gray-300 py-1.5 pl-3 pr-3 shadow-theme-xs outline-hidden transition focus:border-brand-300 focus:shadow-focus-ring dark:border-gray-700 dark:bg-gray-900 dark:focus:border-brand-300 ${
+            <Flex
+              className={cn(
+                "mb-2 min-h-11 rounded-lg border border-gray-300 py-1.5 pl-3 pr-3 shadow-theme-xs outline-hidden transition focus-within:border-brand-300 focus-within:shadow-focus-ring dark:border-gray-700 dark:bg-gray-900 dark:focus-within:border-brand-300",
                 disabled
                   ? "opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800"
                   : "cursor-pointer"
-              }`}
+              )}
             >
-              <div className="flex flex-wrap flex-auto gap-2">
+              <Flex wrap flex={1} gap={2}>
                 {selectedOptions.length > 0 ? (
                   selectedOptions.map((value) => {
                     const text =
                       options.find((opt) => opt.value === value)?.text || value;
                     return (
-                      <div
+                      <Flex
                         key={value}
-                        className="group flex items-center justify-center rounded-full border-[0.7px] border-transparent bg-gray-100 py-1 pl-2.5 pr-2 text-sm text-gray-800 hover:border-gray-200 dark:bg-gray-800 dark:text-white/90 dark:hover:border-gray-800"
+                        align="center"
+                        justify="center"
+                        rounded="full"
+                        px={2.5}
+                        py={1}
+                        className="group border-[0.7px] border-transparent bg-gray-100 text-sm text-gray-800 hover:border-gray-200 dark:bg-gray-800 dark:text-white/90 dark:hover:border-gray-800"
                       >
                         <span className="flex-initial max-w-full">{text}</span>
                         <button
@@ -154,16 +162,18 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
                             />
                           </svg>
                         </button>
-                      </div>
+                      </Flex>
                     );
                   })
                 ) : (
-                  <div className="w-full h-full p-1 pr-2 text-sm text-gray-400 dark:text-gray-500 pointer-events-none">
-                    {placeholder}
-                  </div>
+                  <Box w="full" h="full" p={1} pr={2}>
+                    <Text variant="muted" className="pointer-events-none">
+                      {placeholder}
+                    </Text>
+                  </Box>
                 )}
-              </div>
-              <div className="flex items-center self-start py-1 pl-1 pr-1 w-7">
+              </Flex>
+              <Flex align="center" className="self-start py-1 pl-1 pr-1 w-7">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -174,9 +184,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
                   className="w-5 h-5 text-gray-700 outline-hidden cursor-pointer focus:outline-hidden dark:text-gray-400 disabled:cursor-not-allowed"
                 >
                   <svg
-                    className={`stroke-current transition-transform ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
+                    className={cn("stroke-current transition-transform", isOpen && "rotate-180")}
                     width="20"
                     height="20"
                     viewBox="0 0 20 20"
@@ -192,14 +200,18 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
                     />
                   </svg>
                 </button>
-              </div>
-            </div>
+              </Flex>
+            </Flex>
           </div>
 
           {isOpen && (
-            <div
-              className="absolute left-0 z-40 w-full overflow-y-auto bg-white rounded-lg shadow-sm top-full max-h-select dark:bg-gray-900"
-              onClick={(e) => e.stopPropagation()}
+            <Surface
+              position="absolute"
+              left={0}
+              zIndex={40}
+              fullWidth
+              className="overflow-y-auto bg-white rounded-lg shadow-sm top-full max-h-select dark:bg-gray-900"
+              onClick={(e: any) => e.stopPropagation()}
               role="listbox"
               aria-label={label}
             >
@@ -210,26 +222,28 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
                 return (
                   <div
                     key={option.value}
-                    className={`hover:bg-primary/5 w-full cursor-pointer rounded-t border-b border-gray-200 dark:border-gray-800 ${
-                      isFocused ? "bg-primary/5" : ""
-                    } ${isSelected ? "bg-primary/10" : ""}`}
+                    className={cn(
+                      "hover:bg-brand-50/50 dark:hover:bg-white/5 w-full cursor-pointer rounded-t border-b border-gray-200 dark:border-gray-800",
+                      isFocused && "bg-brand-50/50 dark:bg-white/5",
+                      isSelected && "bg-brand-50 dark:bg-brand-500/10"
+                    )}
                     onClick={() => handleSelect(option.value)}
                     role="option"
                     aria-selected={isSelected}
                   >
-                    <div className="relative flex w-full items-center p-2 pl-2">
-                      <div className="mx-2 leading-6 text-gray-800 dark:text-white/90">
+                    <Flex w="full" align="center" p={2} pl={2}>
+                      <Box mx={2} className="leading-6 text-gray-800 dark:text-white/90">
                         {option.text}
-                      </div>
-                    </div>
+                      </Box>
+                    </Flex>
                   </div>
                 );
               })}
-            </div>
+            </Surface>
           )}
-        </div>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

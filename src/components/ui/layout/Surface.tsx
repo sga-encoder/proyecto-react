@@ -1,10 +1,12 @@
 import { forwardRef } from "react";
 import { SurfaceProps } from "../../../models/Components/ui/layout/Surface";
 import { getLayoutClasses, getVisualClasses, extractDOMProps, cn } from "../utils/propMapper";
+import { SURFACE_VARIANTS } from "../utils/variants";
 
 /**
- * Surface: Specialized atom for containers with visual properties.
- * Integrates both LayoutProps and VisualProps to control its appearance and position 100% via props.
+ * Surface: Átomo base para contenedores con fondo, bordes y sombras.
+ * Soporta variantes semánticas (card, dataBlock, filterPanel, etc.)
+ * y el sistema de Zero ClassName props.
  */
 export const Surface = forwardRef<HTMLElement, SurfaceProps>((props, ref) => {
   const {
@@ -18,27 +20,24 @@ export const Surface = forwardRef<HTMLElement, SurfaceProps>((props, ref) => {
     ...rest
   } = props;
 
-  const variantClasses: string[] = [];
-
-  // Semantic variants
-  if (variant === "card") {
-    variantClasses.push("rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-theme-xs");
-  } else if (variant === "surface") {
-    variantClasses.push("bg-gray-100 dark:bg-gray-900 rounded-lg");
-  }
+  // Mapa de variante → clases Tailwind (única fuente de verdad)
+  const variantClass =
+    variant === "none"
+      ? ""
+      : (SURFACE_VARIANTS[variant as keyof typeof SURFACE_VARIANTS] ?? "");
 
   const finalClasses = cn(
-    variantClasses,
+    variantClass,
     getLayoutClasses(props),
     getVisualClasses(props),
     className
   );
 
   return (
-    <Component 
-      id={id} 
+    <Component
+      id={id}
       ref={ref as any}
-      onClick={onClick} 
+      onClick={onClick}
       style={style}
       className={finalClasses}
       {...extractDOMProps(rest)}

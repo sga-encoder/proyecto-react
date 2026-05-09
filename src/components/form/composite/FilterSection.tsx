@@ -14,6 +14,8 @@ import Flex from "../../ui/layout/Flex";
 import Surface from "../../ui/layout/Surface";
 import Box from "../../ui/layout/Box";
 
+import { FILTER_COLLAPSIBLE_VARIANTS } from "../../ui/utils/variants";
+
 const FilterSection: React.FC<FilterSectionProps> = ({
   data,
   onFilteredData,
@@ -144,7 +146,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
 
   return (
     <CollapsibleProvider>
-      <Surface p={5} smP={6} borderBottom bg="transparent">
+      <Surface variant="filterPanel">
         <Flex direction="col" smDirection="row" smAlign="center" smJustify="between" gap={4}>
           {onSearch && (
             <Box position="relative" flex={1} maxW="md">
@@ -187,19 +189,11 @@ const FilterSection: React.FC<FilterSectionProps> = ({
         {hasFilters && (
           <CollapsibleContent
             id={id}
-            mt={4}
-            pt={4}
-            borderTop
-            borderColor="gray-100"
-            darkBorderColor="gray-800"
-            lgBorderTop={0}
-            lgMt={0}
-            lgPt={0}
-            lgDisplay="block"
+            className={FILTER_COLLAPSIBLE_VARIANTS.area}
           >
-            <Flex direction="col" lgDirection="row" lgAlign="end" gap={4}>
+            <Flex className={FILTER_COLLAPSIBLE_VARIANTS.fields}>
               {filterFields.map((field) => (
-                <Box key={field.name} flex={1} minW={200}>
+                <Box key={field.name} className={FILTER_COLLAPSIBLE_VARIANTS.field}>
                   <SelectTypeInputs
                     {...(field as any)}
                     value={filterValues[field.name]}
@@ -226,7 +220,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
 
               {/* Botón de limpiar filtros automático */}
               {(onClear || onFilterChange) && (
-                <Flex align="center" gap={3}>
+                <Flex variant="row-sm">
                   <Button
                     onClick={handleClear}
                     variant="outline"

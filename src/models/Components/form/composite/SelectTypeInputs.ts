@@ -1,5 +1,5 @@
 
-import { FormOption } from "../../../../components/form/logic/DynamicFormSwitcher";
+import { FormOption } from "../logic/DynamicFormSwitcher";
 import { Accept } from "react-dropzone";
 
 export interface BaseInputProps {
@@ -121,6 +121,11 @@ export interface HiddenInputConfig extends BaseInputProps {
   type: "hidden";
 }
 
+export interface CustomUIConfig extends BaseInputProps {
+  type: "custom";
+  render: () => React.ReactNode;
+}
+
 export type SelectTypeInputsProps =
   | TextInputConfig
   | TextAreaInputConfig
@@ -137,4 +142,6 @@ export type SelectTypeInputsProps =
   | DropZoneInputConfig
   | PhoneInputConfig
   | SwitcherInputConfig
-  | HiddenInputConfig;
+  | HiddenInputConfig
+  | CustomUIConfig;
+

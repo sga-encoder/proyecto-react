@@ -4,9 +4,11 @@ import { NotificationItemProps } from "../../../models/Components/ui/dataDisplay
 import AvatarWithStatus from "./AvatarWithStatus";
 import Flex from "../layout/Flex";
 import Text from "../typography/Text";
+import { DROPDOWN_ITEM_VARIANTS } from "../utils/variants";
 
 /**
  * NotificationItem: Fila de notificación con avatar, descripción y metadata de tiempo.
+ * Utiliza DROPDOWN_ITEM_VARIANTS.notification para la consistencia visual.
  */
 export const NotificationItem: React.FC<NotificationItemProps> = ({
   seed,
@@ -23,7 +25,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     <DropdownItem
       onItemClick={onClick}
       to={to}
-      className="flex gap-3 rounded-lg border-b border-gray-100 px-4.5 py-3 hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5"
+      className={DROPDOWN_ITEM_VARIANTS.notification}
     >
       <AvatarWithStatus seed={seed} status={status} />
 

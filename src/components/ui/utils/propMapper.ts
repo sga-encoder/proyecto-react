@@ -5,6 +5,9 @@ import type {
   InteractiveProps,
   FlexComponentProps,
   GridComponentProps,
+  RotateValue,
+  ScaleValue,
+  TranslateValue,
 } from "../../../models/Components/ui/CommonProps";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +60,7 @@ const push = (classes: string[], cls: string | undefined) => {
   if (cls) classes.push(cls);
 };
 
-const BREAKPOINTS = ["", "sm", "md", "lg", "xl"] as const;
+const BREAKPOINTS = ["", "sm", "md", "lg", "xl", "xxl"] as const;
 type BP = typeof BREAKPOINTS[number];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -73,7 +76,7 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
 
   // ── Margin (base + responsive) ──────────────────────────────────
   BREAKPOINTS.forEach((b: BP) => {
-    const pfx = b ? `${b}:` : "";
+    const pfx = b ? `${b === "xxl" ? "2xl" : b}:` : "";
     const m  = b ? props[`${b}M`]  : props.m;
     const mt = b ? props[`${b}Mt`] : props.mt;
     const mb = b ? props[`${b}Mb`] : props.mb;
@@ -92,7 +95,7 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
 
   // ── Padding (base + responsive) ─────────────────────────────────
   BREAKPOINTS.forEach((b: BP) => {
-    const pfx = b ? `${b}:` : "";
+    const pfx = b ? `${b === "xxl" ? "2xl" : b}:` : "";
     const p  = b ? props[`${b}P`]  : props.p;
     const pt = b ? props[`${b}Pt`] : props.pt;
     const pb = b ? props[`${b}Pb`] : props.pb;
@@ -141,13 +144,14 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
   if (props.minH !== undefined) c.push(`min-h-${fv(props.minH)}`);
 
   // ── Sizing — responsive ──────────────────────────────────────────
-  (["sm", "md", "lg", "xl"] as const).forEach((b) => {
+  (["sm", "md", "lg", "xl", "xxl"] as const).forEach((b) => {
     const w = props[`${b}W`];
     const h = props[`${b}H`];
     const mW = props[`${b}MaxW`];
-    if (w  !== undefined) c.push(`${b}:w-${fv(w)}`);
-    if (h  !== undefined) c.push(`${b}:h-${fv(h)}`);
-    if (mW !== undefined) c.push(`${b}:max-w-${fv(mW)}`);
+    const bpCls = b === "xxl" ? "2xl" : b;
+    if (w  !== undefined) c.push(`${bpCls}:w-${fv(w)}`);
+    if (h  !== undefined) c.push(`${bpCls}:h-${fv(h)}`);
+    if (mW !== undefined) c.push(`${bpCls}:max-w-${fv(mW)}`);
   });
 
   // ── Aspect ratio ─────────────────────────────────────────────────
@@ -174,7 +178,7 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
 
   // ── Gap (base + responsive) ──────────────────────────────────────
   BREAKPOINTS.forEach((b: BP) => {
-    const pfx = b ? `${b}:` : "";
+    const pfx = b ? `${b === "xxl" ? "2xl" : b}:` : "";
     const g  = b ? props[`${b}Gap`]  : props.gap;
     const gx = b ? props[`${b}GapX`] : props.gapX;
     const gy = b ? props[`${b}GapY`] : props.gapY;
@@ -185,7 +189,7 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
 
   // ── Align & Justify (base + responsive) ─────────────────────────
   BREAKPOINTS.forEach((b: BP) => {
-    const pfx = b ? `${b}:` : "";
+    const pfx = b ? `${b === "xxl" ? "2xl" : b}:` : "";
     const a  = b ? props[`${b}Align`]        : props.align;
     const j  = b ? props[`${b}Justify`]      : props.justify;
     const ji = b ? props[`${b}JustifyItems`] : props.justifyItems;
@@ -198,13 +202,35 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
   BREAKPOINTS.forEach((b: BP) => {
     let d = b ? props[`${b}Display`] : props.display;
     if (d === "none") d = "hidden";
-    if (d) c.push(b ? `${b}:${d}` : String(d));
+    if (d) c.push(b ? `${b === "xxl" ? "2xl" : b}:${d}` : String(d));
   });
 
-  if (props.hiddenOn) c.push(`${props.hiddenOn}:hidden`);
-  if (props.showFrom) c.push(`hidden ${props.showFrom}:block`); // hidden by default, shown at bp
+  if (props.hiddenOn) c.push(`${props.hiddenOn === "xxl" ? "2xl" : props.hiddenOn}:hidden`);
+  if (props.showFrom) c.push(`hidden ${props.showFrom === "xxl" ? "2xl" : props.showFrom}:block`); // hidden by default, shown at bp
   if (props.darkHidden) c.push("dark:hidden");
   if (props.darkBlock)  c.push("dark:block");
+
+  // ── Transforms ──────────────────────────────────────────────────
+  const mapTransform = (prefix: string, r?: RotateValue, s?: ScaleValue, tx?: TranslateValue, ty?: TranslateValue) => {
+    const p = prefix ? `${prefix === "xxl" ? "2xl" : prefix}:` : "";
+    if (r !== undefined) c.push(`${p}${r < 0 ? `-rotate-${Math.abs(r)}` : `rotate-${r}`}`);
+    if (s !== undefined) c.push(`${p}scale-${s}`);
+    if (tx !== undefined) {
+      if (tx === "1/2-negative") c.push(`${p}-translate-x-1/2`);
+      else c.push(`${p}${String(tx).startsWith("-") && tx !== "-full" && tx !== "-1/2" ? `-translate-x-${String(tx).slice(1)}` : `translate-x-${tx}`}`);
+    }
+    if (ty !== undefined) {
+      if (ty === "1/2-negative") c.push(`${p}-translate-y-1/2`);
+      else c.push(`${p}${String(ty).startsWith("-") && ty !== "-full" && ty !== "-1/2" ? `-translate-y-${String(ty).slice(1)}` : `translate-y-${ty}`}`);
+    }
+  };
+
+  mapTransform("", props.rotate, props.scale, props.translateX, props.translateY);
+  mapTransform("sm", props.smRotate, props.smScale, props.smTranslateX, props.smTranslateY);
+  mapTransform("md", props.mdRotate, props.mdScale, props.mdTranslateX, props.mdTranslateY);
+  mapTransform("lg", props.lgRotate, props.lgScale, props.lgTranslateX, props.lgTranslateY);
+  mapTransform("xl", props.xlRotate, props.xlScale, props.xlTranslateX, props.xlTranslateY);
+  mapTransform("xxl", props.xxlRotate, props.xxlScale, props.xxlTranslateX, props.xxlTranslateY);
 
   // ── Overflow ─────────────────────────────────────────────────────
   if (props.overflow)  c.push(`overflow-${props.overflow}`);
@@ -226,6 +252,7 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
   if (props.visible)       c.push("visible");
   if (props.invisible)     c.push("invisible");
   if (props.sr)            c.push("sr-only");
+  if (props.noScrollbar)   c.push("no-scrollbar");
 
   // ── Transforms ──────────────────────────────────────────────────
   if (props.rotate    !== undefined) c.push(props.rotate < 0 ? `-rotate-${Math.abs(props.rotate)}` : `rotate-${props.rotate}`);
@@ -340,10 +367,12 @@ export const getTypographyClasses = (props: TypographyProps): string[] => {
   if (props.textColor) c.push(`text-${props.textColor}`);
   if (props.darkColor) c.push(`dark:text-${props.darkColor}`);
 
-  // ── Alignment ────────────────────────────────────────────────────
+  // ── Alignment ─────────────────────────────────────────────────
   if (props.textAlign)    c.push(`text-${props.textAlign}`);
   if (props.smTextAlign)  c.push(`sm:text-${props.smTextAlign}`);
+  if (props.mdTextAlign)  c.push(`md:text-${props.mdTextAlign}`);
   if (props.lgTextAlign)  c.push(`lg:text-${props.lgTextAlign}`);
+  if (props.xlTextAlign)  c.push(`xl:text-${props.xlTextAlign}`);
 
   // ── Decoration & transform ───────────────────────────────────────
   if (props.transform)   c.push(props.transform);
@@ -614,6 +643,8 @@ const CUSTOM_PROPS = new Set<string>([
   "lgM", "lgMt", "lgMb", "lgMl", "lgMr", "lgMx", "lgMy",
   // Margin — xl
   "xlM", "xlMt", "xlMb", "xlMl", "xlMr", "xlMx", "xlMy",
+  // Margin — xxl
+  "xxlM", "xxlMt", "xxlMb", "xxlMl", "xxlMr", "xxlMx", "xxlMy",
   // Padding — base
   "p", "pt", "pb", "pl", "pr", "px", "py",
   // Padding — sm
@@ -624,13 +655,15 @@ const CUSTOM_PROPS = new Set<string>([
   "lgP", "lgPt", "lgPb", "lgPl", "lgPr", "lgPx", "lgPy",
   // Padding — xl
   "xlP", "xlPt", "xlPb", "xlPl", "xlPr", "xlPx", "xlPy",
+  // Padding — xxl
+  "xxlP", "xxlPt", "xxlPb", "xxlPl", "xxlPr", "xxlPx", "xxlPy",
   // Positioning
   "position", "top", "bottom", "left", "right", "inset", "insetX", "insetY", "zIndex",
   // Sizing — base
   "w", "h", "maxW", "maxH", "minW", "minH",
   // Sizing — responsive
-  "smW", "smH", "mdW", "mdH", "lgW", "lgH", "xlW", "xlH",
-  "smMaxW", "mdMaxW", "lgMaxW", "xlMaxW",
+  "smW", "smH", "mdW", "mdH", "lgW", "lgH", "xlW", "xlH", "xxlW", "xxlH",
+  "smMaxW", "mdMaxW", "lgMaxW", "xlMaxW", "xxlMaxW",
   // Aspect
   "aspect",
   // Flex child
@@ -644,12 +677,13 @@ const CUSTOM_PROPS = new Set<string>([
   "mdGap", "mdGapX", "mdGapY",
   "lgGap", "lgGapX", "lgGapY",
   "xlGap", "xlGapX", "xlGapY",
+  "xxlGap", "xxlGapX", "xxlGapY",
   // Align & Justify
   "align", "smAlign", "mdAlign", "lgAlign", "xlAlign",
   "justify", "smJustify", "mdJustify", "lgJustify", "xlJustify",
   "justifyItems", "lgJustifyItems",
   // Display
-  "display", "smDisplay", "mdDisplay", "lgDisplay", "xlDisplay",
+  "display", "smDisplay", "mdDisplay", "lgDisplay", "xlDisplay", "xxlDisplay",
   "hiddenOn", "showFrom", "darkHidden", "darkBlock",
   // Overflow
   "overflow", "overflowX", "overflowY", "scrollable",
@@ -657,9 +691,13 @@ const CUSTOM_PROPS = new Set<string>([
   "objectFit",
   // Misc layout
   "cursor", "pointerEvents", "userSelect", "truncate", "lineClamp",
-  "whitespace", "wordBreak", "visible", "invisible", "sr",
+  "whitespace", "wordBreak", "visible", "invisible", "sr", "noScrollbar",
   // Transforms
   "rotate", "scale", "translateX", "translateY",
+  "smRotate", "mdRotate", "lgRotate", "xlRotate", "xxlRotate",
+  "smScale", "mdScale", "lgScale", "xlScale", "xxlScale",
+  "smTranslateX", "mdTranslateX", "lgTranslateX", "xlTranslateX", "xxlTranslateX",
+  "smTranslateY", "mdTranslateY", "lgTranslateY", "xlTranslateY", "xxlTranslateY",
   // VisualProps
   "bg", "darkBg", "color",
   "border", "borderTop", "borderBottom", "borderLeft", "borderRight",
@@ -678,7 +716,7 @@ const CUSTOM_PROPS = new Set<string>([
   // TypographyProps
   "size", "smSize", "mdSize", "lgSize", "xlSize",
   "weight", "smWeight", "lgWeight",
-  "textAlign", "smTextAlign", "lgTextAlign",
+  "textAlign", "smTextAlign", "mdTextAlign", "lgTextAlign", "xlTextAlign",
   "textColor", "darkColor",
   "tracking", "leading",
   "decoration", "transform",

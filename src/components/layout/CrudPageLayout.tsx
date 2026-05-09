@@ -62,11 +62,11 @@ const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
           actions={pageActions}
         />
 
-        <Box p={4} smP={6}>
+        <Surface variant="cardBody">
           <Stack spacing={6}>
             <TableComponent columns={columns} data={filteredData} actions={actions} />
           </Stack>
-        </Box>
+        </Surface>
 
         {createModal}
 

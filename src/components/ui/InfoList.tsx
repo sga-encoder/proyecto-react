@@ -1,29 +1,26 @@
 import React from "react";
-
 import { InfoItem, InfoListProps } from "../../models/Components/ui/InfoList";
+import { INFO_LIST_VARIANTS } from "./utils/variants";
 
+import Flex from "./layout/Flex";
 
 /**
- * Componente simple para mostrar una lista de información tipo Clave: Valor
- * Ideal para resúmenes en modales o paneles de detalle.
+ * InfoList: Renderiza una lista de pares etiqueta-valor con estilos estandarizados.
+ * Utiliza INFO_LIST_VARIANTS para centralizar las clases de Tailwind.
  */
-const InfoList: React.FC<InfoListProps> = ({ items }) => {
-  // Filtrar elementos nulos o indefinidos
+export const InfoList: React.FC<InfoListProps> = ({ items }) => {
   const validItems = items.filter((item): item is InfoItem => Boolean(item));
-
   if (validItems.length === 0) return null;
 
   return (
-    <div className="space-y-3">
+    <div className={INFO_LIST_VARIANTS.list}>
       {validItems.map((item, index) => (
-        <div key={index} className="flex justify-between items-center text-sm border-b border-gray-100 dark:border-white/[0.05] pb-2 last:border-0 last:pb-0">
-          <span className="text-gray-500 dark:text-gray-400 font-medium">
-            {item.label}
-          </span>
-          <span className={`text-gray-800 dark:text-white/90 font-semibold ${item.capitalize ? 'capitalize' : ''}`}>
+        <Flex key={index} className={INFO_LIST_VARIANTS.row}>
+          <span className={INFO_LIST_VARIANTS.label}>{item.label}</span>
+          <span className={item.capitalize ? INFO_LIST_VARIANTS.valueCapitalize : INFO_LIST_VARIANTS.value}>
             {item.value}
           </span>
-        </div>
+        </Flex>
       ))}
     </div>
   );

@@ -10,7 +10,7 @@ const CreateUpdateCareerModal: React.FC<SpecificCreateUpdateModalProps> = (props
   <CreateUpdateModal
     {...props}
     FormComponent={CreateUpdateCareerForm}
-    maxW="xl"
+    maxW="md"
   />
 );
 

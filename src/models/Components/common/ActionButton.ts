@@ -2,7 +2,7 @@ import React from "react";
 
 export interface ActionConfig<T = any> {
   /** Label for the action, can be a static string or a dynamic function based on context */
-  name: string | ((context: T) => string);
+  name?: string | ((context: T) => string);
   /** Optional icon to display alongside the name */
   icon?: React.ReactNode;
   /** Handler function called when the action is clicked */

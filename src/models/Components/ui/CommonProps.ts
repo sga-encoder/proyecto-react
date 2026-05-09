@@ -252,6 +252,10 @@ export interface LayoutProps {
   xlP?: PaddingScale;  xlPt?: PaddingScale; xlPb?: PaddingScale;
   xlPl?: PaddingScale; xlPr?: PaddingScale; xlPx?: PaddingScale; xlPy?: PaddingScale;
 
+  // ── Padding — xxl ──────────────────────────────────────────────
+  xxlP?: PaddingScale;  xxlPt?: PaddingScale; xxlPb?: PaddingScale;
+  xxlPl?: PaddingScale; xxlPr?: PaddingScale; xxlPx?: PaddingScale; xxlPy?: PaddingScale;
+
   // ── Positioning ────────────────────────────────────────────────
   position?: PositionValue;
   top?:      InsetValue;
@@ -275,8 +279,11 @@ export interface LayoutProps {
   mdW?:  SizeValue; mdH?:  SizeValue;
   lgW?:  SizeValue; lgH?:  SizeValue;
   xlW?:  SizeValue; xlH?:  SizeValue;
+  xxlW?: SizeValue; xxlH?: SizeValue;
+
   smMaxW?: LayoutProps["maxW"]; mdMaxW?: LayoutProps["maxW"];
   lgMaxW?: LayoutProps["maxW"]; xlMaxW?: LayoutProps["maxW"];
+  xxlMaxW?: LayoutProps["maxW"];
 
   // ── Aspect ratio ───────────────────────────────────────────────
   aspect?: AspectRatio;
@@ -302,6 +309,7 @@ export interface LayoutProps {
   mdGap?:  GapScale; mdGapX?:  GapScale; mdGapY?:  GapScale;
   lgGap?:  GapScale; lgGapX?:  GapScale; lgGapY?:  GapScale;
   xlGap?:  GapScale; xlGapX?:  GapScale; xlGapY?:  GapScale;
+  xxlGap?: GapScale; xxlGapX?: GapScale; xxlGapY?: GapScale;
 
   // ── Align & Justify — responsive ──────────────────────────────
   align?:      AlignItems;
@@ -319,11 +327,12 @@ export interface LayoutProps {
   display?:    DisplayValue;
   smDisplay?:  DisplayValue; mdDisplay?:  DisplayValue;
   lgDisplay?:  DisplayValue; xlDisplay?:  DisplayValue;
+  xxlDisplay?: DisplayValue;
 
   /** Hide the element at and above this breakpoint */
-  hiddenOn?:   "sm" | "md" | "lg" | "xl";
+  hiddenOn?:   "sm" | "md" | "lg" | "xl" | "xxl";
   /** Show the element only at and above this breakpoint (hidden below) */
-  showFrom?:   "sm" | "md" | "lg" | "xl";
+  showFrom?:   "sm" | "md" | "lg" | "xl" | "xxl";
   /** Dark-mode only visibility */
   darkHidden?: boolean;  // → dark:hidden
   darkBlock?:  boolean;  // → dark:block
@@ -352,10 +361,17 @@ export interface LayoutProps {
   translateX?:  TranslateValue;
   translateY?:  TranslateValue;
 
+  // ── Responsive Transforms ─────────────────────────────────────
+  smRotate?: RotateValue; mdRotate?: RotateValue; lgRotate?: RotateValue; xlRotate?: RotateValue;
+  smScale?: ScaleValue; mdScale?: ScaleValue; lgScale?: ScaleValue; xlScale?: ScaleValue;
+  smTranslateX?: TranslateValue; mdTranslateX?: TranslateValue; lgTranslateX?: TranslateValue; xlTranslateX?: TranslateValue;
+  smTranslateY?: TranslateValue; mdTranslateY?: TranslateValue; lgTranslateY?: TranslateValue; xlTranslateY?: TranslateValue;
+
   // ── Visibility ─────────────────────────────────────────────────
   visible?:    boolean;
   invisible?:  boolean;
   sr?:         boolean; // → sr-only (screen-reader only)
+  noScrollbar?: boolean; // → no-scrollbar
 
   // ── React / pass-through ───────────────────────────────────────
   style?: React.CSSProperties;
@@ -390,10 +406,12 @@ export interface TypographyProps {
   /** Dark-mode text color override */
   darkColor?:  TextColor;
 
-  // ── Alignment — responsive ─────────────────────────────────────
+  // ── Alignment — responsive ────────────────────────────────────────────
   textAlign?:    TextAlign;
   smTextAlign?:  TextAlign;
+  mdTextAlign?:  TextAlign;
   lgTextAlign?:  TextAlign;
+  xlTextAlign?:  TextAlign;
 
   // ── Decoration & transform ─────────────────────────────────────
   transform?:   TextTransform;

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
-import * as Yup from "yup";
-import { PageConfig } from "../../core/FormComponent";
 import FormComponent from "../../core/FormComponent";
 import { CreateUpdateStudyPlanFormProps } from "../../../../models/Components/form/academic/StudyPlan/CreateUpdateStudyPlanForm";
+import { getformUpdateCreateStudyPlanItem } from "../../../../constants/academic/studyPlanConfig";
 
 const CreateUpdateStudyPlanForm: React.FC<CreateUpdateStudyPlanFormProps> = ({
     onFormSubmit,
@@ -46,51 +45,9 @@ const CreateUpdateStudyPlanForm: React.FC<CreateUpdateStudyPlanFormProps> = ({
         is_published: isPublished || false,
     };
 
-    const formPages: PageConfig[] = [
-        {
-            title: "Datos de la Asignatura en el Plan de Estudios",
-            sections: [
-                [
-                    { type: "hidden", name: "name" },
-                    { type: "hidden", name: "year" },
-                    { type: "hidden", name: "career_id" },
-                    { type: "hidden", name: "is_published" }
-                ],
-                [
-                    {
-                        type: "select",
-                        name: "id",
-                        label: "Asignatura",
-                        placeholder: "Selecciona una asignatura",
-                        options: subjectOptions,
-                        validation: Yup.string().required("La asignatura es requerida"),
-                        disabled: isPreloaded,
-                        hidden: isPreloaded,
-                        onChange: (e: any) => setSelectedSubjectId(e.target?.value || e || ""),
-                    },
-                ],
-                [
-                    {
-                        type: "number",
-                        name: "suggested_semester",
-                        label: "Semestre Sugerido",
-                        placeholder: "Ej. 3",
-                        validation: Yup.number().min(1, "El semestre sugerido debe ser mayor a 0").required("El semestre sugerido es requerido")
-                    },
-                    {
-                        type: "number",
-                        name: "credits",
-                        label: "Créditos",
-                        placeholder: "Ej. 3",
-                        disabled: true,
-                        hidden: isPreloaded,
-                        value: selectedSubjectData?.credits,
-                        validation: Yup.number().min(1, "Los créditos deben ser mayor a 0").required("Los créditos son requeridos")
-                    }
-                ],
-            ],
-        }
-    ];
+    const formPages = useMemo(() => 
+        getformUpdateCreateStudyPlanItem(subjectOptions, isPreloaded, selectedSubjectData?.credits),
+    [subjectOptions, isPreloaded, selectedSubjectData?.credits]);
 
     const handleSubmit = async (values: any) => {
         try {

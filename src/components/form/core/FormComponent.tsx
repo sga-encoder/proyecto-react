@@ -147,9 +147,10 @@ const FormComponent: React.FC<FormComponentProps> = ({
       return updatedField;
     };
 
-    const sections = currentPage.sections.map(section => 
-      section.map(field => processField(field))
-    );
+    const sections = currentPage.sections.map(section => {
+      const fields = Array.isArray(section) ? section : (section as any).fields;
+      return fields.map((field: any) => processField(field));
+    });
 
     return { fieldShortcuts: sc, decoratedSections: sections };
   }, [currentPage, step]);
@@ -287,10 +288,9 @@ const FormComponent: React.FC<FormComponentProps> = ({
           {/* ── Navigation ── */}
           <Flex
             mt={8}
-            align="center"
-            justify={step > 0 ? "between" : "end"}
+            variant="spread"
           >
-            {step > 0 && (
+            {step > 0 ? (
               <Button
                 variant="outline"
                 onClick={() => setStep((s) => s - 1)}
@@ -299,16 +299,29 @@ const FormComponent: React.FC<FormComponentProps> = ({
                 <ShortcutHint shortcutKey="⌘+←" className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
                 ← {backLabel}
               </Button>
-            )}
+            ) : <div />}
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="group relative"
-            >
-              <ShortcutHint shortcutKey={isLast ? "⌘+Enter" : "⌘+→"} className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
-              {isLast ? submitLabel : `${nextLabel} →`}
-            </Button>
+            <Flex align="center" gap={3}>
+              {onCancel && step === 0 && (
+                <Button
+                  variant="outline"
+                  onClick={onCancel}
+                  type="button"
+                  className="group relative"
+                >
+                  <ShortcutHint shortcutKey="Esc" className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
+                  Cancelar
+                </Button>
+              )}
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="group relative"
+              >
+                <ShortcutHint shortcutKey={isLast ? "⌘+Enter" : "⌘+→"} className="-top-3 -right-2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="form" />
+                {isLast ? submitLabel : `${nextLabel} →`}
+              </Button>
+            </Flex>
           </Flex>
         </Form>
       )}

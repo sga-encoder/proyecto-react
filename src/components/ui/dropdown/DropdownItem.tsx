@@ -1,19 +1,27 @@
 import type React from "react";
 import { Link } from "react-router";
-
 import { DropdownItemProps } from "../../../models/Components/ui/dropdown/DropdownItem";
+import { DROPDOWN_ITEM_VARIANTS } from "../utils/variants";
+import { cn } from "../utils/propMapper";
 
+/**
+ * DropdownItem: Elemento individual de un menú desplegable.
+ * Utiliza DROPDOWN_ITEM_VARIANTS para centralizar estilos.
+ */
 export const DropdownItem: React.FC<DropdownItemProps> = ({
   tag = "button",
   to,
   onClick,
   onItemClick,
-  baseClassName = "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900",
   className = "",
   disabled = false,
   children,
 }) => {
-  const combinedClasses = `${baseClassName} ${className} ${disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`.trim();
+  const combinedClasses = cn(
+    DROPDOWN_ITEM_VARIANTS.base,
+    disabled && DROPDOWN_ITEM_VARIANTS.disabled,
+    className
+  );
 
   const handleClick = (event: React.MouseEvent) => {
     if (disabled) {

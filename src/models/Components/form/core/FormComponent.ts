@@ -7,8 +7,13 @@ export type FieldConfig = SelectTypeInputsProps & {
   validation?: Yup.Schema;
 };
 
-/** A section = one row inside a FormGrid */
-export type Section = FieldConfig[];
+/** A section = one row or grouped block inside a FormGrid */
+export type SectionConfig = {
+  title?: string;
+  fields: FieldConfig[];
+};
+
+export type Section = FieldConfig[] | SectionConfig;
 
 /** A page has an optional title and one or more sections (rows) */
 export interface PageConfig {

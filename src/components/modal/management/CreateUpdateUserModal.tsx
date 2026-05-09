@@ -3,7 +3,7 @@ import CreateUpdateModal, { SpecificCreateUpdateModalProps } from "../CreateUpda
 import CreateUpdateUserForm from "../../form/management/CreateUpdateUserForm";
 
 const CreateUpdateUserModal: React.FC<SpecificCreateUpdateModalProps> = (props) => (
-  <CreateUpdateModal {...props} FormComponent={CreateUpdateUserForm} />
+  <CreateUpdateModal {...props} FormComponent={CreateUpdateUserForm} maxW="xl" />
 );
 
 export default CreateUpdateUserModal;

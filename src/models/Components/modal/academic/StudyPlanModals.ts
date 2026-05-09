@@ -1,7 +1,7 @@
 export interface PublishStudyPlanModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (publishYear: string) => void | Promise<void>;
   careerId: string;
   currentPlanName: string;
   years?: number[];
@@ -13,7 +13,7 @@ export interface PublishStudyPlanModalProps {
 export interface RenameStudyPlanModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (newName: string) => void | Promise<void>;
   careerId: string;
   currentPlanName: string;
 }
@@ -21,7 +21,7 @@ export interface RenameStudyPlanModalProps {
 export interface CreateNewStudyPlanModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (name: string, year: string) => void;
+  onSubmit: (name: string, year: string | number) => void;
 }
 
 export interface CreateUpdateStudyPlanModalProps {

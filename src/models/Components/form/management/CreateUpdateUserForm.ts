@@ -1,5 +1,4 @@
-export interface CreateUpdateUserFormProps {
-  data?: any; // Data for update mode
-  onSuccess?: () => void;
-  onCancel?: () => void;
+import { CreateUpdateFormProps } from "../../modal/CreateUpdateModal";
+
+export interface CreateUpdateUserFormProps extends CreateUpdateFormProps<any> {
 }
