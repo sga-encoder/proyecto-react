@@ -13,6 +13,7 @@ export interface TableComponentProps {
   data: any[];
   columns: ColumnConfig[];
   actions?: ActionConfig[];
+  pagination?: boolean;
 }
 
 

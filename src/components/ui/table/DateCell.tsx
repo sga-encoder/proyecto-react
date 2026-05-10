@@ -24,8 +24,12 @@ const DateCell = ({ date, tag }: { date: string; tag?: "th" | "td" | "div" }) =>
   }
 
   return (
-    <TableCell tag={tag} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
-      {formattedDate}
+    <TableCell tag={tag} className="relative px-4 py-3 text-gray-500 text-left text-theme-sm dark:text-gray-400">
+      <div className="flex items-center justify-start gap-2">
+        <div title={formattedDate}>
+          {formattedDate}
+        </div>
+      </div>
     </TableCell>
   );
 };

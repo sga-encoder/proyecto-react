@@ -131,7 +131,7 @@ const ActionButton = <T,>(props: ActionButtonProps<T>) => {
           }
         >
           {renderShortcutHint(finalShortcut)}
-          {actionName}
+          {!action.iconOnly && actionName}
         </Button>
         <Dropdown isOpen={isOpen} onClose={() => setIsOpen(false)} triggerRef={triggerRef} w={48} zIndex={50}>
           {action.actions!.map((subAction, idx) => {
@@ -172,7 +172,7 @@ const ActionButton = <T,>(props: ActionButtonProps<T>) => {
         startIcon={action.icon}
         {...interactiveAndTypographyProps}
       >
-        {actionName}
+        {!action.iconOnly && actionName}
         {renderShortcutHint(finalShortcut)}
       </Button>
     </Box>

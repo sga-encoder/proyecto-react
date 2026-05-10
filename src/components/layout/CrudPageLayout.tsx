@@ -64,7 +64,7 @@ const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
 
         <Surface variant="cardBody">
           <Stack spacing={6}>
-            <TableComponent columns={columns} data={filteredData} actions={actions} />
+            <TableComponent columns={columns} data={filteredData} actions={actions} pagination={true}/>
           </Stack>
         </Surface>
 

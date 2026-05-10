@@ -8,7 +8,8 @@ import {
 } from "../ui/table";
 import SelectTypeCell from "../ui/table/SelectTypeCell";
 import ShortcutHint from "../common/ShortcutHint";
-import { useMemo, useState } from "react";
+import { AngleLeftIcon, AngleRightIcon, HorizontaLDots } from "../../icons";
+import { useMemo, useState, useEffect } from "react";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
 import ActionButton from "../common/ActionButton";
 import { useKeyboard } from "../../hooks/useKeyboard";
@@ -19,20 +20,36 @@ import Surface from "../ui/layout/Surface";
 import Stack from "../ui/layout/Stack";
 import Grid from "../ui/layout/Grid";
 import Text from "../ui/typography/Text";
+import { Icon } from "../ui/Icon";
+import Button from "../ui/button/Button";
 
 const getNestedValue = (obj: any, path: string) => {
   return path.split('.').reduce((acc, part) => acc && acc[part], obj);
 };
 
 
-const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions }) => {
+const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions, pagination = false }) => {
   const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 9;
+
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [data]);
+
+  const paginatedData = useMemo(() => {
+    if (!pagination) return data;
+    const start = currentPage * itemsPerPage;
+    return data.slice(start, start + itemsPerPage);
+  }, [data, pagination, currentPage]);
+
+  const totalPages = Math.ceil(data.length / itemsPerPage);
 
   const tableShortcuts = useMemo(() => {
     const sc: Record<string, any> = {};
 
     // Select row numbers (1 to 9)
-    data.slice(0, 9).forEach((_, i) => {
+    paginatedData.slice(0, 9).forEach((_, i) => {
       sc[`select-row-${i}`] = {
         key: String(i + 1),
         scope: "table",
@@ -49,7 +66,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
       handler: () => {
         setSelectedRowIndex((curr) => {
           if (curr === null) return 0;
-          return curr < data.length - 1 ? curr + 1 : curr;
+          return curr < paginatedData.length - 1 ? curr + 1 : curr;
         });
       },
     };
@@ -66,13 +83,13 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
     };
 
     // Selected row actions
-    if (selectedRowIndex !== null && actions && data[selectedRowIndex]) {
+    if (selectedRowIndex !== null && actions && paginatedData[selectedRowIndex]) {
       const visited = new Set<ActionConfig>();
       const processAction = (action: ActionConfig, idx: string) => {
         if (visited.has(action)) return;
         visited.add(action);
 
-        const rowData = data[selectedRowIndex];
+        const rowData = paginatedData[selectedRowIndex];
         const actionName = typeof action.name === "function" ? action.name(rowData) : action.name;
         const key = action.shortcut || (actionName && typeof actionName === "string" ? actionName.charAt(0).toLowerCase() : idx);
 
@@ -117,7 +134,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
     }
 
     return sc;
-  }, [data, actions, selectedRowIndex]);
+  }, [paginatedData, actions, selectedRowIndex]);
 
   const { activateThisScope } = useKeyboard({ activateScope: "table", shortcuts: tableShortcuts });
 
@@ -131,14 +148,15 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
       aria-label="Data table, click to activate keyboard shortcuts"
     >
       {/* Vista de Escritorio: Tabla */}
-      <Box display="hidden" lgDisplay="block" maxW="full" overflow="auto">
-        <Table>
+      <Box display="hidden" lgDisplay="block" w="full" overflow="auto">
+        <Table className="min-w-full">
           <TableHeader>
             <TableRow>
               {columns.map((col, index) => (
                 <TableCell
                   key={index}
                   isHeader
+                  className="px-4 py-3 text-center whitespace-nowrap"
                 >
                   {col.label}
                 </TableCell>
@@ -146,15 +164,29 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
               {actions && (
                 <TableCell
                   isHeader
+                  className="text-center px-4 py-3 whitespace-nowrap w-[15%] min-w-[140px]"
                 >
-                  Actions
+                  Acciones
                 </TableCell>
               )}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.map((row, index) => {
+            {paginatedData.map((row, index) => {
               const isSelected = selectedRowIndex === index;
+              
+              // Responsive Actions Logic
+              const expandedActions = actions || [];
+              const collapsedActions = actions ? [{
+                name: "Acciones",
+                icon: <Icon icon={HorizontaLDots} size={4} />,
+                iconOnly: true,
+                actions: actions.reduce((acc: ActionConfig[], curr) => {
+                  if (curr.actions) return [...acc, ...curr.actions];
+                  return [...acc, curr];
+                }, [])
+              }] : [];
+
               return (
                 <TableRow
                   key={index}
@@ -173,7 +205,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
                       case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
                       case "date": cellProps.date = value; break;
                     }
-
+                   
                     return (
                       <SelectTypeCell key={colIndex} {...cellProps}>
                         {colIndex === 0 && !isSelected && index < 9 && (
@@ -183,9 +215,25 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
                     );
                   })}
                   {actions && (
-                    <TableCell>
-                    <Flex variant="row-xs">
-                        {actions?.map((action, actionIdx) => {
+                    <TableCell className="text-center px-4 py-3">
+                      <Box className="flex justify-center xl:hidden">
+                        {collapsedActions.map((action, actionIdx) => (
+                          <ActionButton
+                            key={actionIdx}
+                            action={action}
+                            context={row}
+                            isSelected={isSelected}
+                            id={`action-btn-collapsed-${index}-${actionIdx}`}
+                            shortcutScope="table"
+                            onActionExecuted={() => setSelectedRowIndex(null)}
+                            variant="primary"
+                          />
+                        ))}
+                      </Box>
+                      
+                      {/* Full actions for extra large screens */}
+                      <Flex className="hidden xl:flex" variant="row-xs" justify="center">
+                        {expandedActions.map((action, actionIdx) => {
                           const actionName = typeof action.name === "function" ? action.name(row) : action.name;
                           const shortcutKey = action.shortcut || (actionName && typeof actionName === "string" ? actionName.charAt(0).toLowerCase() : ["a", "b", "c"][actionIdx] || "x");
                           return (
@@ -195,7 +243,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
                               context={row}
                               shortcutKey={shortcutKey}
                               isSelected={isSelected}
-                              id={`action-btn-${index}-${actionIdx}`}
+                              id={`action-btn-expanded-${index}-${actionIdx}`}
                               shortcutScope="table"
                               onActionExecuted={() => setSelectedRowIndex(null)}
                               textColor="blue-600"
@@ -205,7 +253,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
                             />
                           );
                         })}
-                    </Flex>
+                      </Flex>
                     </TableCell>
                   )}
                 </TableRow>
@@ -217,7 +265,7 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
 
       {/* Vista Móvil: Tarjetas */}
       <Stack gap={0} lgDisplay="hidden" className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-        {data.map((row, index) => (
+        {paginatedData.map((row, index) => (
           <Stack key={index} p={4} spacing={3}>
             <Grid cols={1} smCols={2} gapY={3} gapX={4}>
               {columns.map((col, colIndex) => {
@@ -266,6 +314,101 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions 
           </Stack>
         ))}
       </Stack>
+
+      {/* Pagination Controls */}
+      {pagination && totalPages > 1 && (
+        <Flex align="center" justify="between" px={6} py={4} borderTop borderColor="gray-100" darkBorderColor="white/[0.05]">
+          <Flex gap={1}>
+            <Text size="sm" color="muted" p={1}>Mostrando</Text>
+            <Text weight="medium" color="default" tag="span" p={1}>{(currentPage * itemsPerPage) + 1}</Text>
+            <Text size="sm" color="muted" p={1}>a</Text>
+            <Text weight="medium" color="default" tag="span" p={1}>{Math.min((currentPage + 1) * itemsPerPage, data.length)}</Text>
+            <Text size="sm" color="muted" p={1}>de</Text>
+            <Text weight="medium" color="default" tag="span" p={1}>{data.length}</Text>
+            <Text size="sm" color="muted" p={1}>registros</Text>
+          </Flex>
+          <Flex gap={2}>
+            {/* First Page */}
+            <Button
+              variant="outline"
+              size="sm"
+              px={2}
+              disabled={currentPage === 0}
+              onClick={() => setCurrentPage(0)}
+            >
+              <Flex gap={-1} align="center">
+                <Icon icon={AngleLeftIcon} size={4} />
+                <Icon icon={AngleLeftIcon} size={4} className="-ml-2" />
+              </Flex>
+            </Button>
+
+            {/* Previous Page */}
+            <Button
+              variant="outline"
+              size="sm"
+              px={2}
+              disabled={currentPage === 0}
+              onClick={() => setCurrentPage(currentPage - 1)}
+            >
+              <Icon icon={AngleLeftIcon} size={4} />
+            </Button>
+
+            <Flex gap={1}>
+              {(() => {
+                const maxVisible = 5;
+                let startPage = Math.max(0, currentPage - Math.floor(maxVisible / 2));
+                let endPage = Math.min(totalPages - 1, startPage + maxVisible - 1);
+
+                if (endPage - startPage < maxVisible - 1) {
+                  startPage = Math.max(0, endPage - maxVisible + 1);
+                }
+
+                const pages = [];
+                for (let i = startPage; i <= endPage; i++) {
+                  pages.push(
+                    <Button
+                      key={i}
+                      variant={currentPage === i ? "primary" : "outline"}
+                      size="sm"
+                      px={3}
+                      py={1}
+                      onClick={() => setCurrentPage(i)}
+                    >
+                      {i + 1}
+                    </Button>
+                  );
+                }
+                return pages;
+              })()}
+            </Flex>
+
+            {/* Next Page */}
+            <Button
+              variant="outline"
+              size="sm"
+              px={2}
+              disabled={currentPage === totalPages - 1}
+              onClick={() => setCurrentPage(currentPage + 1)}
+            >
+              <Icon icon={AngleRightIcon} size={4} />
+            </Button>
+
+            {/* Last Page */}
+            <Button
+              variant="outline"
+              size="sm"
+              px={2}
+              disabled={currentPage === totalPages - 1}
+              onClick={() => setCurrentPage(totalPages - 1)}
+            >
+              <Flex gap={-1} align="center">
+                <Icon icon={AngleRightIcon} size={4} />
+                <Icon icon={AngleRightIcon} size={4} className="-ml-2" />
+              </Flex>
+            </Button>
+          </Flex>
+        </Flex>
+      )}
     </Surface>
   );
 };

@@ -1,6 +1,6 @@
 import { TableCell } from ".";
 import Badge from "../badge/Badge";
-import { BadgeColor } from "../badge/Badge";
+import { BadgeColor } from "../../../models/Components/ui/badge/Badge";
 
 export type StatusCellProps = {
   type: "status";
@@ -14,13 +14,15 @@ const StatusCell = ({ status, text, textLogic, statusLogic, tag }: {status: stri
     const displayText = textLogic ? textLogic(status) : (text || status);
     
     return (
-        <TableCell tag={tag} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
-            <Badge
-                size="sm"
-                color={statusLogic(status)}
-            >
-                {displayText}
-            </Badge>
+        <TableCell tag={tag} className="px-4 py-3 text-gray-500 text-left text-theme-sm dark:text-gray-400">
+            <div className="flex items-center justify-start">
+                <Badge
+                    size="sm"
+                    color={statusLogic(status)}
+                >
+                    <span title={displayText as string}>{displayText}</span>
+                </Badge>
+            </div>
         </TableCell>
     )
 }

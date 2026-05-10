@@ -9,6 +9,8 @@ export interface ActionConfig<T = any> {
   onAction?: (context: T) => void;
   /** Sub-actions for creating a dropdown menu */
   actions?: ActionConfig<T>[];
+  /** Whether the button should only display its icon outside of dropdowns */
+  iconOnly?: boolean;
   /** Preferred keyboard shortcut (e.g., 'e', 'd', 'v') */
   shortcut?: string;
   /** Visual style variant of the button */

@@ -7,7 +7,7 @@ export type MultiImgCellProps = {
 
 const MultiImgCell = ({ images, tag }: { images: string[]; tag?: "th" | "td" | "div" }) => {
     return(
-        <TableCell tag={tag} className="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
+        <TableCell tag={tag} className="px-4 py-3 text-gray-500 text-center text-theme-sm dark:text-gray-400">
             <div className="flex -space-x-2">
                 {images.map((image, index) => (
                     <div

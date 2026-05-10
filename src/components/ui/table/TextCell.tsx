@@ -7,9 +7,13 @@ export type TextCellProps = {
 
 const TextCell = ({ text, tag, children }: { text: string; tag?: "th" | "td" | "div"; children?: React.ReactNode }) => {
     return (
-        <TableCell tag={tag} className="relative px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                  {children}
-                  {text}
+        <TableCell tag={tag} className="relative px-4 py-3 text-gray-500 text-left text-theme-sm dark:text-gray-400">
+            <div className="flex items-center justify-start gap-2">
+                {children}
+                <div title={text}>
+                    {text}
+                </div>
+            </div>
         </TableCell>
     )
 
