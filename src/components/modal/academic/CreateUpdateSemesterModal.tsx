@@ -4,13 +4,13 @@ import CreateUpdateSemesterForm from "../../form/academic/CreateUpdateSemesterFo
 
 /**
  * CreateUpdateSemesterModal: Modal para la gestión de semestres.
- * Utiliza el componente base CreateUpdateModal para estandarización.
+ * Tamaño "md" (448px) — formulario de campo simple.
  */
 const CreateUpdateSemesterModal: React.FC<SpecificCreateUpdateModalProps> = (props) => (
   <CreateUpdateModal
     {...props}
     FormComponent={CreateUpdateSemesterForm}
-    maxW="md"
+    size="md"
   />
 );
 

@@ -220,6 +220,7 @@ type FieldConfig = {
 | `"switch"` | Toggle switch |
 | `"switcher"` | Selector de sección condicional (muestra/oculta secciones) |
 | `"date"` | Selector de fecha |
+| `"table"` | Tabla interactiva embebida con selección de filas (`subType: "checkbox" | "radio"`) |
 
 ### Ejemplo completo de páginas
 
@@ -259,6 +260,30 @@ export const getformUpdateCreateCareer = (): PageConfig[] => [
     ],
   },
 ];
+```
+
+**Tabla embebida con selección:**
+```ts
+export const getFormWithTable = (): PageConfig[] => [
+  {
+    title: "Asignar Estudiantes",
+    sections: [
+      [
+        {
+          type: "table",
+          subType: "checkbox", // "checkbox" (múltiple) o "radio" (único)
+          name: "selected_students", // Key que recibirá el array de filas seleccionadas
+          data: [...], // Array de datos a mostrar
+          columns: [...], // Definición de columnas estándar
+          filterConfig: { // (Opcional) Agrega barra de búsqueda/filtros internamente
+            searchFields: ["first_name", "last_name", "code"],
+            searchPlaceholder: "Buscar estudiante..."
+          }
+        }
+      ]
+    ]
+  }
+]
 ```
 
 **Formulario multi-paso (dos páginas):**
@@ -758,3 +783,45 @@ useCrud({
   }),
 });
 ```
+
+---
+
+## 7. Automatización: Generador de CRUD
+
+Para acelerar el desarrollo, existe un script de automatización que genera todos los archivos necesarios para un CRUD básico a partir de una interfaz de modelo.
+
+### Qué genera el script
+1.  **Servicio**: Configurado con el endpoint base.
+2.  **Reducer**: Estado inicial y lógica de base.
+3.  **Configuración**: Columnas, acciones, filtros y esquema de formulario.
+4.  **Formulario**: Componente wrapper de `FormComponent`.
+5.  **Modal**: Componente wrapper de `CreateUpdateModal`.
+6.  **Página**: Página completa con `CrudPageLayout`.
+
+### Requisitos
+- Tener instalado Python 3.
+
+### Uso
+Ejecuta el script desde la raíz del proyecto pasando la ruta de la interfaz `.ts` y la carpeta de destino en `src/pages/`.
+
+```bash
+python3 scripts/generate_crud.py <ruta_interfaz_modelo> <carpeta_paginas>
+```
+
+**Ejemplo:**
+Si quieres crear la gestión de "Profesores" y ya tienes la interfaz en `src/models/Pages/Users/Teacher.ts`:
+
+```bash
+python3 scripts/generate_crud.py src/models/Pages/Users/Teacher.ts src/pages/Management/
+```
+
+Esto creará automáticamente:
+- `src/services/Users/TeacherService.ts`
+- `src/Reducer/Management/teacherReducer.ts`
+- `src/constants/management/teacherConfig.tsx`
+- `src/components/form/management/CreateUpdateTeacherForm.tsx`
+- `src/components/modal/management/CreateUpdateTeacherModal.tsx`
+- `src/pages/Management/Teacher.tsx`
+
+> [!IMPORTANT]
+> Después de generar los archivos, recuerda registrar la nueva ruta en `App.tsx` y (opcionalmente) agregarla al Sidebar.

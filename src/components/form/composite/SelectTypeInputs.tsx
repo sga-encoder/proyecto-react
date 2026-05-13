@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { FormikContext } from "formik";
 import Input from "../../ui/form/input/InputField";
 import Select from "../../ui/form/Select";
@@ -18,6 +18,9 @@ import Icon from "../../ui/Icon";
 import { SelectTypeInputsProps, PasswordInputConfig } from "../../../models/Components/form/composite/SelectTypeInputs";
 import Box from "../../ui/layout/Box";
 import { cn } from "../../ui/utils/propMapper";
+ 
+const LazyFilterSection = React.lazy(() => import('./FilterSection'));
+const LazyTableComponent = React.lazy(() => import('../../tables/TableComponent'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Internal: password toggle helper
@@ -391,6 +394,131 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
 
     case "custom":
       return <>{props.render()}</>;
+
+    case "table": {
+      // Need a local state for filtered data if FilterSection is used
+      const [filteredData, setFilteredData] = useState(props.data);
+      
+      // Update filtered data when prop data changes
+      useEffect(() => {
+        setFilteredData(props.data);
+      }, [props.data]);
+
+      const tableData = props.filterConfig ? filteredData : props.data;
+
+      // Helper to resolve deep paths (e.g. "profile.name")
+      const getDeepValue = (obj: any, path: string) => {
+        return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+      };
+
+      // Helper to get row ID/Value/Composite Object
+      const getRowValue = (row: any) => {
+        if (!row) return null;
+        const key = props.rowKey || 'id';
+
+        // Case 1: Array of keys (returns an object with all requested fields)
+        if (Array.isArray(key)) {
+          return key.reduce((acc: any, k: string) => {
+            acc[k] = getDeepValue(row, k);
+            return acc;
+          }, {});
+        }
+
+        // Case 2: Custom function
+        if (typeof key === 'function') return key(row);
+
+        // Case 3: Single string (potentially deep)
+        return getDeepValue(row, key as string);
+      };
+
+      // Helper to compare values (handles objects and primitives)
+      const areValuesEqual = (a: any, b: any) => {
+        if (a === b) return true;
+        if (a && b && typeof a === 'object' && typeof b === 'object') {
+          return JSON.stringify(a) === JSON.stringify(b);
+        }
+        return false;
+      };
+
+      // Handle selection change
+      const handleSelectionChange = (selectedRows: any[]) => {
+        // If subType is radio, we expect a single value (usually an ID string)
+        // If subType is checkbox, we keep the array of objects for now (standard behavior)
+        const newValue = props.subType === "radio" 
+          ? (selectedRows.length > 0 ? getRowValue(selectedRows[0]) : "")
+          : selectedRows;
+
+        setField?.(newValue);
+        if ('onChange' in props) {
+          (props as any).onChange?.(newValue);
+        }
+      };
+
+      return (
+        <Box className={props.className}>
+          {props.label && (
+            <Box mb={2}>
+              <span className="text-theme-sm font-medium text-gray-700 dark:text-gray-300">
+                {props.label}
+              </span>
+            </Box>
+          )}
+          
+          {props.filterConfig && (
+            <Box mb={4}>
+              {/* @ts-ignore - To avoid circular dependency issues with types */}
+              <React.Suspense fallback={<div />}>
+                {React.createElement(
+                  LazyFilterSection as any,
+                  {
+                    ...props.filterConfig,
+                    data: props.data,
+                    onFilteredData: setFilteredData,
+                  }
+                )}
+              </React.Suspense>
+            </Box>
+          )}
+ 
+          <Box border borderColor="gray-200" darkBorderColor="white/[0.05]" rounded="xl" overflow="hidden">
+            {/* @ts-ignore */}
+            <React.Suspense fallback={<div />}>
+              {React.createElement(
+                LazyTableComponent as any,
+                {
+                  data: tableData,
+                  columns: props.columns,
+                  selectionMode: props.subType === "checkbox" ? "multiple" : "single",
+                  selectedRows: (() => {
+                    if (!fValue) return [];
+                    if (Array.isArray(fValue)) {
+                      // If array of objects (standard TableComponent behavior)
+                      if (fValue.length > 0 && typeof fValue[0] === 'object' && !Array.isArray(props.rowKey)) {
+                         return fValue;
+                      }
+                      // If array of IDs or composite objects, find them in data
+                      return tableData.filter((d: any) => {
+                         const val = getRowValue(d);
+                         return fValue.some((fv: any) => areValuesEqual(fv, val));
+                      });
+                    }
+                    // If single ID/Value/Object, find it
+                    const found = tableData.find((d: any) => areValuesEqual(getRowValue(d), fValue));
+                    return found ? [found] : [];
+                  })(),
+                  onSelectionChange: handleSelectionChange,
+                  rowKey: props.rowKey,
+                  pagination: props.pagination,
+                  maxRows: props.maxRows,
+                }
+              )}
+            </React.Suspense>
+          </Box>
+          
+          {err && <p className="mt-1 text-sm text-red-500">{hint}</p>}
+        </Box>
+      );
+    }
 
     default:
       const exhaustiveCheck: never = props;

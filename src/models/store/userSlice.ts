@@ -1,3 +1,3 @@
 export interface UserState {
-  user: import("../Pages/Users/User").User | null;
+  user: import("../Pages/Management/Users/User").User | null;
 }

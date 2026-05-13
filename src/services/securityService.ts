@@ -1,5 +1,5 @@
 import axios from "axios";
-import { User } from "../models/Pages/Users/User";
+import { User } from "../models/Pages/Management/Users/User";
 import { StorageProvider } from "../storage/StorageProvider";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 import { store } from "../store/store";
@@ -56,7 +56,7 @@ class SecurityService extends EventTarget {
         const userId = data.user.id;
 
         // Ajusta esto según la estructura real de la respuesta
-        
+
 
         if (data?.access_token) {
             console.log("✅ Guardando token:", data.access_token);

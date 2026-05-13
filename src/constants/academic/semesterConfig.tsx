@@ -6,6 +6,9 @@ import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon, TrashBinIcon, PlusIcon }
 import { FilterFieldConfig } from "../../models/Components/form/composite/FilterSection";
 import { PageConfig } from "../../models/Components/form/core/FormComponent";
 import { Icon } from "../../components/ui/Icon";
+import StatusIcon from "../../components/ui/StatusIcon";
+import InfoList from "../../components/ui/InfoList";
+import { AlertIcon } from "../../icons";
 
 export const entityNameSemester = "Semestre";
 
@@ -59,6 +62,7 @@ export const getActionsSemester = (
 ): ActionConfig<Semester>[] => [
     {
         shortcut: "e",
+        variant: "outline",
         icon: <Icon icon={PencilIcon} size={4} />,
         onAction: (row) => handleUpdate(row),
     },
@@ -140,3 +144,14 @@ export const getformUpdateCreateSemester = (isUpdate: boolean): PageConfig[] => 
         ],
     }
 ];
+
+export const getCrudModalIconSemester = (item: Semester) => (
+  <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
+);
+
+export const getRenderItemInfoSemester = (item: Semester) => (
+  <InfoList items={[
+    { label: "Nombre", value: item?.name },
+    { label: "Código", value: item?.code }
+  ]} />
+);

@@ -4,9 +4,11 @@ import {
   TableBody,
   TableCell,
   TableHeader,
-  TableRow,
+  TableRow
 } from "../ui/table";
 import SelectTypeCell from "../ui/table/SelectTypeCell";
+import Checkbox from "../ui/form/input/Checkbox";
+import Radio from "../ui/form/input/Radio";
 import ShortcutHint from "../common/ShortcutHint";
 import { AngleLeftIcon, AngleRightIcon, HorizontaLDots } from "../../icons";
 import { useMemo, useState, useEffect } from "react";
@@ -17,21 +19,89 @@ import { TableComponentProps } from "../../models/Components/tables/TableCompone
 import Box from "../ui/layout/Box";
 import Flex from "../ui/layout/Flex";
 import Surface from "../ui/layout/Surface";
-import Stack from "../ui/layout/Stack";
-import Grid from "../ui/layout/Grid";
-import Text from "../ui/typography/Text";
 import { Icon } from "../ui/Icon";
 import Button from "../ui/button/Button";
 
-const getNestedValue = (obj: any, path: string) => {
-  return path.split('.').reduce((acc, part) => acc && acc[part], obj);
-};
 
 
-const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions, pagination = false }) => {
+
+const TableComponent: React.FC<TableComponentProps> = ({ 
+  columns, 
+  data, 
+  actions, 
+  pagination = false,
+  selectionMode = "none",
+  selectedRows = [],
+  onSelectionChange,
+  rowKey = "id",
+  maxRows = 9
+}) => {
   const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
+
+  // Helper to compare values (handles objects and primitives)
+  const areValuesEqual = (a: any, b: any) => {
+    if (a === b) return true;
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      try {
+        return JSON.stringify(a) === JSON.stringify(b);
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  };
+
+  const getNestedValue = (obj: any, path: string) => {
+    if (!path || !obj) return undefined;
+    return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+  };
+
+  const getRowId = (row: any, index: number) => {
+    if (typeof rowKey === 'function') return rowKey(row);
+    
+    if (Array.isArray(rowKey)) {
+        return rowKey.reduce((acc: any, k: string) => {
+            acc[k] = getNestedValue(row, k);
+            return acc;
+        }, {});
+    }
+
+    const val = getNestedValue(row, rowKey as string);
+    return val !== undefined ? val : index;
+  };
+
+  const isRowSelected = (row: any, index: number) => {
+    const id = getRowId(row, index);
+    return selectedRows.some((r: any, i: number) => areValuesEqual(getRowId(r, i), id));
+  };
+
+  const handleSelectRow = (row: any, index: number, checked: boolean) => {
+    if (!onSelectionChange) return;
+    
+    if (selectionMode === "single") {
+      onSelectionChange(checked ? [row] : []);
+    } else if (selectionMode === "multiple") {
+      const id = getRowId(row, index);
+      if (checked) {
+        onSelectionChange([...selectedRows, row]);
+      } else {
+        onSelectionChange(selectedRows.filter((r: any, i: number) => getRowId(r, i) !== id));
+      }
+    }
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (!onSelectionChange || selectionMode !== "multiple") return;
+    if (checked) {
+      onSelectionChange([...data]); 
+    } else {
+      onSelectionChange([]);
+    }
+  };
+  
+  const allSelected = data.length > 0 && selectedRows.length === data.length;
   const [currentPage, setCurrentPage] = useState(0);
-  const itemsPerPage = 9;
+  const itemsPerPage = maxRows;
 
   useEffect(() => {
     setCurrentPage(0);
@@ -147,11 +217,27 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions,
       role="region"
       aria-label="Data table, click to activate keyboard shortcuts"
     >
-      {/* Vista de Escritorio: Tabla */}
-      <Box display="hidden" lgDisplay="block" w="full" overflow="auto">
+      {/* Desktop: tabla normal, oculta en móvil */}
+      <Box display="hidden" lgDisplay="block" w="full">
+        <Box w="full" className="overflow-x-auto overflow-y-visible">
         <Table className="min-w-full">
           <TableHeader>
             <TableRow>
+              {selectionMode !== "none" && (
+                <TableCell
+                  isHeader
+                  className="px-4 py-3 text-center whitespace-nowrap w-[50px]"
+                >
+                  {selectionMode === "multiple" ? (
+                    <Checkbox
+                      checked={allSelected}
+                      onChange={handleSelectAll}
+                      id="select-all"
+                      label=""
+                    />
+                  ) : null}
+                </TableCell>
+              )}
               {columns.map((col, index) => (
                 <TableCell
                   key={index}
@@ -174,29 +260,52 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions,
           <TableBody>
             {paginatedData.map((row, index) => {
               const isSelected = selectedRowIndex === index;
-              
-              // Responsive Actions Logic
-              const expandedActions = actions || [];
-              const collapsedActions = actions ? [{
-                name: "Acciones",
-                icon: <Icon icon={HorizontaLDots} size={4} />,
-                iconOnly: true,
-                actions: actions.reduce((acc: ActionConfig[], curr) => {
-                  if (curr.actions) return [...acc, ...curr.actions];
-                  return [...acc, curr];
-                }, [])
-              }] : [];
+
+              // Flatten all leaf actions (direct + nested)
+              const flatActions: ActionConfig[] = (actions || []).flatMap((a) =>
+                a.onAction ? [a] : (a.actions || [])
+              );
+              const INLINE_THRESHOLD = 4;
+              const MAX_VISIBLE = 3;
+              // Fallback variant: use the first action that has one, or 'outline'
+              const fallbackVariant = flatActions.find((a) => a.variant)?.variant ?? "outline";
+              const resolveVariant = (a: ActionConfig) => a.variant ?? fallbackVariant;
+              // If no config defines a variant, add visible color to icons
+              const hasExplicitVariant = flatActions.some((a) => a.variant);
+              const colorProps = hasExplicitVariant ? {} : {
+                textColor: "blue-600",
+                hoverColor: "blue-800",
+                darkColor: "blue-400",
+                darkHoverColor: "blue-300",
+              };
 
               return (
-                <TableRow
-                  key={index}
-                  isSelected={isSelected}
-                >
+                <TableRow key={index} isSelected={isSelected}>
+                  {selectionMode !== "none" && (
+                    <TableCell className="px-4 py-3 text-center">
+                      {selectionMode === "multiple" ? (
+                        <Checkbox
+                          checked={isRowSelected(row, index)}
+                          onChange={(checked) => handleSelectRow(row, index, checked)}
+                          id={`select-row-${index}`}
+                          label=""
+                        />
+                      ) : (
+                        <Radio
+                          checked={isRowSelected(row, index)}
+                          onChange={() => handleSelectRow(row, index, true)}
+                          value={String(getRowId(row, index))}
+                          id={`select-row-${index}`}
+                          name="table-selection"
+                          label=""
+                        />
+                      )}
+                    </TableCell>
+                  )}
                   {columns.map((col, colIndex) => {
                     const value = col.render
                       ? col.render(row)
                       : (getNestedValue(row, col.key) ?? col.default);
-
                     let cellProps: any = { type: col.type };
                     switch (col.type) {
                       case "text": cellProps.text = value; break;
@@ -205,7 +314,6 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions,
                       case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
                       case "date": cellProps.date = value; break;
                     }
-                   
                     return (
                       <SelectTypeCell key={colIndex} {...cellProps}>
                         {colIndex === 0 && !isSelected && index < 9 && (
@@ -216,198 +324,266 @@ const TableComponent: React.FC<TableComponentProps> = ({ columns, data, actions,
                   })}
                   {actions && (
                     <TableCell className="text-center px-4 py-3">
-                      <Box className="flex justify-center xl:hidden">
-                        {collapsedActions.map((action, actionIdx) => (
-                          <ActionButton
-                            key={actionIdx}
-                            action={action}
-                            context={row}
-                            isSelected={isSelected}
-                            id={`action-btn-collapsed-${index}-${actionIdx}`}
-                            shortcutScope="table"
-                            onActionExecuted={() => setSelectedRowIndex(null)}
-                            variant="primary"
-                          />
-                        ))}
-                      </Box>
-                      
-                      {/* Full actions for extra large screens */}
-                      <Flex className="hidden xl:flex" variant="row-xs" justify="center">
-                        {expandedActions.map((action, actionIdx) => {
-                          const actionName = typeof action.name === "function" ? action.name(row) : action.name;
-                          const shortcutKey = action.shortcut || (actionName && typeof actionName === "string" ? actionName.charAt(0).toLowerCase() : ["a", "b", "c"][actionIdx] || "x");
-                          return (
+                      <Flex justify="center" align="center" gap={1}>
+                        {/* If user has manually nested actions (like HorizontalDots), respect that structure */}
+                        {(actions || []).some(a => a.actions && a.actions.length > 0) ? (
+                          (actions || []).map((action, i) => (
                             <ActionButton
-                              key={actionIdx}
-                              action={action}
+                              key={i}
+                              action={{ ...action, iconOnly: true }}
                               context={row}
-                              shortcutKey={shortcutKey}
                               isSelected={isSelected}
-                              id={`action-btn-expanded-${index}-${actionIdx}`}
+                              id={`action-btn-${index}-${i}`}
                               shortcutScope="table"
+                              variant={resolveVariant(action)}
+                              size="sm"
+                              {...colorProps}
                               onActionExecuted={() => setSelectedRowIndex(null)}
-                              textColor="blue-600"
-                              hoverColor="blue-800"
-                              darkColor="blue-400"
-                              darkHoverColor="blue-300"
                             />
-                          );
-                        })}
+                          ))
+                        ) : flatActions.length <= INLINE_THRESHOLD ? (
+                          flatActions.map((action, i) => (
+                            <ActionButton
+                              key={i}
+                              action={{ ...action, iconOnly: true }}
+                              context={row}
+                              isSelected={isSelected}
+                              id={`action-btn-${index}-${i}`}
+                              shortcutScope="table"
+                              variant={resolveVariant(action)}
+                              size="sm"
+                              {...colorProps}
+                              onActionExecuted={() => setSelectedRowIndex(null)}
+                            />
+                          ))
+                        ) : (
+                          <>
+                            {flatActions.slice(0, MAX_VISIBLE).map((action, i) => (
+                              <ActionButton
+                                key={i}
+                                action={{ ...action, iconOnly: true }}
+                                context={row}
+                                isSelected={isSelected}
+                                id={`action-btn-${index}-${i}`}
+                                shortcutScope="table"
+                                variant={resolveVariant(action)}
+                                size="sm"
+                                {...colorProps}
+                                onActionExecuted={() => setSelectedRowIndex(null)}
+                              />
+                            ))}
+                            <ActionButton
+                              action={{
+                                icon: <Icon icon={HorizontaLDots} size={4} />,
+                                iconOnly: true,
+                                actions: flatActions.slice(MAX_VISIBLE),
+                              }}
+                              context={row}
+                              isSelected={isSelected}
+                              id={`action-btn-${index}-more`}
+                              shortcutScope="table"
+                              variant={fallbackVariant}
+                              size="sm"
+                              {...colorProps}
+                              onActionExecuted={() => setSelectedRowIndex(null)}
+                            />
+                          </>
+                        )}
                       </Flex>
                     </TableCell>
                   )}
                 </TableRow>
-              )
+              );
             })}
           </TableBody>
         </Table>
+        </Box>
       </Box>
 
-      {/* Vista Móvil: Tarjetas */}
-      <Stack gap={0} lgDisplay="hidden" className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-        {paginatedData.map((row, index) => (
-          <Stack key={index} p={4} spacing={3}>
-            <Grid cols={1} smCols={2} gapY={3} gapX={4}>
-              {columns.map((col, colIndex) => {
-                const value = col.render
-                  ? col.render(row)
-                  : (getNestedValue(row, col.key) ?? col.default);
+      {/* Móvil: tarjetas con scroll horizontal */}
+      <Box lgDisplay="hidden" w="full" className="overflow-x-auto">
+        <div className="flex flex-row gap-3 p-4 w-max">
+          {paginatedData.map((row, index) => {
+            const flatActions: ActionConfig[] = (actions || []).flatMap((a) =>
+              a.onAction ? [a] : (a.actions || [])
+            );
+            const INLINE_THRESHOLD = 4;
+            const MAX_VISIBLE = 3;
+            const fallbackVariant = flatActions.find((a) => a.variant)?.variant ?? "outline";
+            const resolveVariant = (a: ActionConfig) => a.variant ?? fallbackVariant;
+            const hasExplicitVariant = flatActions.some((a) => a.variant);
+            const cardColorProps = hasExplicitVariant ? {} : {
+              textColor: "brand-600",
+              hoverColor: "brand-800",
+              darkColor: "brand-400",
+              darkHoverColor: "brand-300",
+            };
+            return (
+              <div
+                key={index}
+                className="flex-shrink-0 w-64 rounded-xl border border-gray-200 dark:border-white/[0.05] bg-white dark:bg-gray-900 p-4 flex flex-col gap-3 shadow-theme-xs"
+              >
+                {/* Selection */}
+                {selectionMode !== "none" && (
+                  <div>
+                    {selectionMode === "multiple" ? (
+                      <Checkbox
+                        checked={isRowSelected(row, index)}
+                        onChange={(checked) => handleSelectRow(row, index, checked)}
+                        id={`mobile-select-row-${index}`}
+                        label="Seleccionar"
+                      />
+                    ) : (
+                      <Radio
+                        checked={isRowSelected(row, index)}
+                        onChange={() => handleSelectRow(row, index, true)}
+                        value={String(getRowId(row, index))}
+                        id={`mobile-select-row-${index}`}
+                        name="table-selection"
+                        label="Seleccionar"
+                      />
+                    )}
+                  </div>
+                )}
 
-                let cellProps: any = { type: col.type };
-                switch (col.type) {
-                  case "text": cellProps.text = value; break;
-                  case "imgText": cellProps = { ...cellProps, ...value }; break;
-                  case "multiImg": cellProps.images = value; break;
-                  case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
-                  case "date": cellProps.date = value; break;
-                }
+                {/* Fields */}
+                <div className="flex flex-col gap-2 flex-1">
+                  {columns.map((col, colIndex) => {
+                    const value = col.render
+                      ? col.render(row)
+                      : (getNestedValue(row, col.key) ?? col.default);
+                    let cellProps: any = { type: col.type };
+                    switch (col.type) {
+                      case "text": cellProps.text = value; break;
+                      case "imgText": cellProps = { ...cellProps, ...value }; break;
+                      case "multiImg": cellProps.images = value; break;
+                      case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
+                      case "date": cellProps.date = value; break;
+                    }
+                    return (
+                      <div key={colIndex}>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-0.5">
+                          {col.label}
+                        </p>
+                        <SelectTypeCell {...cellProps} tag="div" />
+                      </div>
+                    );
+                  })}
+                </div>
 
-                const isProminent = colIndex === 0 || col.type === 'imgText';
-
-                return (
-                  <Box key={colIndex} colSpan={isProminent ? 2 : 1}>
-                    <Text weight="semibold" transform="uppercase" color="muted" mb={1} tracking="wider" size="10px">
-                      {col.label}
-                    </Text>
-                    <Box size="sm">
-                      <SelectTypeCell {...cellProps} tag="div" />
-                    </Box>
-                  </Box>
-                );
-              })}
-            </Grid>
-
-            <Flex pt={3} align="center" justify="end" gap={2} borderTop borderColor="gray-50" darkBorderColor="white/[0.02]">
-              {actions?.map((action, actionIdx) => (
-                <ActionButton
-                  key={actionIdx}
-                  action={action}
-                  context={row}
-                  id={`action-btn-${index}-${actionIdx}`}
-                  textColor="brand-600"
-                  hoverColor="brand-800"
-                  darkColor="brand-400"
-                  darkHoverColor="brand-300"
-                />
-              ))}
-            </Flex>
-          </Stack>
-        ))}
-      </Stack>
-
-      {/* Pagination Controls */}
+                {/* Actions */}
+                {actions && (
+                  <div className="pt-3 border-t border-gray-100 dark:border-white/[0.04] flex justify-end gap-1">
+                    {flatActions.length <= INLINE_THRESHOLD ? (
+                      flatActions.map((action, i) => (
+                        <ActionButton
+                          key={i}
+                          action={{ ...action, iconOnly: true }}
+                          context={row}
+                          id={`mobile-action-btn-${index}-${i}`}
+                          shortcutScope="table"
+                          variant={resolveVariant(action)}
+                          size="sm"
+                          {...cardColorProps}
+                          onActionExecuted={() => setSelectedRowIndex(null)}
+                        />
+                      ))
+                    ) : (
+                      <>
+                        {flatActions.slice(0, MAX_VISIBLE).map((action, i) => (
+                          <ActionButton
+                            key={i}
+                            action={{ ...action, iconOnly: true }}
+                            context={row}
+                            id={`mobile-action-btn-${index}-${i}`}
+                            shortcutScope="table"
+                            variant={resolveVariant(action)}
+                            size="sm"
+                            {...cardColorProps}
+                            onActionExecuted={() => setSelectedRowIndex(null)}
+                          />
+                        ))}
+                        <ActionButton
+                          action={{
+                            icon: <Icon icon={HorizontaLDots} size={4} />,
+                            iconOnly: true,
+                            actions: flatActions.slice(MAX_VISIBLE),
+                          }}
+                          context={row}
+                          id={`mobile-action-btn-${index}-more`}
+                          shortcutScope="table"
+                          variant={fallbackVariant}
+                          size="sm"
+                          {...cardColorProps}
+                          onActionExecuted={() => setSelectedRowIndex(null)}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Box>
       {pagination && totalPages > 1 && (
-        <Flex align="center" justify="between" px={6} py={4} borderTop borderColor="gray-100" darkBorderColor="white/[0.05]">
-          <Flex gap={1}>
-            <Text size="sm" color="muted" p={1}>Mostrando</Text>
-            <Text weight="medium" color="default" tag="span" p={1}>{(currentPage * itemsPerPage) + 1}</Text>
-            <Text size="sm" color="muted" p={1}>a</Text>
-            <Text weight="medium" color="default" tag="span" p={1}>{Math.min((currentPage + 1) * itemsPerPage, data.length)}</Text>
-            <Text size="sm" color="muted" p={1}>de</Text>
-            <Text weight="medium" color="default" tag="span" p={1}>{data.length}</Text>
-            <Text size="sm" color="muted" p={1}>registros</Text>
-          </Flex>
-          <Flex gap={2}>
-            {/* First Page */}
-            <Button
-              variant="outline"
-              size="sm"
-              px={2}
-              disabled={currentPage === 0}
-              onClick={() => setCurrentPage(0)}
-            >
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-gray-100 dark:border-white/[0.05]">
+          {/* Contador - oculto en móvil muy pequeño, centrado en sm */}
+          <p className="hidden sm:block text-sm text-gray-500 dark:text-gray-400 shrink-0">
+            Mostrando{" "}
+            <span className="font-medium text-gray-700 dark:text-gray-300">{(currentPage * itemsPerPage) + 1}</span>
+            {" "}a{" "}
+            <span className="font-medium text-gray-700 dark:text-gray-300">{Math.min((currentPage + 1) * itemsPerPage, data.length)}</span>
+            {" "}de{" "}
+            <span className="font-medium text-gray-700 dark:text-gray-300">{data.length}</span>
+            {" "}registros
+          </p>
+
+          {/* Controles de página */}
+          <div className="flex items-center gap-1 flex-wrap justify-center">
+            {/* Primera página */}
+            <Button variant="outline" size="sm" px={2} disabled={currentPage === 0} onClick={() => setCurrentPage(0)}>
               <Flex gap={-1} align="center">
                 <Icon icon={AngleLeftIcon} size={4} />
                 <Icon icon={AngleLeftIcon} size={4} className="-ml-2" />
               </Flex>
             </Button>
-
-            {/* Previous Page */}
-            <Button
-              variant="outline"
-              size="sm"
-              px={2}
-              disabled={currentPage === 0}
-              onClick={() => setCurrentPage(currentPage - 1)}
-            >
+            {/* Página anterior */}
+            <Button variant="outline" size="sm" px={2} disabled={currentPage === 0} onClick={() => setCurrentPage(currentPage - 1)}>
               <Icon icon={AngleLeftIcon} size={4} />
             </Button>
 
-            <Flex gap={1}>
+            <div className="flex gap-1">
               {(() => {
-                const maxVisible = 5;
+                const maxVisible = 3;
                 let startPage = Math.max(0, currentPage - Math.floor(maxVisible / 2));
                 let endPage = Math.min(totalPages - 1, startPage + maxVisible - 1);
-
-                if (endPage - startPage < maxVisible - 1) {
-                  startPage = Math.max(0, endPage - maxVisible + 1);
-                }
-
+                if (endPage - startPage < maxVisible - 1) startPage = Math.max(0, endPage - maxVisible + 1);
                 const pages = [];
                 for (let i = startPage; i <= endPage; i++) {
                   pages.push(
-                    <Button
-                      key={i}
-                      variant={currentPage === i ? "primary" : "outline"}
-                      size="sm"
-                      px={3}
-                      py={1}
-                      onClick={() => setCurrentPage(i)}
-                    >
+                    <Button key={i} variant={currentPage === i ? "primary" : "outline"} size="sm" px={3} py={1} onClick={() => setCurrentPage(i)}>
                       {i + 1}
                     </Button>
                   );
                 }
                 return pages;
               })()}
-            </Flex>
+            </div>
 
-            {/* Next Page */}
-            <Button
-              variant="outline"
-              size="sm"
-              px={2}
-              disabled={currentPage === totalPages - 1}
-              onClick={() => setCurrentPage(currentPage + 1)}
-            >
+            {/* Página siguiente */}
+            <Button variant="outline" size="sm" px={2} disabled={currentPage === totalPages - 1} onClick={() => setCurrentPage(currentPage + 1)}>
               <Icon icon={AngleRightIcon} size={4} />
             </Button>
-
-            {/* Last Page */}
-            <Button
-              variant="outline"
-              size="sm"
-              px={2}
-              disabled={currentPage === totalPages - 1}
-              onClick={() => setCurrentPage(totalPages - 1)}
-            >
+            {/* Última página */}
+            <Button variant="outline" size="sm" px={2} disabled={currentPage === totalPages - 1} onClick={() => setCurrentPage(totalPages - 1)}>
               <Flex gap={-1} align="center">
                 <Icon icon={AngleRightIcon} size={4} />
                 <Icon icon={AngleRightIcon} size={4} className="-ml-2" />
               </Flex>
             </Button>
-          </Flex>
-        </Flex>
+          </div>
+        </div>
       )}
     </Surface>
   );

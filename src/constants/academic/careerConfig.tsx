@@ -6,6 +6,9 @@ import { ActionConfig } from "../../models/Components/common/ActionButton";
 import { Icon } from "../../components/ui/Icon";
 import { FilterFieldConfig } from "../../models/Components/form/composite/FilterSection";
 import { PageConfig } from "../../models/Components/form/core/FormComponent";
+import StatusIcon from "../../components/ui/StatusIcon";
+import InfoList from "../../components/ui/InfoList";
+import { AlertIcon } from "../../icons";
 
 export const entityNameCareer = "Carrera";
 
@@ -58,6 +61,7 @@ export const getActionsCareer = (
 ): ActionConfig<Career>[] => [
     {
         shortcut: "e",
+        variant: "outline",
         icon: <Icon icon={PencilIcon} size={4} />,
         onAction: (row) => handleUpdate(row),
     },
@@ -115,3 +119,11 @@ export const getformUpdateCreateCareer = (): PageConfig[] => [
         ],
     }
 ];
+
+export const getCrudModalIconCareer = (item: Career) => (
+  <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
+);
+
+export const getRenderItemInfoCareer = (item: Career) => (
+  <InfoList items={[{ label: "Nombre", value: item?.name }]} />
+);

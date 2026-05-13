@@ -20,6 +20,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) =>
     disabled = false,
     loading = false,
     type = "button",
+    mobileFullWidth = false,
     id,
     ...rest
   } = props;
@@ -28,6 +29,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) =>
     BUTTON_VARIANTS.base,
     BUTTON_VARIANTS.sizes[size as keyof typeof BUTTON_VARIANTS.sizes],
     BUTTON_VARIANTS.variants[variant as keyof typeof BUTTON_VARIANTS.variants],
+    mobileFullWidth && "w-full sm:w-auto",
     (disabled || loading) && "cursor-not-allowed opacity-70",
     getLayoutClasses(props),
     getVisualClasses(props),

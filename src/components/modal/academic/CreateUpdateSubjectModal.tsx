@@ -4,13 +4,13 @@ import CreateUpdateSubjectForm from "../../form/academic/CreateUpdateSubjectForm
 
 /**
  * CreateUpdateSubjectModal: Modal para la gestión de asignaturas.
- * Utiliza el componente base CreateUpdateModal para estandarización.
+ * Tamaño "lg" (512px) — formulario de campo simple.
  */
 const CreateUpdateSubjectModal: React.FC<SpecificCreateUpdateModalProps> = (props) => (
-  <CreateUpdateModal 
-    {...props} 
-    FormComponent={CreateUpdateSubjectForm} 
-    className="max-w-3xl" 
+  <CreateUpdateModal
+    {...props}
+    FormComponent={CreateUpdateSubjectForm}
+    size="lg"
   />
 );
 

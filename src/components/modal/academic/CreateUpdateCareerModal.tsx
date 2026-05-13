@@ -4,13 +4,13 @@ import CreateUpdateCareerForm from "../../form/academic/CreateUpdateCareerForm";
 
 /**
  * CreateUpdateCareerModal: Modal para la gestión de carreras.
- * Utiliza el componente base CreateUpdateModal para estandarización.
+ * Tamaño "md" (448px) — formulario de campo simple.
  */
 const CreateUpdateCareerModal: React.FC<SpecificCreateUpdateModalProps> = (props) => (
   <CreateUpdateModal
     {...props}
     FormComponent={CreateUpdateCareerForm}
-    maxW="md"
+    size="md"
   />
 );
 

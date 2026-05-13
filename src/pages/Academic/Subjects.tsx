@@ -1,21 +1,18 @@
 import { useMemo, useReducer } from "react";
 import { subjectService } from "../../services/Academic/SubjectService";
-import { AlertIcon } from "../../icons";
 import CreateUpdateSubjectModal from "../../components/modal/academic/CreateUpdateSubjectModal";
 import { subjectReducer, initialSubjectState } from "../../Reducer/Academic/subjectReducer";
 import { useCrud } from "../../hooks/useCrud";
-import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
 import { 
   entityNameSubject, 
   getColumnsSubject, 
   getActionsSubject, 
   getFilterFieldsSubject, 
-  getPagesActionsSubject 
+  getPagesActionsSubject,
+  getCrudModalIconSubject,
+  getRenderItemInfoSubject
 } from "../../constants/academic/subjectConfig";
-import { ActionConfig } from "../../models/Components/common/ActionButton";
-import StatusIcon from "../../components/ui/StatusIcon";
-import { Icon } from "../../components/ui/Icon";
 
 export default function AcademicSubjects() {
   const [state, dispatch] = useReducer(subjectReducer, initialSubjectState);
@@ -38,12 +35,15 @@ export default function AcademicSubjects() {
   });
 
   const columns = useMemo(() => getColumnsSubject(), []);
-  const actions = useMemo<ActionConfig[]>(() => 
+  const actions = useMemo(() => 
     getActionsSubject(handleUpdate, handleDisable, handleView), 
   [handleUpdate, handleDisable, handleView]);
 
   const filterFields = useMemo(() => getFilterFieldsSubject(), []);
   const pageActions = useMemo(() => getPagesActionsSubject(handleCreate), [handleCreate]);
+
+  const crudModalIcon = useMemo(() => getCrudModalIconSubject, []);
+  const renderItemInfo = useMemo(() => getRenderItemInfoSubject, []);
 
   return (
     <CrudPageLayout
@@ -69,16 +69,8 @@ export default function AcademicSubjects() {
       }
       entityName={entityNameSubject}
       onConfirmStatus={confirmStatusChange}
-      crudModalIcon={(item) => (
-        <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
-      )}
-      renderItemInfo={(item) => (
-        <InfoList items={[
-          { label: "Nombre", value: item?.name },
-          { label: "Código", value: item?.code },
-          { label: "Créditos", value: item?.credits }
-        ]} />
-      )}
+      crudModalIcon={crudModalIcon}
+      renderItemInfo={renderItemInfo}
     />
   );
 }

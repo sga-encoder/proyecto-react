@@ -5,9 +5,11 @@ import RenameStudyPlanModal from "../../../components/modal/academic/studyPlan/R
 import CreateNewStudyPlanModal from "../../../components/modal/academic/studyPlan/CreateNewStudyPlanModal";
 import PublishStudyPlanModal from "../../../components/modal/academic/studyPlan/PublishStudyPlanModal";
 import ActionModal from "../../../components/modal/ActionModal";
-import { TrashBinIcon, AlertIcon } from "../../../icons";
-import { Icon } from "../../ui/Icon";
 import { StudyPlanModalsProps } from "../../../models/Components/academic/studyPlan/StudyPlanModals.ts";
+import { 
+    getCrudModalIconStudyPlanPublish,
+    getCrudModalIconStudyPlanDelete, 
+} from "../../../constants/academic/studyPlanConfig";
 
 
 export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
@@ -125,7 +127,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
                 description="Este plan está publicado. Para realizar cambios, se creará automáticamente una versión borrador. Los cambios se guardarán en la nueva versión sin afectar la publicada."
                 confirmLabel="Continuar y Crear Borrador"
                 variant="warning"
-                icon={<Icon icon={AlertIcon} size={10} color="warning-600" darkColor="warning-400" />}
+                icon={getCrudModalIconStudyPlanPublish()}
             />
 
             <ActionModal
@@ -142,7 +144,7 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
                 description={`Se eliminará "${subjects.find((s: any) => s.id === itemToDelete?.id)?.name || 'la asignatura'}" de la mesa de trabajo actual. Deberás guardar el borrador para confirmar los cambios.`}
                 confirmLabel="Quitar"
                 variant="danger"
-                icon={<Icon icon={TrashBinIcon} size={10} color="error-500" />}
+                icon={getCrudModalIconStudyPlanDelete()}
             />
         </>
     );

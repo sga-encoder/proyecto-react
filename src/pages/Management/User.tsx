@@ -1,17 +1,22 @@
 import { useMemo, useReducer } from "react";
-import { Student, RegisterStudent } from "../../models/Pages/Users/Student";
-import { Teacher, RegisterTeacher } from "../../models/Pages/Users/Teacher";
+import { Student, RegisterStudent } from "../../models/Pages/Management/Users/Student";
+import { Teacher, RegisterTeacher } from "../../models/Pages/Management/Users/Teacher";
 import { studentService } from "../../services/Users/studentService";
 import { teacherService } from "../../services/Users/teacherService";
-import UserAvatar from "../../components/common/UserAvatar";
 import CreateUpdateUserModal from "../../components/modal/management/CreateUpdateUserModal";
 import { userService } from "../../services/Users/userService";
 import { userReducer, initialUserState } from "../../Reducer/Management/userReducer";
 import { useCrud } from "../../hooks/useCrud";
-import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
-import { entityNameUser, getColumnsUser, getActionsUser, getFilterFieldsUser, getPagesActionsUser } from "../../constants/management/userConfig";
-import { ActionConfig } from "../../models/Components/common/ActionButton";
+import { 
+  entityNameUser, 
+  getColumnsUser, 
+  getActionsUser, 
+  getFilterFieldsUser, 
+  getPagesActionsUser,
+  getCrudModalIconUser,
+  getRenderItemInfoUser
+} from "../../constants/management/userConfig";
 
 export default function ManagementUser() {
   const [state, dispatch] = useReducer(userReducer, initialUserState);
@@ -57,10 +62,12 @@ export default function ManagementUser() {
   const pageActions = useMemo(() => getPagesActionsUser(handleCreate), [handleCreate]);
 
   const columns = useMemo(() => getColumnsUser(), []);
-
-  const actions = useMemo<ActionConfig[]>(() =>
+  const actions = useMemo(() =>
     getActionsUser(handleUpdate, handleDisable, handleView),
-  [handleUpdate, handleDisable, handleView]);
+    [handleUpdate, handleDisable, handleView]);
+
+  const crudModalIcon = useMemo(() => getCrudModalIconUser, []);
+  const renderItemInfo = useMemo(() => getRenderItemInfoUser, []);
 
   return (
     <CrudPageLayout
@@ -90,13 +97,8 @@ export default function ManagementUser() {
       }
       entityName={entityNameUser}
       onConfirmStatus={confirmStatusChange}
-      crudModalIcon={(item) => <UserAvatar seed={item?.email || ""} />}
-      renderItemInfo={(item) => (
-        <InfoList items={[
-          { label: "Usuario", value: `${item?.profile.first_name} ${item?.profile.last_name}` },
-          { label: "Rol", value: item?.role?.toLowerCase(), capitalize: true },
-        ]} />
-      )}
+      crudModalIcon={crudModalIcon}
+      renderItemInfo={renderItemInfo}
     />
   );
 }

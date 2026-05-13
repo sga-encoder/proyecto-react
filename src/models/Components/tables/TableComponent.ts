@@ -14,6 +14,11 @@ export interface TableComponentProps {
   columns: ColumnConfig[];
   actions?: ActionConfig[];
   pagination?: boolean;
+  maxRows?: number;
+  selectionMode?: "none" | "single" | "multiple";
+  selectedRows?: any[];
+  onSelectionChange?: (selectedRows: any[]) => void;
+  rowKey?: string | ((row: any) => string | number);
 }
 
 

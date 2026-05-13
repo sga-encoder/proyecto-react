@@ -24,7 +24,7 @@ const RenameStudyPlanModal: React.FC<RenameStudyPlanModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxW="md">
+    <Modal isOpen={isOpen} onClose={onClose} size="md">
       <Box variant="cardBody">
         <FormComponent
           pages={formPages}

@@ -14,7 +14,7 @@ export interface ActionConfig<T = any> {
   /** Preferred keyboard shortcut (e.g., 'e', 'd', 'v') */
   shortcut?: string;
   /** Visual style variant of the button */
-  variant?: "primary" | "outline" | "danger" | "warning" | "ghost" | "link";
+  variant?: "primary" | "outline" | "danger" | "warning" | "ghost" | "link" | "bordered";
   /** Size of the button */
   size?: "sm" | "md" | "lg";
   /** Whether the action is disabled (boolean or function) */
@@ -43,7 +43,7 @@ export interface ActionButtonProps<T = any> extends BoxProps, InteractiveProps, 
   /** Scope for the shortcut hints */
   shortcutScope?: "global" | "table" | "form" | "modal" | "sidebar";
   /** Override or provide a default variant */
-  variant?: "primary" | "outline" | "danger" | "warning";
+  variant?: "primary" | "outline" | "danger" | "warning" | "ghost" | "link" | "bordered";
   /** Override or provide a default size */
   size?: "sm" | "md";
 }

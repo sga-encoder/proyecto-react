@@ -6,6 +6,9 @@ import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon, PlusIcon } from "../../i
 import { FilterFieldConfig } from "../../models/Components/form/composite/FilterSection";
 import { PageConfig } from "../../models/Components/form/core/FormComponent";
 import { Icon } from "../../components/ui/Icon";
+import StatusIcon from "../../components/ui/StatusIcon";
+import InfoList from "../../components/ui/InfoList";
+import { AlertIcon } from "../../icons";
 
 export const entityNameSubject = "Asignatura";
 
@@ -59,6 +62,7 @@ export const getActionsSubject = (
 ): ActionConfig<Subject>[] => [
     {
         shortcut: "e",
+        variant: "outline",
         icon: <PencilIcon />,
         onAction: (row) => handleUpdate(row),
     },
@@ -123,3 +127,15 @@ export const getformUpdateCreateSubject = (): PageConfig[] => [
         ],
     }
 ];
+
+export const getCrudModalIconSubject = (item: Subject) => (
+  <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
+);
+
+export const getRenderItemInfoSubject = (item: Subject) => (
+  <InfoList items={[
+    { label: "Nombre", value: item?.name },
+    { label: "Código", value: item?.code },
+    { label: "Créditos", value: item?.credits }
+  ]} />
+);

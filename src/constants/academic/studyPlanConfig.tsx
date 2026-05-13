@@ -6,8 +6,14 @@ import { ColumnConfig } from "../../models/Components/tables/TableComponent";
 import { PlusIcon, PencilIcon, TrashBinIcon } from "../../icons";
 import { Icon } from "../../components/ui/Icon";
 import { PageConfig } from "../../models/Components/form/core/FormComponent";
+import { AlertIcon } from "../../icons";
 
 export const entityNameStudyPlan = "Plan de Estudios";
+
+export const getCrudModalIconStudyPlanPublish = () => <Icon icon={AlertIcon} size={10} color="warning-600" darkColor="warning-400" />;
+export const getCrudModalIconStudyPlanDelete = () => <Icon icon={TrashBinIcon} size={10} color="error-500" />;
+
+
 
 export const getColumnsSubject = (): ColumnConfig[] => [
     { label: "Código", key: "code", type: "text" },

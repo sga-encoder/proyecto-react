@@ -24,7 +24,7 @@ const PublishStudyPlanModal: React.FC<PublishStudyPlanModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxW="md">
+    <Modal isOpen={isOpen} onClose={onClose} size="md">
       <Box variant="cardBody">
         <PublishStudyPlanForm
           currentPlanName={currentPlanName}

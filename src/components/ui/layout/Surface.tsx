@@ -38,7 +38,14 @@ export const Surface = forwardRef<HTMLElement, SurfaceProps>((props, ref) => {
       id={id}
       ref={ref as any}
       onClick={onClick}
-      style={style}
+      style={{
+        ...style,
+        ...(typeof props.maxW === 'number' ? { '--max-w': `${props.maxW}px` } : {}),
+        ...(typeof props.smMaxW === 'number' ? { '--sm-max-w': `${props.smMaxW}px` } : {}),
+        ...(typeof props.mdMaxW === 'number' ? { '--md-max-w': `${props.mdMaxW}px` } : {}),
+        ...(typeof props.lgMaxW === 'number' ? { '--lg-max-w': `${props.lgMaxW}px` } : {}),
+        ...(typeof props.xlMaxW === 'number' ? { '--xl-max-w': `${props.xlMaxW}px` } : {})
+      } as React.CSSProperties}
       className={finalClasses}
       {...extractDOMProps(rest)}
     >

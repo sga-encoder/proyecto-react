@@ -6,7 +6,8 @@ import Box from "../../../ui/layout/Box";
 
 /**
  * CreateUpdateStudyPlanModal: Modal para crear/actualizar asignaturas en el plan de estudios.
- * Estandarizado con Box para el manejo de padding interno y responsivo.
+ * Tamaño "3xl" (768px) — formulario compuesto con selección de asignatura y semestre.
+ * Elimina el className hardcodeado y usa el prop `size` del sistema de modal.
  */
 const CreateUpdateStudyPlanModal: React.FC<CreateUpdateStudyPlanModalProps> = ({
   isOpen,
@@ -19,11 +20,10 @@ const CreateUpdateStudyPlanModal: React.FC<CreateUpdateStudyPlanModalProps> = ({
   year,
   careerId,
   isPublished,
-  className = "max-w-3xl",
   onFormSubmit,
 }) => {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className={className}>
+    <Modal isOpen={isOpen} onClose={onClose} size="3xl">
       <Box p={6} smP={8}>
         <CreateUpdateStudyPlanForm
           data={data}

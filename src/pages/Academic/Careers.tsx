@@ -1,21 +1,19 @@
 import { useMemo, useReducer } from "react";
 import { careerService } from "../../services/Academic/CareerService";
-import { AlertIcon } from "../../icons";
 import CreateUpdateCareerModal from "../../components/modal/academic/CreateUpdateCareerModal";
 import { careerReducer, initialCareerState } from "../../Reducer/Academic/careerReducer";
 import { useCrud } from "../../hooks/useCrud";
-import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
 import { 
   entityNameCareer, 
   getColumnsCareer, 
   getActionsCareer, 
   getFilterFieldsCareer, 
-  getPagesActionsCareer 
+  getPagesActionsCareer,
+  getCrudModalIconCareer,
+  getRenderItemInfoCareer
 } from "../../constants/academic/careerConfig";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
-import StatusIcon from "../../components/ui/StatusIcon";
-import { Icon } from "../../components/ui/Icon";
 
 export default function AcademicCareers() {
   const [state, dispatch] = useReducer(careerReducer, initialCareerState);
@@ -45,6 +43,9 @@ export default function AcademicCareers() {
   const filterFields = useMemo(() => getFilterFieldsCareer(), []);
   const pageActions = useMemo(() => getPagesActionsCareer(handleCreate), [handleCreate]);
 
+  const crudModalIcon = useMemo(() => getCrudModalIconCareer, []);
+  const renderItemInfo = useMemo(() => getRenderItemInfoCareer, []);
+
   return (
     <CrudPageLayout
       title={`Gestión de ${entityNameCareer}`}
@@ -69,12 +70,8 @@ export default function AcademicCareers() {
       }
       entityName={entityNameCareer}
       onConfirmStatus={confirmStatusChange}
-      crudModalIcon={(item) => (
-        <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
-      )}
-      renderItemInfo={(item) => (
-        <InfoList items={[{ label: "Nombre", value: item?.name }]} />
-      )}
+      crudModalIcon={crudModalIcon}
+      renderItemInfo={renderItemInfo}
     />
   );
 }

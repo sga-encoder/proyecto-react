@@ -86,74 +86,74 @@ export type SurfaceVariantKey = keyof typeof SURFACE_VARIANTS;
  */
 export const COLOR_TOKEN = {
   brand: {
-    bg:         "bg-brand-50",
-    darkBg:     "dark:bg-brand-500/10",
-    text:       "text-brand-600",
-    darkText:   "dark:text-brand-400",
-    valuText:   "text-brand-700",
+    bg: "bg-brand-50",
+    darkBg: "dark:bg-brand-500/10",
+    text: "text-brand-600",
+    darkText: "dark:text-brand-400",
+    valuText: "text-brand-700",
     darkValTxt: "dark:text-brand-300",
-    border:     "border-brand-100",
+    border: "border-brand-100",
     darkBorder: "dark:border-brand-500/20",
   },
   error: {
-    bg:         "bg-error-50",
-    darkBg:     "dark:bg-error-500/10",
-    text:       "text-error-600",
-    darkText:   "dark:text-error-400",
-    valuText:   "text-error-700",
+    bg: "bg-error-50",
+    darkBg: "dark:bg-error-500/10",
+    text: "text-error-600",
+    darkText: "dark:text-error-400",
+    valuText: "text-error-700",
     darkValTxt: "dark:text-error-300",
-    border:     "border-error-100",
+    border: "border-error-100",
     darkBorder: "dark:border-error-500/20",
   },
   success: {
-    bg:         "bg-success-50",
-    darkBg:     "dark:bg-success-500/10",
-    text:       "text-success-600",
-    darkText:   "dark:text-success-400",
-    valuText:   "text-success-700",
+    bg: "bg-success-50",
+    darkBg: "dark:bg-success-500/10",
+    text: "text-success-600",
+    darkText: "dark:text-success-400",
+    valuText: "text-success-700",
     darkValTxt: "dark:text-success-300",
-    border:     "border-success-100",
+    border: "border-success-100",
     darkBorder: "dark:border-success-500/20",
   },
   warning: {
-    bg:         "bg-warning-50",
-    darkBg:     "dark:bg-warning-500/10",
-    text:       "text-warning-600",
-    darkText:   "dark:text-warning-400",
-    valuText:   "text-warning-700",
+    bg: "bg-warning-50",
+    darkBg: "dark:bg-warning-500/10",
+    text: "text-warning-600",
+    darkText: "dark:text-warning-400",
+    valuText: "text-warning-700",
     darkValTxt: "dark:text-warning-300",
-    border:     "border-warning-100",
+    border: "border-warning-100",
     darkBorder: "dark:border-warning-500/20",
   },
   gray: {
-    bg:         "bg-gray-50",
-    darkBg:     "dark:bg-gray-800",
-    text:       "text-gray-600",
-    darkText:   "dark:text-gray-400",
-    valuText:   "text-gray-700",
+    bg: "bg-gray-50",
+    darkBg: "dark:bg-gray-800",
+    text: "text-gray-600",
+    darkText: "dark:text-gray-400",
+    valuText: "text-gray-700",
     darkValTxt: "dark:text-gray-300",
-    border:     "border-gray-200",
+    border: "border-gray-200",
     darkBorder: "dark:border-gray-700",
   },
   /** blue/emerald son alias usados por StatBox (fuera del token system de brand) */
   blue: {
-    bg:         "bg-blue-50",
-    darkBg:     "dark:bg-blue-500/10",
-    text:       "text-blue-600",
-    darkText:   "dark:text-blue-400",
-    valuText:   "text-blue-700",
+    bg: "bg-blue-50",
+    darkBg: "dark:bg-blue-500/10",
+    text: "text-blue-600",
+    darkText: "dark:text-blue-400",
+    valuText: "text-blue-700",
     darkValTxt: "dark:text-blue-300",
-    border:     "border-blue-100",
+    border: "border-blue-100",
     darkBorder: "dark:border-blue-500/20",
   },
   emerald: {
-    bg:         "bg-emerald-50",
-    darkBg:     "dark:bg-emerald-500/10",
-    text:       "text-emerald-600",
-    darkText:   "dark:text-emerald-400",
-    valuText:   "text-emerald-700",
+    bg: "bg-emerald-50",
+    darkBg: "dark:bg-emerald-500/10",
+    text: "text-emerald-600",
+    darkText: "dark:text-emerald-400",
+    valuText: "text-emerald-700",
     darkValTxt: "dark:text-emerald-300",
-    border:     "border-emerald-100",
+    border: "border-emerald-100",
     darkBorder: "dark:border-emerald-500/20",
   },
 } as const;
@@ -209,12 +209,12 @@ export const getStatusVariant = (isActive?: boolean) =>
 export const ICON_BOX_BASE = "flex items-center justify-center w-10 h-10 rounded-xl border shadow-sm";
 
 export const ICON_BOX_VARIANTS: Record<ColorTokenKey, string> = {
-  brand:   `${ICON_BOX_BASE} ${getColorToken("brand")}`,
-  error:   `${ICON_BOX_BASE} ${getColorToken("error")}`,
+  brand: `${ICON_BOX_BASE} ${getColorToken("brand")}`,
+  error: `${ICON_BOX_BASE} ${getColorToken("error")}`,
   success: `${ICON_BOX_BASE} ${getColorToken("success")}`,
   warning: `${ICON_BOX_BASE} ${getColorToken("warning")}`,
-  gray:    `${ICON_BOX_BASE} ${getColorToken("gray")}`,
-  blue:    `${ICON_BOX_BASE} ${getColorToken("blue")}`,
+  gray: `${ICON_BOX_BASE} ${getColorToken("gray")}`,
+  blue: `${ICON_BOX_BASE} ${getColorToken("blue")}`,
   emerald: `${ICON_BOX_BASE} ${getColorToken("emerald")}`,
 };
 
@@ -229,38 +229,38 @@ export const ICON_BOX_VARIANTS: Record<ColorTokenKey, string> = {
 export const STAT_BOX_VARIANTS: Record<ColorTokenKey, { container: string; label: string; value: string }> = {
   brand: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("brand", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.brand.text} ${COLOR_TOKEN.brand.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.brand.valuText} ${COLOR_TOKEN.brand.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.brand.text} ${COLOR_TOKEN.brand.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.brand.valuText} ${COLOR_TOKEN.brand.darkValTxt}`,
   },
   error: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("error", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.error.text} ${COLOR_TOKEN.error.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.error.valuText} ${COLOR_TOKEN.error.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.error.text} ${COLOR_TOKEN.error.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.error.valuText} ${COLOR_TOKEN.error.darkValTxt}`,
   },
   success: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("success", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.success.text} ${COLOR_TOKEN.success.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.success.valuText} ${COLOR_TOKEN.success.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.success.text} ${COLOR_TOKEN.success.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.success.valuText} ${COLOR_TOKEN.success.darkValTxt}`,
   },
   warning: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("warning", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.warning.text} ${COLOR_TOKEN.warning.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.warning.valuText} ${COLOR_TOKEN.warning.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.warning.text} ${COLOR_TOKEN.warning.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.warning.valuText} ${COLOR_TOKEN.warning.darkValTxt}`,
   },
   gray: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("gray", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.gray.text} ${COLOR_TOKEN.gray.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.gray.valuText} ${COLOR_TOKEN.gray.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.gray.text} ${COLOR_TOKEN.gray.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.gray.valuText} ${COLOR_TOKEN.gray.darkValTxt}`,
   },
   blue: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("blue", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.blue.text} ${COLOR_TOKEN.blue.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.blue.valuText} ${COLOR_TOKEN.blue.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.blue.text} ${COLOR_TOKEN.blue.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.blue.valuText} ${COLOR_TOKEN.blue.darkValTxt}`,
   },
   emerald: {
     container: `px-5 py-2.5 rounded-xl border shadow-xs ${getColorToken("emerald", ["bg", "darkBg", "border", "darkBorder"])}`,
-    label:     `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.emerald.text} ${COLOR_TOKEN.emerald.darkText}`,
-    value:     `text-2xl font-black leading-none ${COLOR_TOKEN.emerald.valuText} ${COLOR_TOKEN.emerald.darkValTxt}`,
+    label: `text-xs font-bold uppercase tracking-wide ${COLOR_TOKEN.emerald.text} ${COLOR_TOKEN.emerald.darkText}`,
+    value: `text-2xl font-black leading-none ${COLOR_TOKEN.emerald.valuText} ${COLOR_TOKEN.emerald.darkValTxt}`,
   },
 };
 
@@ -326,10 +326,10 @@ export const AVATAR_STATUS_VARIANTS = {
   dot: "absolute bottom-0 right-0 z-10 h-2.5 w-2.5 rounded-full border-[1.5px] border-white dark:border-gray-900",
 
   /** Colores por estado */
-  online:  "bg-success-500",
+  online: "bg-success-500",
   offline: "bg-gray-400",
-  busy:    "bg-error-500",
-  none:    "hidden",
+  busy: "bg-error-500",
+  none: "hidden",
 } as const;
 
 export type AvatarStatus = "online" | "offline" | "busy" | "none";
@@ -536,20 +536,22 @@ export const BADGE_VARIANTS = {
   light: {
     primary: "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
     success: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
-    error:   "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500",
+    error: "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500",
     warning: "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400",
-    info:    "bg-blue-light-50 text-blue-light-500 dark:bg-blue-light-500/15 dark:text-blue-light-500",
-    light:   "bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-white/80",
-    dark:    "bg-gray-500 text-white dark:bg-white/5 dark:text-white",
+    info: "bg-blue-light-50 text-blue-light-500 dark:bg-blue-light-500/15 dark:text-blue-light-500",
+    brand: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400",
+    gray: "bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-white/80",
+    light: "bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-white/80",
+    dark: "bg-gray-500 text-white dark:bg-white/5 dark:text-white",
   },
   solid: {
     primary: "bg-brand-500 text-white dark:text-white",
     success: "bg-success-500 text-white dark:text-white",
-    error:   "bg-error-500 text-white dark:text-white",
+    error: "bg-error-500 text-white dark:text-white",
     warning: "bg-warning-500 text-white dark:text-white",
-    info:    "bg-blue-light-500 text-white dark:text-white",
-    light:   "bg-gray-400 dark:bg-white/5 text-white dark:text-white/80",
-    dark:    "bg-gray-700 text-white dark:text-white",
+    info: "bg-blue-light-500 text-white dark:text-white",
+    light: "bg-gray-400 dark:bg-white/5 text-white dark:text-white/80",
+    dark: "bg-gray-700 text-white dark:text-white",
   },
 } as const;
 
@@ -558,15 +560,16 @@ export const BADGE_VARIANTS = {
 // ─────────────────────────────────────────────────────────────────────────────
 export const BUTTON_VARIANTS = {
   base: "inline-flex items-center justify-center gap-2 transition font-medium disabled:cursor-not-allowed disabled:opacity-70",
-  
+
   /** Variantes semánticas de botones */
   variants: {
     primary: "bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300",
     outline: "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300",
-    danger:  "bg-error-500 text-white shadow-theme-xs hover:bg-error-600 disabled:bg-error-300",
+    danger: "bg-error-500 text-white shadow-theme-xs hover:bg-error-600 disabled:bg-error-300",
     warning: "bg-warning-500 text-white shadow-theme-xs hover:bg-warning-600 disabled:bg-warning-300",
-    ghost:   "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg",
+    ghost: "text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg",
     bordered: "text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-800 rounded-lg",
+    link: "text-brand-600 hover:underline p-0 h-auto font-semibold dark:text-brand-400",
   },
 
   /** Tamaños para botones con texto */
@@ -643,19 +646,19 @@ export const STEP_TABS_VARIANTS = {
  */
 export const FLEX_VARIANTS = {
   /** Fila con items centrados, gap pequeño */
-  "row-xs":          { align: "center", gap: 2 },
+  "row-xs": { align: "center", gap: 2 },
   /** Fila con items centrados, gap mediano */
-  "row-sm":          { align: "center", gap: 3 },
+  "row-sm": { align: "center", gap: 3 },
   /** Fila con items centrados, gap normal */
-  "row-md":          { align: "center", gap: 4 },
+  "row-md": { align: "center", gap: 4 },
   /** Fila que separa contenido a los extremos */
-  "spread":          { align: "center", justify: "between" },
+  "spread": { align: "center", justify: "between" },
   /** Flex totalmente centrado (horizontal y vertical) */
-  "centered":        { align: "center", justify: "center" },
+  "centered": { align: "center", justify: "center" },
   /** Columna en mobile → fila en lg, util para headers de sección */
-  "responsive-split":{ direction: "col", gap: 6, lgDirection: "row", lgAlign: "start", lgJustify: "between" },
+  "responsive-split": { direction: "col", gap: 6, lgDirection: "row", lgAlign: "start", lgJustify: "between" },
   /** Columna centrada con ancho máximo, para layouts de formulario */
-  "form-center":     { direction: "col", justify: "center", flex: 1, w: "full", maxW: "md", mx: "auto" },
+  "form-center": { direction: "col", justify: "center", flex: 1, w: "full", maxW: "md", mx: "auto" },
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -669,14 +672,50 @@ export const FLEX_VARIANTS = {
  */
 export const BOX_VARIANTS = {
   /** Sección con padding responsivo estándar */
-  "section":        { p: 4, smP: 6 },
+  "section": { p: 4, smP: 6 },
   /** Ancla de posicionamiento para overlays */
   "overlay-anchor": { position: "relative", display: "flex", align: "center", justify: "center" },
   /** Padding de contenido de modal simple */
-  "cardBody":       { p: 4, smP: 6 },
+  "cardBody": { p: 4, smP: 6 },
   /** Padding de modal grande (ActionModal, CreateUpdateStudyPlanModal) */
-  "modal-lg":       { p: 6, smP: 8 },
+  "modal-lg": { p: 6, smP: 8 },
 } as const;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 26. MODAL_SIZES — Tamaños semánticos de modales (breakpoints estándar Tailwind)
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Usa el prop `size` en <Modal> para los casos estándar.
+ * Internamente mapea al token Tailwind max-w-{size}.
+ *
+ * Referencia de anchos:
+ *   sm   →  384px   confirmaciones simples, alertas
+ *   md   →  448px   formularios de 1 campo (carrera, semestre)
+ *   lg   →  512px   formularios pequeños (asignatura)
+ *   xl   →  576px   formularios estándar (usuario)
+ *   2xl  →  672px   formularios con secciones (plan de estudio simple)
+ *   3xl  →  768px   formularios compuestos (plan de estudio completo)
+ *   4xl  →  896px   formularios grandes (registro estudiante)
+ *
+ * Uso:
+ *   <Modal size="md">       ← usa el token Tailwind
+ *   <CreateUpdateModal size="lg" ...>
+ *
+ * Para casos excepcionales con px arbitrarios, usa maxW + mdMaxW directamente:
+ *   <Modal maxW={450} mdMaxW={700}>
+ *
+ * DEPRECATED: MODAL_WIDTHS — usa `size` en su lugar.
+ */
+export const MODAL_WIDTHS = {
+  /** @deprecated Usa <Modal size="md"> */
+  small: { size: "md" as const },
+  /** @deprecated Usa <Modal size="2xl"> */
+  medium: { size: "2xl" as const },
+  /** @deprecated Usa <Modal size="4xl"> */
+  large: { size: "4xl" as const },
+} as const;
+
+export type ModalWidthKey = keyof typeof MODAL_WIDTHS;
 
 // FlexVariant and BoxVariant types are re-exported at the top of this file
 // from models/Components/ui/layout/layout-variants.ts

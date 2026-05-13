@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { User } from "../models/Pages/Users/User";
+import { User } from "../models/Pages/Management/Users/User";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 
 import { UserState } from "../models/store/userSlice";

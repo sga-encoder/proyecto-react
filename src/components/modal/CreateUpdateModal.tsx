@@ -5,7 +5,12 @@ import Box from "../ui/layout/Box";
 
 /**
  * CreateUpdateModal: Modal genérico para formularios de creación y edición.
- * Encapsula la lógica de apertura y el contenedor estilizado.
+ *
+ * Usa el prop `size` para controlar el ancho del modal de forma semántica:
+ *   <CreateUpdateModal size="md" ...>     ← formulario pequeño
+ *   <CreateUpdateModal size="3xl" ...>    ← formulario grande
+ *
+ * Nunca pases className="max-w-X" — eso escapa el sistema de diseño.
  */
 export const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
   isOpen,
@@ -14,8 +19,9 @@ export const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
   onSave,
   data,
   FormComponent,
-  className = "",
-  maxW = "xl",
+  className,
+  size,
+  ...rest
 }) => {
   const handleSuccess = () => {
     if (onSuccess) onSuccess();
@@ -23,7 +29,7 @@ export const CreateUpdateModal: React.FC<CreateUpdateModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className={className} maxW={maxW}>
+    <Modal isOpen={isOpen} onClose={onClose} size={size} className={className} {...rest}>
       <Box p={4} smP={6}>
         <FormComponent
           data={data}

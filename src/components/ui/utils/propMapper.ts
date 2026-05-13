@@ -138,20 +138,26 @@ export const getLayoutClasses = (props: LayoutProps): string[] => {
   if (props.w !== undefined) c.push(`w-${sv(props.w)}`);
   if (props.h !== undefined) c.push(`h-${sv(props.h)}`);
 
-  if (props.maxW !== undefined) c.push(`max-w-${fv(props.maxW)}`);
+  if (props.maxW !== undefined) {
+    if (typeof props.maxW === "number") c.push("max-w-(--max-w)");
+    else c.push(`max-w-${fv(props.maxW)}`);
+  }
   if (props.maxH !== undefined) c.push(`max-h-${fv(props.maxH)}`);
   if (props.minW !== undefined) c.push(`min-w-${fv(props.minW)}`);
   if (props.minH !== undefined) c.push(`min-h-${fv(props.minH)}`);
 
   // ── Sizing — responsive ──────────────────────────────────────────
   (["sm", "md", "lg", "xl", "xxl"] as const).forEach((b) => {
-    const w = props[`${b}W`];
-    const h = props[`${b}H`];
-    const mW = props[`${b}MaxW`];
+    const w = props[`${b}W` as keyof LayoutProps];
+    const h = props[`${b}H` as keyof LayoutProps];
+    const mW = props[`${b}MaxW` as keyof LayoutProps];
     const bpCls = b === "xxl" ? "2xl" : b;
     if (w  !== undefined) c.push(`${bpCls}:w-${fv(w)}`);
     if (h  !== undefined) c.push(`${bpCls}:h-${fv(h)}`);
-    if (mW !== undefined) c.push(`${bpCls}:max-w-${fv(mW)}`);
+    if (mW !== undefined) {
+      if (typeof mW === "number") c.push(`${bpCls}:max-w-(--${b}-max-w)`);
+      else c.push(`${bpCls}:max-w-${fv(mW)}`);
+    }
   });
 
   // ── Aspect ratio ─────────────────────────────────────────────────
@@ -737,6 +743,8 @@ const CUSTOM_PROPS = new Set<string>([
   "spacing", "smSpacing", "lgSpacing", "divider", "horizontal",
   // SurfaceProps
   "variant",
+  // Shorthands & Misc
+  "mobileFullWidth",
 ]);
 
 /**
@@ -746,7 +754,9 @@ const CUSTOM_PROPS = new Set<string>([
 export const extractDOMProps = (props: Record<string, any>): Record<string, any> => {
   const domProps: Record<string, any> = {};
   for (const key in props) {
-    if (!CUSTOM_PROPS.has(key)) {
+    // Filtro insensible a mayúsculas para atrapar smleft, smLeft, etc.
+    const isResponsive = /^(sm|md|lg|xl|2xl)/i.test(key);
+    if (!CUSTOM_PROPS.has(key) && !isResponsive) {
       domProps[key] = props[key];
     }
   }

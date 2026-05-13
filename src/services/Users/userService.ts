@@ -1,5 +1,5 @@
 import axios from "axios";
-import { User, RegisterUser } from "../../models/Pages/Users/User";
+import { User, RegisterUser } from "../../models/Pages/Management/Users/User";
 import { BaseUserService } from "./baseUserService";
 
 class UserService extends BaseUserService<User, RegisterUser> {

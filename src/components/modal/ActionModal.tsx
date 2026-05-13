@@ -58,7 +58,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
   });
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxW="md">
+    <Modal isOpen={isOpen} onClose={onClose} size="md">
       <Box p={6} smP={8}>
         <Stack align="center" spacing={6} alignText="center">
           {/* 0. Título (opcional) */}

@@ -1,21 +1,19 @@
 import { useMemo, useReducer } from "react";
 import { semesterService } from "../../services/Academic/SemesterService";
-import { AlertIcon } from "../../icons";
 import CreateUpdateSemesterModal from "../../components/modal/academic/CreateUpdateSemesterModal";
 import { semesterReducer, initialSemesterState } from "../../Reducer/Academic/semesterReducer";
 import { useCrud } from "../../hooks/useCrud";
-import InfoList from "../../components/ui/InfoList";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
 import { 
   entityNameSemester, 
   getColumnsSemester, 
   getActionsSemester, 
   getFilterFieldsSemester, 
-  getPagesActionsSemester 
+  getPagesActionsSemester,
+  getCrudModalIconSemester,
+  getRenderItemInfoSemester
 } from "../../constants/academic/semesterConfig";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
-import StatusIcon from "../../components/ui/StatusIcon";
-import { Icon } from "../../components/ui/Icon";
 
 export default function AcademicSemesters() {
   const [state, dispatch] = useReducer(semesterReducer, initialSemesterState);
@@ -47,6 +45,9 @@ export default function AcademicSemesters() {
   const filterFields = useMemo(() => getFilterFieldsSemester(), []);
   const pageActions = useMemo(() => getPagesActionsSemester(handleCreate), [handleCreate]);
 
+  const crudModalIcon = useMemo(() => getCrudModalIconSemester, []);
+  const renderItemInfo = useMemo(() => getRenderItemInfoSemester, []);
+
   return (
     <CrudPageLayout
       title={`Gestión de ${entityNameSemester}`}
@@ -72,15 +73,8 @@ export default function AcademicSemesters() {
       entityName={entityNameSemester}
       onConfirmStatus={confirmStatusChange}
       onConfirmDelete={confirmDelete}
-      crudModalIcon={(item) => (
-        <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
-      )}
-      renderItemInfo={(item) => (
-        <InfoList items={[
-          { label: "Nombre", value: item?.name },
-          { label: "Código", value: item?.code }
-        ]} />
-      )}
+      crudModalIcon={crudModalIcon}
+      renderItemInfo={renderItemInfo}
     />
   );
 }

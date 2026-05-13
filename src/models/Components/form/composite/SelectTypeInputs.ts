@@ -1,4 +1,5 @@
-
+import { ColumnConfig } from "../../tables/TableComponent";
+import { FilterSectionProps } from "./FilterSection";
 import { FormOption } from "../logic/DynamicFormSwitcher";
 import { Accept } from "react-dropzone";
 
@@ -126,6 +127,17 @@ export interface CustomUIConfig extends BaseInputProps {
   render: () => React.ReactNode;
 }
 
+export interface TableInputConfig extends BaseInputProps {
+  type: "table";
+  subType: "checkbox" | "radio";
+  data: any[];
+  columns: ColumnConfig[];
+  rowKey?: string | ((row: any) => string | number);
+  filterConfig?: Omit<FilterSectionProps, "data" | "onFilteredData">;
+  pagination?: boolean;
+  maxRows?: number;
+}
+
 export type SelectTypeInputsProps =
   | TextInputConfig
   | TextAreaInputConfig
@@ -143,5 +155,6 @@ export type SelectTypeInputsProps =
   | PhoneInputConfig
   | SwitcherInputConfig
   | HiddenInputConfig
-  | CustomUIConfig;
+  | CustomUIConfig
+  | TableInputConfig;
 
