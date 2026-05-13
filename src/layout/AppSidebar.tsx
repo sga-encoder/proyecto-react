@@ -18,7 +18,10 @@ const gestionItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Gestion",
-    subItems: [{ name: "Usuarios", path: "/management/users", pro: false }],
+    subItems: [
+      { name: "Usuarios", path: "/management/users"},
+      { name: "Registros de Alumnos", path: "/management/registration-students"},
+    ],
   },
   {
     icon: <GridIcon />,
