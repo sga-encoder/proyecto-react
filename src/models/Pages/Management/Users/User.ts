@@ -12,6 +12,7 @@ export interface User {
 }
 
 export interface RegisterUser {
+    code?: string;
     email: string;
     password?: string;
     role: Role["role"];

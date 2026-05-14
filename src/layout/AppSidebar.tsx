@@ -20,7 +20,8 @@ const gestionItems: NavItem[] = [
     name: "Gestion",
     subItems: [
       { name: "Usuarios", path: "/management/users"},
-      { name: "Registros de Alumnos", path: "/management/registration-students"},
+      { name: "Matricular Estudiantes", path: "/management/registration-students"},
+      { name: "Inscripciones", path: "/management/enrollments"}
     ],
   },
   {
@@ -31,6 +32,7 @@ const gestionItems: NavItem[] = [
       { name: "Semestres", path: "/academic/semesters" },
       { name: "Planes de Estudio", path: "/academic/study-plans" },
       { name: "Asignaturas", path: "/academic/subjects"},
+      { name: "Grupos", path: "/academic/groups"}
     ],
   }
 ];

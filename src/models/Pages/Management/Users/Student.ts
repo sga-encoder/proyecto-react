@@ -16,3 +16,23 @@ export interface Student extends User {
 export interface RegisterStudent extends RegisterUser {
     role: "STUDENT";
 }
+
+export interface StudentWithAllData extends Student {
+    registration?: {
+        career_id: string;
+        academic_status: string;
+        admission_period: string;
+        id: string;
+    };
+    enrollment?: {
+        subjects: {
+            enrollment_id: string;
+            group_id: string;
+            subject_id: string;
+            name: string;
+            code: string;
+            credits: number;
+        }[];
+        total_credits: number;
+    };
+}

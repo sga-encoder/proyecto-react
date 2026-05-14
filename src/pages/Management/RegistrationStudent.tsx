@@ -1,19 +1,19 @@
 import { useMemo, useReducer, useEffect } from "react";
-import { registrationStudentService } from "../../services/Users/RegistrationStudentService";
+import { registrationStudentService } from "../../services/Management/RegistrationStudentService";
 import CreateUpdateRegistrationStudentModal from "../../components/modal/management/CreateUpdateRegistrationStudentModal";
 import { registrationStudentReducer, initialRegistrationStudentState } from "../../Reducer/Management/registrationStudentReducer";
 import { useCrud } from "../../hooks/useCrud";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";
-import { 
-  entityNameRegistrationStudent, 
-  getColumnsRegistrationStudent, 
-  getActionsRegistrationStudent, 
-  getFilterFieldsRegistrationStudent, 
+import {
+  entityNameRegistrationStudent,
+  getColumnsRegistrationStudent,
+  getActionsRegistrationStudent,
+  getFilterFieldsRegistrationStudent,
   getPagesActionsRegistrationStudent,
   getCrudModalIconRegistrationStudent,
   getRenderItemInfoRegistrationStudent
 } from "../../constants/management/registrationStudentConfig";
-import { studentService } from "../../services/Users/studentService";
+import { studentService } from "../../services/Management/Users/studentService";
 import { careerService } from "../../services/Academic/CareerService";
 
 export default function ManagementRegistrationStudent() {
@@ -55,13 +55,13 @@ export default function ManagementRegistrationStudent() {
   }, []);
 
   const columns = useMemo(() => getColumnsRegistrationStudent(state.careers, state.students), [state.careers, state.students]);
-  const actions = useMemo(() => 
-    getActionsRegistrationStudent(handleUpdate, handleDisable, handleView), 
-  [handleUpdate, handleDisable, handleView]);
-  
+  const actions = useMemo(() =>
+    getActionsRegistrationStudent(handleUpdate, handleDisable, handleView),
+    [handleUpdate, handleDisable, handleView]);
+
   const filterFields = useMemo(() => getFilterFieldsRegistrationStudent(), []);
   const pageActions = useMemo(() => getPagesActionsRegistrationStudent(handleCreate), [handleCreate]);
-  
+
   const crudModalIcon = useMemo(() => getCrudModalIconRegistrationStudent, []);
   const renderItemInfo = useMemo(() => (item: any) => getRenderItemInfoRegistrationStudent(item, state.students), [state.students]);
 
@@ -86,7 +86,7 @@ export default function ManagementRegistrationStudent() {
           onSave={handleSave}
           data={createModal.selectedItem}
           students={state.students}
-          carrers={state.careers}
+          careers={state.careers}
         />
       }
       entityName={entityNameRegistrationStudent}
