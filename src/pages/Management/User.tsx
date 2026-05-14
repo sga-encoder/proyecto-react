@@ -1,10 +1,10 @@
 import { useMemo, useReducer } from "react";
 import { Student, RegisterStudent } from "../../models/Pages/Management/Users/Student";
 import { Teacher, RegisterTeacher } from "../../models/Pages/Management/Users/Teacher";
-import { studentService } from "../../services/Users/studentService";
-import { teacherService } from "../../services/Users/teacherService";
+import { studentService } from "../../services/Management/Users/studentService";
+import { teacherService } from "../../services/Management/Users/teacherService";
 import CreateUpdateUserModal from "../../components/modal/management/CreateUpdateUserModal";
-import { userService } from "../../services/Users/userService";
+import { userService } from "../../services/Management/Users/userService";
 import { userReducer, initialUserState } from "../../Reducer/Management/userReducer";
 import { useCrud } from "../../hooks/useCrud";
 import CrudPageLayout from "../../components/layout/CrudPageLayout";

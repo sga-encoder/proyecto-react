@@ -65,12 +65,22 @@ export class BaseService<T, TCreate = Partial<T>> implements ICrudService<T, TCr
         }
     }
 
+    async getOnlyActive(): Promise<T[]> {
+        try {
+            const response = await this.get()
+            return response.filter((item: any) => item.is_active);
+            
+        } catch (error) {
+            this.handleError(error, "obtener solo activos");
+        }
+    }
+
     async create(payload: TCreate): Promise<T | null> {
         try {
-            const response = await axios.post<T>(this.apiUrl, payload, {
+            const response = await axios.post<any>(this.apiUrl, payload, {
                 headers: this.getHeaders(),
             });
-            return response.data;
+            return response.data?.data || response.data;
         } catch (error) {
             this.handleError(error, "crear");
         }
@@ -78,12 +88,12 @@ export class BaseService<T, TCreate = Partial<T>> implements ICrudService<T, TCr
 
     async update(id: number | string, payload: Partial<T>): Promise<T | null> {
         try {
-            const response = await axios.put<T>(
+            const response = await axios.put<any>(
                 this.getUrlWithId(id),
                 payload,
                 { headers: this.getHeaders() }
             );
-            return response.data;
+            return response.data?.data || response.data;
         } catch (error) {
             this.handleError(error, "actualizar", id);
         }

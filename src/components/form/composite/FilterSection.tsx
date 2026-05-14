@@ -31,8 +31,11 @@ const FilterSection: React.FC<FilterSectionProps> = ({
   actions = [],
   id = "filter-collapse",
   children,
+  isAlwaysOpen = false,
+  hideClearButton = false,
 }) => {
-  const hasFilters = filterFields.length > 0;
+  const hasFilters = filterFields.length > 0 || !!children;
+  const showToggle = hasFilters && !isAlwaysOpen;
 
   // 🔹 Lógica de filtrado interna
   const lastFilteredRef = useRef<string>("");
@@ -144,6 +147,47 @@ const FilterSection: React.FC<FilterSectionProps> = ({
 
   useKeyboard({ shortcuts: sectionShortcuts });
 
+  const renderFields = () => (
+    <Flex className={FILTER_COLLAPSIBLE_VARIANTS.fields}>
+      {filterFields.map((field) => (
+        <Box key={field.name} className={FILTER_COLLAPSIBLE_VARIANTS.field}>
+          <SelectTypeInputs
+            {...(field as any)}
+            value={filterValues[field.name]}
+            onChange={(valOrEvt: any, dateStr?: string) => {
+              let finalValue = valOrEvt;
+
+              if (valOrEvt && typeof valOrEvt === 'object' && 'target' in valOrEvt) {
+                finalValue = valOrEvt.target.value;
+              }
+              else if (field.type === 'date' && typeof dateStr === 'string') {
+                finalValue = dateStr;
+              }
+
+              onFilterChange?.(field.name, finalValue);
+            }}
+          />
+        </Box>
+      ))}
+
+      {children}
+
+      {!hideClearButton && (onClear || onFilterChange) && (
+        <Flex variant="row-sm">
+          <Button
+            onClick={handleClear}
+            variant="outline"
+            size="sm"
+            mobileFullWidth
+          >
+            Limpiar
+            {clearShortcutKey && <ShortcutHint shortcutKey={clearShortcutKey} scope="global" variant="inline" />}
+          </Button>
+        </Flex>
+      )}
+    </Flex>
+  );
+
   return (
     <CollapsibleProvider>
       <Surface variant="filterPanel">
@@ -160,7 +204,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
           )}
 
           <Flex align="center" gap={3} fullWidth={!onSearch} justify={!onSearch ? "end" : undefined}>
-            {hasFilters && (
+            {showToggle && (
               <CollapsibleTrigger forId={id}>
                 {({ isOpen, toggle }) => (
                   <Button
@@ -185,54 +229,18 @@ const FilterSection: React.FC<FilterSectionProps> = ({
           </Flex>
         </Flex>
 
-        {/* Collapsible Area (Solo si hay filtros configurados) */}
-        {hasFilters && (
+        {isAlwaysOpen && hasFilters && (
+          <Box mt={4} pt={4} borderTop borderColor="gray-100" darkBorderColor="white/[0.05]">
+            {renderFields()}
+          </Box>
+        )}
+
+        {!isAlwaysOpen && hasFilters && (
           <CollapsibleContent
             id={id}
             className={FILTER_COLLAPSIBLE_VARIANTS.area}
           >
-            <Flex className={FILTER_COLLAPSIBLE_VARIANTS.fields}>
-              {filterFields.map((field) => (
-                <Box key={field.name} className={FILTER_COLLAPSIBLE_VARIANTS.field}>
-                  <SelectTypeInputs
-                    {...(field as any)}
-                    value={filterValues[field.name]}
-                    onChange={(valOrEvt: any, dateStr?: string) => {
-                      let finalValue = valOrEvt;
-
-                      // Si es un evento de React (para inputs de texto, etc.)
-                      if (valOrEvt && typeof valOrEvt === 'object' && 'target' in valOrEvt) {
-                        finalValue = valOrEvt.target.value;
-                      }
-                      // Si es un DatePicker (donde el segundo argumento es el string de fecha)
-                      else if (field.type === 'date' && typeof dateStr === 'string') {
-                        finalValue = dateStr;
-                      }
-
-                      onFilterChange?.(field.name, finalValue);
-                    }}
-                  />
-                </Box>
-              ))}
-
-              {/* Soporte para hijos personalizados (any input) */}
-              {children}
-
-              {/* Botón de limpiar filtros automático */}
-              {(onClear || onFilterChange) && (
-                <Flex variant="row-sm">
-                  <Button
-                    onClick={handleClear}
-                    variant="outline"
-                    size="sm"
-                    mobileFullWidth
-                  >
-                    Limpiar
-                    {clearShortcutKey && <ShortcutHint shortcutKey={clearShortcutKey} scope="global" variant="inline" />}
-                  </Button>
-                </Flex>
-              )}
-            </Flex>
+            {renderFields()}
           </CollapsibleContent>
         )}
       </Surface>

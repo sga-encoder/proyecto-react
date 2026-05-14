@@ -3,9 +3,9 @@ import {
   parseStudyPlanName as parseUtility, 
   stringifyStudyPlanName as stringifyUtility, 
   incrementVersion as incrementUtility,
-  ParsedStudyPlanName
 } from "../../utils/Academic/studyPlanUtils";
 import { StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
+import { ParsedStudyPlanName } from "../../models/utils/Academic/studyPlanUtils";
 
 class StudyPlanWithVersionControll extends BaseService<StudyPlanItem> {
   constructor() {

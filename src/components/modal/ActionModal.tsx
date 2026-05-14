@@ -60,7 +60,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md">
       <Box p={6} smP={8}>
-        <Stack align="center" spacing={6} alignText="center">
+        <Stack align="center" spacing={6}>
           {/* 0. Título (opcional) */}
           {title && (
             <Surface w="full" borderBottom pb={4} mb={6}>
@@ -81,7 +81,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
                 align="center"
                 justify="center"
                 fullWidth
-                fullHeight
+                h="full"
               >
                 <Surface rounded="full" overflow="hidden">
                   {icon}
@@ -104,7 +104,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
 
           {/* 3. Bloque de Datos / Contenido Adicional */}
           {data && (
-            <Box w="full" alignText="left">
+            <Box w="full">
               <Surface className={SURFACE_VARIANTS.dataBlock}>
                 {typeof data === "string" ? (
                   <Text variant="small" weight="medium" mono wrap="break-words">

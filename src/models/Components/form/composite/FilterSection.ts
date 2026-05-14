@@ -37,4 +37,6 @@ export interface FilterSectionProps {
 
   id?: string;
   children?: React.ReactNode;
+  isAlwaysOpen?: boolean;
+  hideClearButton?: boolean;
 }

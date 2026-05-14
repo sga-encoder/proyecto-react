@@ -136,6 +136,7 @@ export interface TableInputConfig extends BaseInputProps {
   filterConfig?: Omit<FilterSectionProps, "data" | "onFilteredData">;
   pagination?: boolean;
   maxRows?: number;
+  renderSelected?: (selectedRow: any, onClear: () => void) => React.ReactNode;
 }
 
 export type SelectTypeInputsProps =

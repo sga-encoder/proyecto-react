@@ -45,6 +45,7 @@ const CrudModals: React.FC<CrudModalsProps> = ({
           title={`Eliminar ${entityName}`}
           question={`¿Estás seguro de que deseas eliminar permanentemente este ${entityName.toLowerCase()}?`}
           description="Esta acción no se puede deshacer. Todos los datos asociados se perderán definitivamente."
+          icon={icon ? icon(deleteModal.item) : null}
           data={deleteModal.item && renderItemInfo ? renderItemInfo(deleteModal.item) : null}
           confirmLabel="Eliminar"
           variant="danger"

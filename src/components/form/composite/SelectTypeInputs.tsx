@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect, useMemo } from "react";
 import { FormikContext } from "formik";
 import Input from "../../ui/form/input/InputField";
 import Select from "../../ui/form/Select";
@@ -396,10 +396,9 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
       return <>{props.render()}</>;
 
     case "table": {
-      // Need a local state for filtered data if FilterSection is used
       const [filteredData, setFilteredData] = useState(props.data);
+      const [localFilterValues, setLocalFilterValues] = useState<Record<string, any>>({});
       
-      // Update filtered data when prop data changes
       useEffect(() => {
         setFilteredData(props.data);
       }, [props.data]);
@@ -416,7 +415,6 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         if (!row) return null;
         const key = props.rowKey || 'id';
 
-        // Case 1: Array of keys (returns an object with all requested fields)
         if (Array.isArray(key)) {
           return key.reduce((acc: any, k: string) => {
             acc[k] = getDeepValue(row, k);
@@ -424,14 +422,11 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           }, {});
         }
 
-        // Case 2: Custom function
         if (typeof key === 'function') return key(row);
 
-        // Case 3: Single string (potentially deep)
         return getDeepValue(row, key as string);
       };
 
-      // Helper to compare values (handles objects and primitives)
       const areValuesEqual = (a: any, b: any) => {
         if (a === b) return true;
         if (a && b && typeof a === 'object' && typeof b === 'object') {
@@ -440,10 +435,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         return false;
       };
 
-      // Handle selection change
       const handleSelectionChange = (selectedRows: any[]) => {
-        // If subType is radio, we expect a single value (usually an ID string)
-        // If subType is checkbox, we keep the array of objects for now (standard behavior)
         const newValue = props.subType === "radio" 
           ? (selectedRows.length > 0 ? getRowValue(selectedRows[0]) : "")
           : selectedRows;
@@ -453,6 +445,25 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           (props as any).onChange?.(newValue);
         }
       };
+
+      const handleClear = () => {
+        setField?.("");
+        if ('onChange' in props) {
+          (props as any).onChange?.("");
+        }
+      };
+
+      // Find the full row object for the selected value (needed for rendering)
+      const selectedValue = fValue ?? props.value;
+      const selectedFullRow = useMemo(() => {
+        if (props.subType !== "radio" || !selectedValue) return null;
+        return props.data.find((d: any) => areValuesEqual(getRowValue(d), selectedValue));
+      }, [selectedValue, props.data, props.rowKey]);
+
+      // If we have a selection and a render function, show the selection view
+      if (props.subType === "radio" && selectedFullRow && props.renderSelected) {
+        return <>{props.renderSelected(selectedFullRow, handleClear)}</>;
+      }
 
       return (
         <Box className={props.className}>
@@ -466,7 +477,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           
           {props.filterConfig && (
             <Box mb={4}>
-              {/* @ts-ignore - To avoid circular dependency issues with types */}
+              {/* @ts-ignore */}
               <React.Suspense fallback={<div />}>
                 {React.createElement(
                   LazyFilterSection as any,
@@ -474,12 +485,18 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
                     ...props.filterConfig,
                     data: props.data,
                     onFilteredData: setFilteredData,
+                    filterValues: localFilterValues,
+                    onFilterChange: (name: string, val: any) => setLocalFilterValues(prev => ({ ...prev, [name]: val })),
+                    onSearch: (val: string) => {
+                      setLocalFilterValues(prev => ({ ...prev, search: val }));
+                      props.filterConfig?.onSearch?.(val);
+                    }
                   }
                 )}
               </React.Suspense>
             </Box>
           )}
- 
+  
           <Box border borderColor="gray-200" darkBorderColor="white/[0.05]" rounded="xl" overflow="hidden">
             {/* @ts-ignore */}
             <React.Suspense fallback={<div />}>
@@ -489,23 +506,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
                   data: tableData,
                   columns: props.columns,
                   selectionMode: props.subType === "checkbox" ? "multiple" : "single",
-                  selectedRows: (() => {
-                    if (!fValue) return [];
-                    if (Array.isArray(fValue)) {
-                      // If array of objects (standard TableComponent behavior)
-                      if (fValue.length > 0 && typeof fValue[0] === 'object' && !Array.isArray(props.rowKey)) {
-                         return fValue;
-                      }
-                      // If array of IDs or composite objects, find them in data
-                      return tableData.filter((d: any) => {
-                         const val = getRowValue(d);
-                         return fValue.some((fv: any) => areValuesEqual(fv, val));
-                      });
-                    }
-                    // If single ID/Value/Object, find it
-                    const found = tableData.find((d: any) => areValuesEqual(getRowValue(d), fValue));
-                    return found ? [found] : [];
-                  })(),
+                  selectedRows: selectedFullRow ? [selectedFullRow] : (Array.isArray(selectedValue) ? selectedValue : []),
                   onSelectionChange: handleSelectionChange,
                   rowKey: props.rowKey,
                   pagination: props.pagination,

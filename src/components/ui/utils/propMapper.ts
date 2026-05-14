@@ -735,7 +735,7 @@ const CUSTOM_PROPS = new Set<string>([
   "disabled", "disabledOpacity", "disabledCursor",
   // FlexComponentProps
   "direction", "smDirection", "mdDirection", "lgDirection", "xlDirection",
-  "wrap", "inline", "fullWidth", "center",
+  "wrap", "inline", "fullWidth", "fullHeight", "center",
   // GridComponentProps
   "cols", "smCols", "mdCols", "lgCols", "xlCols",
   "rows", "autoFlow",
@@ -744,7 +744,7 @@ const CUSTOM_PROPS = new Set<string>([
   // SurfaceProps
   "variant",
   // Shorthands & Misc
-  "mobileFullWidth",
+  "mobileFullWidth", "alignText",
 ]);
 
 /**

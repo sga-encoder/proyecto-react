@@ -4,7 +4,7 @@ import { StorageProvider } from "../storage/StorageProvider";
 import { LocalStorageProvider } from "../storage/LocalStorageProvider";
 import { store } from "../store/store";
 import { setUser } from "../store/userSlice";
-import { userService } from "./Users/userService";
+import { userService } from "./Management/Users/userService";
 
 
 class SecurityService extends EventTarget {
