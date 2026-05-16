@@ -161,11 +161,6 @@ export const useEnrollmentsState = (creditLimit: number = 12) => {
         };
     }, [state.groups, state.workingEnrollments, state.selectedStudent, state.students, state.subjects, state.selectedCareerId, state.planSubjectsMapping, creditLimit]);
 
-    const handleFilteredData = (data: any[]) => dispatch({ type: "SET_FILTERED_DATA", payload: data });
-    const handleSearch = (query: string) => dispatch({ type: "SET_FILTER", field: "search", value: query });
-    const handleFilterChange = (name: string, value: string) => dispatch({ type: "SET_FILTER", field: name, value: value });
-    const handleClear = () => dispatch({ type: "SET_FILTER", field: "search", value: "" });
-
     return {
         state,
         dispatch,
@@ -175,14 +170,6 @@ export const useEnrollmentsState = (creditLimit: number = 12) => {
             enrolledGroups: memoizedSelectors.enrolledGroups,
             totalCredits: memoizedSelectors.totalCredits,
             creditLimit
-        },
-        filters: {
-            handleFilteredData,
-            handleSearch,
-            handleFilterChange,
-            handleClear,
-            filteredData: state.filteredData,
-            filters: state.filters
         }
     };
 };

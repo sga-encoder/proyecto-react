@@ -3,13 +3,14 @@ import React from "react";
 import RenameStudyPlanModal from "../../../components/modal/academic/studyPlan/RenameStudyPlanModal";
 import CreateNewStudyPlanModal from "../../../components/modal/academic/studyPlan/CreateNewStudyPlanModal";
 import PublishStudyPlanModal from "../../../components/modal/academic/studyPlan/PublishStudyPlanModal";
-import ActionModal from "../../../components/modal/ActionModal";
 import { StudyPlanModalsProps } from "../../../models/Components/academic/studyPlan/StudyPlanModals.ts";
 import { 
     getCrudModalIconStudyPlanPublish,
     getCrudModalIconStudyPlanDelete, 
 } from "../../../constants/academic/studyPlanConfig";
 
+
+import AssignmentModalsContainer from "../../../components/layout/AssignmentModalsContainer";
 
 export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
     state,
@@ -37,9 +38,36 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
     const { isCurrentPlanPublished } = selectors;
     const { handleConfirmPublishedPlanWarning } = actions;
 
-
     return (
-        <>
+        <AssignmentModalsContainer
+            deleteConfig={{
+                isOpen: isDeleteModalOpen,
+                item: itemToDelete,
+                title: "Quitar Asignatura",
+                question: "¿Estás seguro de quitar esta asignatura?",
+                getDescription: (item) => `Se eliminará "${subjects.find((s: any) => s.id === item?.id)?.name || 'la asignatura'}" de la mesa de trabajo actual. Deberás guardar el borrador para confirmar los cambios.`,
+                confirmLabel: "Quitar",
+                icon: getCrudModalIconStudyPlanDelete(),
+                onConfirm: (item) => {
+                    if (item) {
+                        dispatch({ type: "REMOVE_WORKING_ITEM", payload: item.id });
+                    }
+                    dispatch({ type: "CLOSE_DELETE_MODAL" });
+                }
+            }}
+            onCloseDelete={() => dispatch({ type: "CLOSE_DELETE_MODAL" })}
+            
+            statusConfig={{
+                isOpen: isPublishedPlanWarningOpen,
+                title: "Plan Publicado",
+                question: "Plan Publicado",
+                description: "Este plan está publicado. Para realizar cambios, se creará automáticamente una versión borrador. Los cambios se guardarán en la nueva versión sin afectar la publicada.",
+                confirmLabel: "Continuar y Crear Borrador",
+                icon: getCrudModalIconStudyPlanPublish(),
+                onConfirm: () => handleConfirmPublishedPlanWarning()
+            }}
+            onCloseStatus={() => dispatch({ type: "TOGGLE_PUBLISHED_PLAN_WARNING", payload: false })}
+        >
             <RenameStudyPlanModal
                 isOpen={isRenamingModalOpen}
                 onClose={() => dispatch({ type: "TOGGLE_RENAMING_MODAL", payload: false })}
@@ -65,35 +93,6 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
                 selectedYear={selectedYear}
                 selectedVersion={selectedVersion}
             />
-
-            <ActionModal
-                isOpen={isPublishedPlanWarningOpen}
-                onClose={() => dispatch({ type: "TOGGLE_PUBLISHED_PLAN_WARNING", payload: false })}
-                onConfirm={() => handleConfirmPublishedPlanWarning()}
-                title="Plan Publicado"
-                question="Plan Publicado"
-                description="Este plan está publicado. Para realizar cambios, se creará automáticamente una versión borrador. Los cambios se guardarán en la nueva versión sin afectar la publicada."
-                confirmLabel="Continuar y Crear Borrador"
-                variant="warning"
-                icon={getCrudModalIconStudyPlanPublish()}
-            />
-
-            <ActionModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => dispatch({ type: "CLOSE_DELETE_MODAL" })}
-                onConfirm={() => {
-                    if (itemToDelete) {
-                        dispatch({ type: "REMOVE_WORKING_ITEM", payload: itemToDelete.id });
-                    }
-                    dispatch({ type: "CLOSE_DELETE_MODAL" });
-                }}
-                title="Quitar Asignatura"
-                question="¿Estás seguro de quitar esta asignatura?"
-                description={`Se eliminará "${subjects.find((s: any) => s.id === itemToDelete?.id)?.name || 'la asignatura'}" de la mesa de trabajo actual. Deberás guardar el borrador para confirmar los cambios.`}
-                confirmLabel="Quitar"
-                variant="danger"
-                icon={getCrudModalIconStudyPlanDelete()}
-            />
-        </>
+        </AssignmentModalsContainer>
     );
 };

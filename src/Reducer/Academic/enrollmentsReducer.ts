@@ -1,9 +1,10 @@
 import { Enrollment } from "../../models/Pages/Management/Enrollments";
 import { Group } from "../../models/Pages/Academic/Group";
 import { Student } from "../../models/Pages/Management/Users/Student";
-import { BaseState, BaseAction } from "../BaseReducer";
+import { BaseState, BaseAction, createBaseReducer } from "../BaseReducer";
 import { Subject } from "../../models/Pages/Academic/Subject";
 import { StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
+
 export type EnrollmentsFilterState = {
   search: string;
   status: string;
@@ -33,16 +34,10 @@ export type EnrollmentsAction =
   | { type: "SET_STUDY_PLANS"; payload: StudyPlanItem[] }
   | { type: "SET_PLAN_SUBJECTS_MAPPING"; payload: { planId: string, planName: string, careerId: string, careerName: string, subjects: string[] }[] };
 
+const base = createBaseReducer<Group, Group, EnrollmentsFilterState>({ search: "", status: "" });
+
 export const initialEnrollmentsState: EnrollmentsState = {
-  data: [],
-  filteredData: [],
-  filters: {
-    search: "",
-    status: "",
-  },
-  createModal: { isOpen: false, selectedItem: null },
-  statusModal: { isOpen: false, item: null },
-  deleteModal: { isOpen: false, item: null },
+  ...base.initialState,
   students: [],
   groups: [],
   subjects: [],
@@ -55,6 +50,13 @@ export const initialEnrollmentsState: EnrollmentsState = {
 };
 
 export const enrollmentsReducer = (state: EnrollmentsState, action: EnrollmentsAction): EnrollmentsState => {
+  // 1. Delegar al BaseReducer las acciones estándar (SET_FILTER, RESET_FILTERS, SET_FILTERED_DATA, modales CRUD, etc.)
+  const baseState = base.reducer(state, action as any);
+  if (baseState !== state) {
+    return baseState as EnrollmentsState;
+  }
+
+  // 2. Manejar acciones específicas del dominio
   switch (action.type) {
     case "SET_STUDENTS":
       return { ...state, students: action.payload };
@@ -72,13 +74,6 @@ export const enrollmentsReducer = (state: EnrollmentsState, action: EnrollmentsA
       return { ...state, studyPlans: action.payload };
     case "SET_PLAN_SUBJECTS_MAPPING":
       return { ...state, planSubjectsMapping: action.payload };
-    case "SET_FILTER":
-      return {
-        ...state,
-        filters: { ...state.filters, [action.field]: action.value },
-      };
-    case "SET_FILTERED_DATA":
-      return { ...state, filteredData: action.payload };
     default:
       return state;
   }

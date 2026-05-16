@@ -1,16 +1,15 @@
 import { StudyPlan, StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
 import { Career } from "../../models/Pages/Academic/Career";
 import { Subject } from "../../models/Pages/Academic/Subject";
-import { BaseState, BaseAction } from "../BaseReducer";
+import { BaseState, BaseAction, createBaseReducer } from "../BaseReducer";
 import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
-
 
 export type StudyPlanFilterState = {
   search: string;
   status: string;
 };
 
-export type StudyPlanState = Omit<BaseState<Subject, Subject, StudyPlanFilterState>, 'createModal'> & {
+export type StudyPlanState = BaseState<Subject, Subject, StudyPlanFilterState> & {
   careers: Career[];
   studyPlans: StudyPlanItem[];
   filteredStudyPlans: StudyPlanItem[];
@@ -31,11 +30,10 @@ export type StudyPlanState = Omit<BaseState<Subject, Subject, StudyPlanFilterSta
   isCreatePlanModalOpen: boolean;
   isPublishModalOpen: boolean;
   isPublishedPlanWarningOpen: boolean;
-
 };
 
 export type StudyPlanAction =
-  | Exclude<BaseAction<Subject, Subject, StudyPlanFilterState>, { type: "OPEN_CREATE_MODAL" } | { type: "CLOSE_CREATE_MODAL" }>
+  | BaseAction<Subject, Subject, StudyPlanFilterState>
   | { type: "SET_CAREERS"; payload: Career[] }
   | { type: "SET_STUDY_PLANS"; payload: StudyPlanItem[] }
   | { type: "SET_YEARS"; payload: number[] }
@@ -53,7 +51,6 @@ export type StudyPlanAction =
   | { type: "TOGGLE_PUBLISHED_PLAN_WARNING"; payload: boolean }
   | { type: "APPLY_FILTERS" };
 
-
 const storageProvider = new LocalStorageProvider();
 
 const getInitialComplexValue = <T>(key: string, defaultValue: T): T => {
@@ -68,15 +65,10 @@ const getInitialComplexValue = <T>(key: string, defaultValue: T): T => {
   }
 };
 
+const base = createBaseReducer<Subject, Subject, StudyPlanFilterState>({ search: "", status: "" });
+
 export const initialStudyPlanState: StudyPlanState = {
-  data: [],
-  filteredData: [],
-  filters: {
-    search: "",
-    status: "",
-  },
-  statusModal: { isOpen: false, item: null },
-  deleteModal: { isOpen: false, item: null },
+  ...base.initialState,
   careers: [],
   studyPlans: [],
   filteredStudyPlans: [],
@@ -122,96 +114,81 @@ const getFilteredStudyPlans = (state: StudyPlanState): StudyPlanItem[] => {
 };
 
 export const studyPlanReducer = (state: StudyPlanState, action: StudyPlanAction): StudyPlanState => {
-  let newState = state;
+  const baseState = base.reducer(state as any, action as any);
+  let newState = baseState !== state ? (baseState as StudyPlanState) : state;
 
-  switch (action.type) {
-    case "SET_DATA":
-      newState = { ...state, data: action.payload };
-      break;
-    case "SET_FILTERED_DATA":
-      newState = { ...state, filteredData: action.payload };
-      break;
-    case "SET_FILTER":
-      newState = {
-        ...state,
-        filters: { ...state.filters, [action.field]: action.value },
-      };
-      break;
-    case "SET_CAREERS":
-      newState = { ...state, careers: action.payload };
-      break;
-    case "SET_STUDY_PLANS": {
-      const data = action.payload;
-        const uniqueYears = Array.from(
-          new Set(data.map((plan) => plan.year))
-        ).sort((a, b) => b - a);
+  if (baseState === state) {
+    switch (action.type) {
+      case "SET_CAREERS":
+        newState = { ...state, careers: action.payload };
+        break;
+      case "SET_STUDY_PLANS": {
+        const data = action.payload;
+          const uniqueYears = Array.from(
+            new Set(data.map((plan) => plan.year))
+          ).sort((a, b) => b - a);
 
-      newState = { ...state, studyPlans: data, years: uniqueYears };
-      break;
+        newState = { ...state, studyPlans: data, years: uniqueYears };
+        break;
+      }
+      case "SET_YEARS":
+        newState = { ...state, years: action.payload };
+        break;
+
+      case "SET_SELECTED_CAREER":
+        newState = { ...state, selectedCareer: action.payload };
+        break;
+      case "SET_SELECTED_YEAR":
+        newState = { ...state, selectedYear: action.payload };
+        break;
+      case "SET_FILTER_BY_NAME":
+        newState = { ...state, filterByName: action.payload };
+        break;
+      case "SET_SELECTED_VERSION":
+        newState = { ...state, selectedVersion: action.payload };
+        break;
+
+      case "TOGGLE_RENAMING_MODAL":
+        newState = { ...state, isRenamingModalOpen: action.payload };
+        break;
+      case "TOGGLE_CREATE_PLAN_MODAL":
+        newState = { ...state, isCreatePlanModalOpen: action.payload };
+        break;
+      case "TOGGLE_PUBLISHED_PLAN_WARNING":
+        newState = { ...state, isPublishedPlanWarningOpen: action.payload };
+        break;
+      case "TOGGLE_PUBLISH_MODAL":
+        newState = { ...state, isPublishModalOpen: action.payload };
+        break;
+
+      case "SET_WORKING_ITEMS":
+        newState = { 
+          ...state, 
+          workingPlanItems: Array.isArray(action.payload) ? action.payload : [], 
+          hasUnsavedChanges: false 
+        };
+        break;
+      case "ADD_WORKING_ITEM":
+        newState = {
+          ...state,
+          workingPlanItems: [...state.workingPlanItems, action.payload],
+          hasUnsavedChanges: true
+        };
+        break;
+      case "REMOVE_WORKING_ITEM":
+        newState = {
+          ...state,
+          workingPlanItems: state.workingPlanItems.filter(item => item.id !== action.payload),
+          hasUnsavedChanges: true
+        };
+        break;
+      case "SET_HAS_UNSAVED_CHANGES":
+        newState = { ...state, hasUnsavedChanges: action.payload };
+        break;
+
+      default:
+        break;
     }
-    case "SET_YEARS":
-      newState = { ...state, years: action.payload };
-      break;
-
-    case "SET_SELECTED_CAREER":
-      newState = { ...state, selectedCareer: action.payload };
-      break;
-    case "SET_SELECTED_YEAR":
-      newState = { ...state, selectedYear: action.payload };
-      break;
-    case "SET_FILTER_BY_NAME":
-      newState = { ...state, filterByName: action.payload };
-      break;
-    case "SET_SELECTED_VERSION":
-      newState = { ...state, selectedVersion: action.payload };
-      break;
-
-    case "TOGGLE_RENAMING_MODAL":
-      newState = { ...state, isRenamingModalOpen: action.payload };
-      break;
-    case "TOGGLE_CREATE_PLAN_MODAL":
-      newState = { ...state, isCreatePlanModalOpen: action.payload };
-      break;
-    case "TOGGLE_PUBLISHED_PLAN_WARNING":
-      newState = { ...state, isPublishedPlanWarningOpen: action.payload };
-      break;
-    case "TOGGLE_PUBLISH_MODAL":
-      newState = { ...state, isPublishModalOpen: action.payload };
-      break;
-
-    case "SET_WORKING_ITEMS":
-      newState = { 
-        ...state, 
-        workingPlanItems: Array.isArray(action.payload) ? action.payload : [], 
-        hasUnsavedChanges: false 
-      };
-      break;
-    case "ADD_WORKING_ITEM":
-      newState = {
-        ...state,
-        workingPlanItems: [...state.workingPlanItems, action.payload],
-        hasUnsavedChanges: true
-      };
-      break;
-    case "REMOVE_WORKING_ITEM":
-      newState = {
-        ...state,
-        workingPlanItems: state.workingPlanItems.filter(item => item.id !== action.payload),
-        hasUnsavedChanges: true
-      };
-      break;
-    case "OPEN_DELETE_MODAL":
-      newState = { ...state, deleteModal: { isOpen: true, item: action.payload } };
-      break;
-    case "CLOSE_DELETE_MODAL":
-      newState = { ...state, deleteModal: { ...state.deleteModal, isOpen: false } };
-      break;
-    case "SET_HAS_UNSAVED_CHANGES":
-      newState = { ...state, hasUnsavedChanges: action.payload };
-      break;
-
-    default:
-      return state;
   }
 
   if (

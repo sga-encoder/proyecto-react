@@ -5,24 +5,7 @@ import { useKeyboardContext } from "../context/KeyboardContext";
 // Tipos
 // ─────────────────────────────────────────────
 
-type Scope = "global" | "table" | "form" | "modal" | "sidebar";
-
-interface ShortcutConfig {
-  key: string;
-  alt?: boolean;
-  mod?: boolean;
-  shift?: boolean;
-  scope: Scope;
-  description: string;
-  handler: () => void;
-}
-
-interface UseKeyboardOptions {
-  // Si se pasa un scope, este hook lo activa al montar y lo desactiva al desmontar
-  // Útil para tablas y formularios que quieren "tomar el control" del teclado
-  activateScope?: Scope;
-  shortcuts: Record<string, ShortcutConfig>;
-}
+import { UseKeyboardOptions } from "../models/hooks/useKeyboard";
 
 // ─────────────────────────────────────────────
 // Hook personalizado

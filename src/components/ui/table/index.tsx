@@ -1,38 +1,4 @@
-import { ReactNode } from "react";
-
-// Props for Table
-interface TableProps {
-  children: ReactNode; // Table content (thead, tbody, etc.)
-  className?: string; // Optional className for styling
-}
-
-// Props for TableHeader
-interface TableHeaderProps {
-  children: ReactNode; // Header row(s)
-  className?: string; // Optional className for styling
-}
-
-// Props for TableBody
-interface TableBodyProps {
-  children: ReactNode; // Body row(s)
-  className?: string; // Optional className for styling
-}
-
-// Props for TableRow
-interface TableRowProps {
-  children: ReactNode; // Cells (th or td)
-  isSelected?: boolean; // Whether the row is selected
-  className?: string; // Optional className for styling
-  style?: React.CSSProperties; // Optional inline styles for grid layouts
-}
-
-// Props for TableCell
-interface TableCellProps {
-  children?: ReactNode; // Cell content
-  isHeader?: boolean; // If true, renders as <th>, otherwise <td>
-  className?: string; // Optional className for styling
-  tag?: "th" | "td" | "div"; // Custom tag (e.g. 'div' for cards)
-}
+import { TableProps, TableHeaderProps, TableBodyProps, TableRowProps, TableCellProps } from "../../../models/Components/ui/table/Table";
 
 import { TABLE_ROW_VARIANTS } from "../utils/variants";
 import { cn } from "../utils/propMapper";

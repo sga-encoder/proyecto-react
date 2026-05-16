@@ -1,61 +1,66 @@
-import React from "react";
 import AssignmentPageLayout from "../../components/layout/AssignmentPageLayout";
+import AssignmentSummary from "../../components/layout/AssignmentSummary";
 import { useTeacherAssignmentsState } from "../../hooks/management/TeacherAssignments/useTeacherAssignmentsState";
 import { useTeacherAssignmentsActions } from "../../hooks/management/TeacherAssignments/useTeacherAssignmentsActions";
 import { TeacherAssignmentsFilters } from "../../components/management/TeacherAssignments/TeacherAssignmentsFilters";
-import { TeacherAssignmentsSummary } from "../../components/management/TeacherAssignments/TeacherAssignmentsSummary";
 import { AvailableGroups } from "../../components/management/TeacherAssignments/AvailableGroups";
 import { AssignedGroups } from "../../components/management/TeacherAssignments/AssignedGroups";
 import { entityNameTeacherAssignments } from "../../constants/management/teacherAssignmentsConfig";
+import { useAssignmentLayout } from "../../hooks/useAssignmentLayout";
 
 export default function TeacherAssignments() {
-    const { state, dispatch, selectors, filters } = useTeacherAssignmentsState();
+    const { state, dispatch, selectors } = useTeacherAssignmentsState();
     const actions = useTeacherAssignmentsActions({ state, dispatch, selectors });
 
-    const selectedTeacherData = state.teachers.find(
-        (t) => (t.profile?.id || t.id) === state.selectedTeacher
-    );
-
-    const teacherName = selectedTeacherData
-        ? `${selectedTeacherData.profile?.first_name || ""} ${selectedTeacherData.profile?.last_name || ""}`
-        : "";
+    const { 
+        isSelected, 
+        selectedEntity: selectedTeacherData, 
+        displayName: teacherName,
+        filterHandlers,
+        handleMainFilterChange
+    } = useAssignmentLayout({
+        entities: state.teachers,
+        selectedId: state.selectedTeacher,
+        workingItems: state.workingGroups,
+        dispatch
+    });
 
     const specialty = selectedTeacherData?.profile?.specialty || "";
     const identification = selectedTeacherData?.profile?.identification || "";
+
+    const onMainFilterChange = handleMainFilterChange({
+        teacher_id: actions.handleTeacherChange
+    });
 
     return (
         <AssignmentPageLayout
             title={entityNameTeacherAssignments}
             description="Gestiona los grupos asignados a cada profesor."
             breadcrumb={entityNameTeacherAssignments}
-            isEntitySelected={!!state.selectedTeacher}
+            isEntitySelected={isSelected}
             filtersSlot={
                 <TeacherAssignmentsFilters
                     teachers={state.teachers}
                     selectedTeacher={state.selectedTeacher}
-                    onFilterChange={(name, value) => {
-                        if (name === "teacher_id") {
-                            actions.handleTeacherChange(value);
-                        }
-                    }}
+                    onFilterChange={onMainFilterChange}
                 />
             }
             summarySlot={
-                <TeacherAssignmentsSummary
-                    assignedGroupsCount={state.workingGroups.length}
-                    specialty={specialty}
-                    identification={identification}
+                <AssignmentSummary
+                    stats={[
+                        { label: "Grupos Asignados", value: state.workingGroups.length, type: "stat", variant: "blue" },
+                        { label: "Especialidad", value: specialty || "No definida", type: "stat", variant: "warning" },
+                        { label: "Identificación", value: identification, type: "stat", variant: "success" }
+                    ]}
                 />
             }
             availableSlot={
                 <AvailableGroups
                     filteredData={state.filteredData}
                     filters={state.filters}
-                    isTeacherSelected={!!state.selectedTeacher}
+                    isTeacherSelected={isSelected}
                     onAdd={actions.handleAddGroup}
-                    handleSearch={filters.handleSearch}
-                    handleFilteredData={filters.handleFilteredData}
-                    handleClear={filters.handleClear}
+                    {...filterHandlers}
                     data={selectors.availableGroups}
                     subjects={state.subjects}
                 />

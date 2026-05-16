@@ -3,7 +3,6 @@ import FilterSection from "../../../components/form/composite/FilterSection";
 import TableComponent from "../../../components/tables/TableComponent";
 import { PlusIcon } from "../../../icons";
 import { getColumnsAvailableGroupsForEnrollments } from "../../../constants/management/enrollmentsConfig";
-import { Subject } from "../../../models/Pages/Academic/Subject";
 import Box from "../../ui/layout/Box";
 import Stack from "../../ui/layout/Stack";
 import Flex from "../../ui/layout/Flex";
@@ -12,18 +11,7 @@ import IconBox from "../../ui/dataDisplay/IconBox";
 import { Icon } from "../../ui/Icon";
 import { Group } from "../../../models/Pages/Academic/Group";
 
-interface AvailableGroupsProps {
-    filteredData: any[];
-    filters: any;
-    isStudentSelected: boolean;
-    onAdd: (group: Group) => void;
-    handleFilteredData: (data: any[]) => void;
-    handleSearch: (query: string) => void;
-    handleFilterChange: (name: string, value: string) => void;
-    handleClear: () => void;
-    data: any[];
-    subjects: Subject[];
-}
+import { AvailableGroupsProps } from "../../../models/Components/academic/Enrollments/AvailableGroups";
 
 export const AvailableGroups: React.FC<AvailableGroupsProps> = ({
     filteredData,

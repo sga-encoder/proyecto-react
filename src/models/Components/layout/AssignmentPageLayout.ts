@@ -10,4 +10,6 @@ export interface AssignmentPageLayoutProps {
     availableSlot: React.ReactNode;
     currentSlot: React.ReactNode;
     modalsSlot?: React.ReactNode;
+    isLoading?: boolean;
 }
+

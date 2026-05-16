@@ -7,12 +7,11 @@ import { teacherService } from "../../../services/Management/Users/teacherServic
 import { groupService } from "../../../services/Academic/GroupService";
 import { subjectService } from "../../../services/Academic/SubjectService";
 import { ghostTeacherService } from "../../../services/Academic/GhostTeacherService";
-import { useFilter } from "../../useFilter";
 
 export const useTeacherAssignmentsState = () => {
     const [state, dispatch] = useReducer(teacherAssignmentsReducer, initialTeacherAssignmentsState);
-    const filterProps = useFilter({ dispatch });
     const [ghostTeacherId, setGhostTeacherId] = useState<string | null>(null);
+
 
     useEffect(() => {
         const loadInitialData = async () => {
@@ -58,6 +57,5 @@ export const useTeacherAssignmentsState = () => {
         state,
         dispatch,
         selectors,
-        filters: filterProps,
     };
 };

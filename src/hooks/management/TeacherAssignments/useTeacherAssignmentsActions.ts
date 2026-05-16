@@ -1,16 +1,8 @@
 import { useCallback } from "react";
-import { TeacherAssignmentsState, TeacherAssignmentsAction } from "../../../Reducer/Management/teacherAssignmentsReducer";
 import { groupService } from "../../../services/Academic/GroupService";
 import { Group } from "../../../models/Pages/Academic/Group";
 
-interface UseTeacherAssignmentsActionsProps {
-    state: TeacherAssignmentsState;
-    dispatch: React.Dispatch<TeacherAssignmentsAction>;
-    selectors: {
-        availableGroups: Group[];
-        ghostTeacherId: string | null;
-    };
-}
+import { UseTeacherAssignmentsActionsProps } from "../../../models/hooks/management/TeacherAssignments/useTeacherAssignmentsActions";
 
 export const useTeacherAssignmentsActions = ({ state, dispatch, selectors }: UseTeacherAssignmentsActionsProps) => {
 
@@ -48,7 +40,7 @@ export const useTeacherAssignmentsActions = ({ state, dispatch, selectors }: Use
                 dispatch({ type: "SET_WORKING_GROUPS", payload: newWorkingGroups });
 
                 // Actualizamos la lista filtrada (disponibles)
-                const newAvailable = selectors.availableGroups.filter(g => g.id !== group.id);
+                // const newAvailable = selectors.availableGroups.filter(g => g.id !== group.id);
                 // Si la búsqueda está activa, esto lo maneja el useEffect de filtros, 
                 // pero por consistencia podemos inyectar un cambio.
             }

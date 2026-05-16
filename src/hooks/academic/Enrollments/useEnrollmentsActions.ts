@@ -2,11 +2,7 @@ import { Group } from "../../../models/Pages/Academic/Group";
 
 import { enrollmentsService } from "../../../services/Management/EnrollmentsService";
 
-interface UseEnrollmentsActionsProps {
-    state: any;
-    dispatch: any;
-    selectors: any;
-}
+import { UseEnrollmentsActionsProps } from "../../../models/hooks/academic/Enrollments/useEnrollmentsActions";
 
 export const useEnrollmentsActions = ({ state, dispatch }: UseEnrollmentsActionsProps) => {
 

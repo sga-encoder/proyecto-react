@@ -1,6 +1,6 @@
 import { Group } from "../../models/Pages/Academic/Group";
 import { Teacher } from "../../models/Pages/Management/Users/Teacher";
-import { BaseState, BaseAction } from "../BaseReducer";
+import { BaseState, BaseAction, createBaseReducer } from "../BaseReducer";
 import { Subject } from "../../models/Pages/Academic/Subject";
 
 export type TeacherAssignmentsFilterState = {
@@ -25,16 +25,10 @@ export type TeacherAssignmentsAction =
   | { type: "SET_SELECTED_TEACHER"; payload: string }
   | { type: "SET_WORKING_GROUPS"; payload: Group[] };
 
+const base = createBaseReducer<Group, Group, TeacherAssignmentsFilterState>({ search: "", status: "" });
+
 export const initialTeacherAssignmentsState: TeacherAssignmentsState = {
-  data: [],
-  filteredData: [],
-  filters: {
-    search: "",
-    status: "",
-  },
-  createModal: { isOpen: false, selectedItem: null },
-  statusModal: { isOpen: false, item: null },
-  deleteModal: { isOpen: false, item: null },
+  ...base.initialState,
   teachers: [],
   groups: [],
   subjects: [],
@@ -46,6 +40,11 @@ export const teacherAssignmentsReducer = (
   state: TeacherAssignmentsState,
   action: TeacherAssignmentsAction
 ): TeacherAssignmentsState => {
+  const baseState = base.reducer(state, action as any);
+  if (baseState !== state) {
+    return baseState as TeacherAssignmentsState;
+  }
+
   switch (action.type) {
     case "SET_TEACHERS":
       return { ...state, teachers: action.payload };
@@ -57,13 +56,6 @@ export const teacherAssignmentsReducer = (
       return { ...state, selectedTeacher: action.payload };
     case "SET_WORKING_GROUPS":
       return { ...state, workingGroups: action.payload };
-    case "SET_FILTER":
-      return {
-        ...state,
-        filters: { ...state.filters, [action.field]: action.value },
-      };
-    case "SET_FILTERED_DATA":
-      return { ...state, filteredData: action.payload };
     default:
       return state;
   }

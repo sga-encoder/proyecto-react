@@ -11,13 +11,7 @@ import Text from "../../ui/typography/Text";
 import IconBox from "../../ui/dataDisplay/IconBox";
 import { Icon } from "../../ui/Icon";
 
-interface CurrentEnrollmentsProps {
-    data: any[];
-    studentName: string;
-    onRemove: (enrollmentId: string) => void;
-    onSearch: (term: string) => void;
-    onClear: () => void;
-}
+import { CurrentEnrollmentsProps } from "../../../models/Components/academic/Enrollments/CurrentEnrollments";
 
 export const CurrentEnrollments: React.FC<CurrentEnrollmentsProps> = ({
     data,

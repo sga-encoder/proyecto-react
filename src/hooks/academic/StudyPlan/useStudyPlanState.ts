@@ -1,5 +1,5 @@
 import { useReducer, useEffect, useMemo } from "react";
-import { studyPlanReducer, initialStudyPlanState, StudyPlanFilterState } from "../../../Reducer/Academic/studyPlanReducer";
+import { studyPlanReducer, initialStudyPlanState } from "../../../Reducer/Academic/studyPlanReducer";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { studyPlanService } from "../../../services/Academic/StudyPlanServices";
 
@@ -112,11 +112,6 @@ export const useStudyPlanState = () => {
         setSavedHasChanges(hasUnsavedChanges);
     }, [selectedCareer, selectedYear, filterByName, selectedVersion, workingPlanItems, hasUnsavedChanges, setSavedCareer, setSavedYear, setSavedNameFilter, setSavedVersion, setSavedWorkingItems, setSavedHasChanges]);
 
-    const handleFilteredData = (data: any[]) => dispatch({ type: "SET_FILTERED_DATA", payload: data });
-    const handleSearch = (query: string) => dispatch({ type: "SET_FILTER", field: "search", value: query });
-    const handleFilterChange = (name: keyof StudyPlanFilterState, value: string) => dispatch({ type: "SET_FILTER", field: name, value: value });
-    const handleClear = () => dispatch({ type: "SET_FILTER", field: "search", value: "" });
-
     return {
         state,
         dispatch,
@@ -130,14 +125,6 @@ export const useStudyPlanState = () => {
             subjectsAvailableToAdd,
             currentSelectedPlanData,
             filteredStudyPlans: state.filteredStudyPlans
-        },
-        filters: {
-            handleFilteredData,
-            handleSearch,
-            handleFilterChange,
-            handleClear,
-            filteredData: state.filteredData,
-            filters: state.filters
         }
     };
 };
