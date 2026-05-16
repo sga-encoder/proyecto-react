@@ -28,6 +28,7 @@ import AcademicStudyPlan from "./pages/Academic/StudyPlan";
 import ManagementRegistrationStudents from "./pages/Management/RegistrationStudent";
 import AcademicGroups from "./pages/Academic/Group";
 import ManagementEnrollments from "./pages/Management/Enrollments";
+import ManagementTeacherAssignments from "./pages/Management/TeacherAssignments";
 
 export default function App() {
   return (
@@ -49,6 +50,7 @@ export default function App() {
               <Route index path="/academic/study-plans" element={<AcademicStudyPlan />} />
               <Route index path="/academic/subjects" element={<AcademicSubjects />} />
               <Route index path="/academic/groups" element={<AcademicGroups />} />
+              <Route index path="/management/teacher-assignments" element={<ManagementTeacherAssignments />} />
             </Route>
           </Route>
           <Route element={<AppLayout />}>

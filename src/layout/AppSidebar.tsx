@@ -21,7 +21,8 @@ const gestionItems: NavItem[] = [
     subItems: [
       { name: "Usuarios", path: "/management/users"},
       { name: "Matricular Estudiantes", path: "/management/registration-students"},
-      { name: "Inscripciones", path: "/management/enrollments"}
+      { name: "Inscripciones", path: "/management/enrollments"},
+      { name: "Asignación Docente", path: "/management/teacher-assignments"}
     ],
   },
   {

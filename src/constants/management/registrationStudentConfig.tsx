@@ -204,7 +204,11 @@ export const getFormRegistrationStudent = (students: Student[], careers: Career[
                     columns: getColumnsUserFormRegistrationStudent(),
                     pagination: true,
                     validation: Yup.string().required("El estudiante es requerido"),
-                    maxRows: 5
+                    maxRows: 5,
+                    filterConfig: {
+                        searchPlaceholder: "Buscar estudiante por nombre, código o identificación...",
+                        searchFields: [(u: any) => `${u.profile?.first_name ?? ""} ${u.profile?.last_name ?? ""}`, "code", "email", (u: any) => u.profile?.identification ?? ""],
+                    },
                 }
             ],
         ],
@@ -221,7 +225,11 @@ export const getFormRegistrationStudent = (students: Student[], careers: Career[
                     columns: getColumnsCareerFormRegistrationStudent(),
                     pagination: true,
                     validation: Yup.string().required("La carrera es requerida"),
-                    maxRows: 5
+                    maxRows: 5,
+                    filterConfig: {
+                        searchPlaceholder: "Buscar carrera por nombre o código...",
+                        searchFields: ["name", "code"],
+                    },
                 }
             ]
         ]
