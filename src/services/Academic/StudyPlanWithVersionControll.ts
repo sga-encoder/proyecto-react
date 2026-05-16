@@ -5,7 +5,9 @@ import {
   incrementVersion as incrementUtility,
 } from "../../utils/Academic/studyPlanUtils";
 import { StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
+import { Subject } from "../../models/Pages/Academic/Subject";
 import { ParsedStudyPlanName } from "../../models/utils/Academic/studyPlanUtils";
+import axios from "axios";
 
 class StudyPlanWithVersionControll extends BaseService<StudyPlanItem> {
   constructor() {
@@ -66,17 +68,66 @@ class StudyPlanWithVersionControll extends BaseService<StudyPlanItem> {
     }
   }
 
+  async createNewVersion(payload: Partial<StudyPlanItem>): Promise<StudyPlanItem | null> {
+    try {
+      const {subjects, ...rest } = this.mapToRaw(payload);
+      const response = await super.create({ ...rest , suggested_semester: 1});
+      if(response?.id){
+        subjects.forEach((subject: string) => {
+          this.assignSubjects(response.id, subject);
+        });
+      }
+      return response ? this.mapToItem(response) : null;
+    } catch (error) {
+      this.handleError(error, "crear");
+      return null;
+    }
+  }
+
   /**
    * Override update to stringify name
    */
   async update(id: string | number, payload: Partial<StudyPlanItem>): Promise<StudyPlanItem | null> {
     try {
+
+      console.log("RAWPAYLOAD", payload);
       const rawPayload = this.mapToRaw(payload);
       const response = await super.update(id, rawPayload as any);
       return response ? this.mapToItem(response) : null;
     } catch (error) {
       this.handleError(error, "actualizar", id);
       return null;
+    }
+  }
+
+  async getSubjects(id:string): Promise<Subject[] | null>{
+    try{
+      const response = await axios.get(`${this.apiUrl}/${id}/subjects`,{
+        headers: this.getHeaders()
+      });
+      return response.data;
+    }catch(error){
+      this.handleError(error, "obtener por id", id);
+      return null;
+    }
+  }
+
+  async assignSubjects(studyPlanId: string, subjectId: string): Promise<void> {
+    try {
+      await axios.post(
+        `${this.apiUrl}/${studyPlanId}/subjects/${subjectId}`,
+        { headers: this.getHeaders() }
+      );
+    } catch (error) {
+      this.handleError(error, "asignar materias");
+    }
+  }
+
+  async deleteSubjects(studyPlanId: string, subjectId:string){
+    try{
+      await axios.delete(`${this.apiUrl}/${studyPlanId}/subjects/${subjectId}`)
+    }catch(error){
+      this.handleError(error, "eliminar materia");
     }
   }
 
@@ -98,33 +149,29 @@ class StudyPlanWithVersionControll extends BaseService<StudyPlanItem> {
    * Helper to map StudyPlanItem to raw API data (with composite name)
    */
   private mapToRaw(item: Partial<StudyPlanItem>): any {
-    const { name, status, version, ...rest } = item;
+    // Extraemos campos que NO deben ir al backend o que deben ser transformados
+    const { 
+        name, 
+        status, 
+        version, 
+        id, 
+        created_at, 
+        updated_at, 
+        ...rest 
+    } = item;
     
-    // Si se está intentando actualizar alguno de los campos de control de versiones
-    // pero no se pasaron todos, necesitamos el nombre completo para no perder datos.
-    // Sin embargo, en un PATCH idealmente enviaríamos el nombre ya compuesto.
-    
-    if (name || status || version) {
-      // Si tenemos los 3, podemos generar el nombre compuesto
-      if (name && status && version) {
-        return {
-          ...rest,
-          is_published: status === 'public',
-          name: this.stringify({ displayName: name, status, version })
-        };
-      }
-      
-      // Si solo tenemos algunos campos (como solo status para un PATCH)
-      if (status) {
-        return {
-          ...rest,
-          is_published: status === 'public',
-          status // Lo pasamos temporalmente para que mapToRaw de BaseService lo vea si fuera necesario, aunque el backend no lo use
-        }
-      }
+    let rawPayload: any = { ...rest };
+
+    // Si tenemos la información de versionado, generamos el nombre compuesto
+    if (name && status && version) {
+        rawPayload.name = this.stringify({ displayName: name, status, version });
+        rawPayload.is_published = status === 'public';
+    } else if (name) {
+        // Si solo viene el nombre (ej: updatePlanName), lo dejamos tal cual
+        rawPayload.name = name;
     }
-    
-    return item;
+
+    return rawPayload;
   }
 
   /**

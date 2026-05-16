@@ -1,6 +1,6 @@
-import { StudyPlan } from "../../models/Academic/StudyPlan";
-import { Career } from "../../models/Academic/Career";
-import { Subject } from "../../models/Academic/Subject";
+import { StudyPlan, StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
+import { Career } from "../../models/Pages/Academic/Career";
+import { Subject } from "../../models/Pages/Academic/Subject";
 import { BaseState, BaseAction } from "../BaseReducer";
 import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
 
@@ -10,10 +10,10 @@ export type StudyPlanFilterState = {
   status: string;
 };
 
-export type StudyPlanState = BaseState<Subject, Subject, StudyPlanFilterState> & {
+export type StudyPlanState = Omit<BaseState<Subject, Subject, StudyPlanFilterState>, 'createModal'> & {
   careers: Career[];
-  studyPlans: StudyPlan[];
-  filteredStudyPlans: StudyPlan[];
+  studyPlans: StudyPlanItem[];
+  filteredStudyPlans: StudyPlanItem[];
   years: number[];
 
   // Filtros seleccionados
@@ -32,15 +32,12 @@ export type StudyPlanState = BaseState<Subject, Subject, StudyPlanFilterState> &
   isPublishModalOpen: boolean;
   isPublishedPlanWarningOpen: boolean;
 
-  // Estados para selección de ítems en modales
-  selectedSubjectForPlan: Subject | null;
-  selectedStudyPlanForEdit: StudyPlan['subject'][number] | null;
 };
 
 export type StudyPlanAction =
-  | BaseAction<Subject, Subject, StudyPlanFilterState>
+  | Exclude<BaseAction<Subject, Subject, StudyPlanFilterState>, { type: "OPEN_CREATE_MODAL" } | { type: "CLOSE_CREATE_MODAL" }>
   | { type: "SET_CAREERS"; payload: Career[] }
-  | { type: "SET_STUDY_PLANS"; payload: StudyPlan[] }
+  | { type: "SET_STUDY_PLANS"; payload: StudyPlanItem[] }
   | { type: "SET_YEARS"; payload: number[] }
   | { type: "SET_SELECTED_CAREER"; payload: string }
   | { type: "SET_SELECTED_YEAR"; payload: number | null }
@@ -49,8 +46,6 @@ export type StudyPlanAction =
   | { type: "TOGGLE_RENAMING_MODAL"; payload: boolean }
   | { type: "TOGGLE_CREATE_PLAN_MODAL"; payload: boolean }
   | { type: "TOGGLE_PUBLISH_MODAL"; payload: boolean }
-  | { type: "SET_SELECTED_SUBJECT"; payload: Subject | null }
-  | { type: "SET_SELECTED_STUDY_PLAN"; payload: StudyPlan['subject'][number] | null }
   | { type: "SET_WORKING_ITEMS"; payload: StudyPlan['subject'] }
   | { type: "ADD_WORKING_ITEM"; payload: StudyPlan['subject'][number] }
   | { type: "REMOVE_WORKING_ITEM"; payload: string } // ID de asignatura
@@ -80,7 +75,6 @@ export const initialStudyPlanState: StudyPlanState = {
     search: "",
     status: "",
   },
-  createModal: { isOpen: false, selectedItem: null },
   statusModal: { isOpen: false, item: null },
   deleteModal: { isOpen: false, item: null },
   careers: [],
@@ -99,11 +93,9 @@ export const initialStudyPlanState: StudyPlanState = {
   isCreatePlanModalOpen: false,
   isPublishModalOpen: false,
   isPublishedPlanWarningOpen: false,
-  selectedSubjectForPlan: null,
-  selectedStudyPlanForEdit: null,
 };
 
-const getFilteredStudyPlans = (state: StudyPlanState): StudyPlan[] => {
+const getFilteredStudyPlans = (state: StudyPlanState): StudyPlanItem[] => {
   let filtered = state.studyPlans;
 
   if (state.selectedYear !== null) {
@@ -187,15 +179,12 @@ export const studyPlanReducer = (state: StudyPlanState, action: StudyPlanAction)
       newState = { ...state, isPublishModalOpen: action.payload };
       break;
 
-    case "SET_SELECTED_SUBJECT":
-      newState = { ...state, selectedSubjectForPlan: action.payload };
-      break;
-    case "SET_SELECTED_STUDY_PLAN":
-      newState = { ...state, selectedStudyPlanForEdit: action.payload };
-      break;
-
     case "SET_WORKING_ITEMS":
-      newState = { ...state, workingPlanItems: action.payload, hasUnsavedChanges: false };
+      newState = { 
+        ...state, 
+        workingPlanItems: Array.isArray(action.payload) ? action.payload : [], 
+        hasUnsavedChanges: false 
+      };
       break;
     case "ADD_WORKING_ITEM":
       newState = {
@@ -216,12 +205,6 @@ export const studyPlanReducer = (state: StudyPlanState, action: StudyPlanAction)
       break;
     case "CLOSE_DELETE_MODAL":
       newState = { ...state, deleteModal: { ...state.deleteModal, isOpen: false } };
-      break;
-    case "OPEN_CREATE_MODAL":
-      newState = { ...state, createModal: { isOpen: true, selectedItem: action.payload ?? null } };
-      break;
-    case "CLOSE_CREATE_MODAL":
-      newState = { ...state, createModal: { ...state.createModal, isOpen: false } };
       break;
     case "SET_HAS_UNSAVED_CHANGES":
       newState = { ...state, hasUnsavedChanges: action.payload };

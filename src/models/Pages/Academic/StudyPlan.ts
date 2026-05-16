@@ -10,7 +10,6 @@ export interface StudyPlanItem {
         minor: number;
     };
     subject_id: string;
-    suggested_semester: number;
     updated_at?: string;
     created_at?: string;
 }
@@ -28,8 +27,22 @@ export interface StudyPlan {
     };
     subject: {
         id: string;
-        suggested_semester: number;
+        code?: string;
+        name?: string;
+        credits?: number | string;
     }[];
     updated_at?: string;
     created_at?: string;
+}
+
+
+export interface PublishedPlanWarningContext {
+    action: 'add' | 'remove' | null;
+    data: any; // Aquí 'data' puede ser una materia o información relevante
+}
+
+export interface UseStudyPlanActionsProps<S = any, D = any> {
+    state: S; 
+    dispatch: D;
+    selectors: any; 
 }

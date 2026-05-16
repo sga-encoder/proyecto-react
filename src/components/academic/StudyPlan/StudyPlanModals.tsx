@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import CreateUpdateStudyPlanModal from "../../../components/modal/academic/studyPlan/CreateUpdateStudyPlanModal";
 import RenameStudyPlanModal from "../../../components/modal/academic/studyPlan/RenameStudyPlanModal";
 import CreateNewStudyPlanModal from "../../../components/modal/academic/studyPlan/CreateNewStudyPlanModal";
 import PublishStudyPlanModal from "../../../components/modal/academic/studyPlan/PublishStudyPlanModal";
@@ -23,16 +22,12 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
         isCreatePlanModalOpen,
         isPublishModalOpen,
         isPublishedPlanWarningOpen: rawIsPublishedPlanWarningOpen,
-        selectedSubjectForPlan,
-        selectedStudyPlanForEdit,
         selectedCareer,
         selectedYear,
         filterByName,
         selectedVersion,
-        workingPlanItems,
         data: subjects,
         years,
-        createModal: { isOpen: isModalOpen },
         deleteModal: { isOpen: isDeleteModalOpen, item: itemToDelete }
     } = state;
 
@@ -45,53 +40,6 @@ export const StudyPlanModals: React.FC<StudyPlanModalsProps> = ({
 
     return (
         <>
-            <CreateUpdateStudyPlanModal
-                isOpen={isModalOpen}
-                onClose={() => {
-                    dispatch({ type: "CLOSE_CREATE_MODAL" });
-                    dispatch({ type: "SET_SELECTED_SUBJECT", payload: null });
-                    dispatch({ type: "SET_SELECTED_STUDY_PLAN", payload: null });
-                }}
-                onSuccess={() => {
-                    dispatch({ type: "CLOSE_CREATE_MODAL" });
-                    dispatch({ type: "SET_SELECTED_SUBJECT", payload: null });
-                    dispatch({ type: "SET_SELECTED_STUDY_PLAN", payload: null });
-                    dispatch({ type: "SET_HAS_UNSAVED_CHANGES", payload: true });
-                }}
-                onFormSubmit={(values: any) => {
-                    if (selectedStudyPlanForEdit) {
-                        const updatedItems = workingPlanItems.map((item: any) => 
-                            item.id === selectedStudyPlanForEdit.id ? { ...item, ...values } : item
-                        );
-                        dispatch({ type: "SET_WORKING_ITEMS", payload: updatedItems });
-                        dispatch({ type: "SET_HAS_UNSAVED_CHANGES", payload: true });
-                    } else {
-                        const newItem = {
-                            id: values.id,
-                            suggested_semester: values.suggested_semester
-                        };
-                        dispatch({ type: "ADD_WORKING_ITEM", payload: newItem });
-                    }
-                    dispatch({ type: "CLOSE_CREATE_MODAL" });
-                }}
-                data={selectedStudyPlanForEdit || undefined}
-                subjects={(() => {
-                    // Solo mostramos las que no están agregadas, pero incluimos la que estamos editando si existe
-                    const available = selectors.subjectsAvailableToAdd || [];
-                    if (selectedStudyPlanForEdit) {
-                        const currentSubject = subjects.find((s: any) => s.id === selectedStudyPlanForEdit.id);
-                        if (currentSubject && !available.some((s: any) => s.id === currentSubject.id)) {
-                            return [currentSubject, ...available];
-                        }
-                    }
-                    return available;
-                })()}
-                selectedSubject={selectedSubjectForPlan || undefined}
-                planName={filterByName}
-                year={selectedYear || new Date().getFullYear()}
-                careerId={selectedCareer}
-            />
-
             <RenameStudyPlanModal
                 isOpen={isRenamingModalOpen}
                 onClose={() => dispatch({ type: "TOGGLE_RENAMING_MODAL", payload: false })}

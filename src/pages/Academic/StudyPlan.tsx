@@ -94,11 +94,11 @@ export default function AcademicStudyPlan() {
                         careerName={careers.find(c => c.id === selectedCareer)?.name || "No seleccionada"}
                         version={selectedVersion ? `${selectedVersion.major}.${selectedVersion.minor}` : "0.0"}
                         isPublished={isCurrentPlanPublished}
-                        subjectsCount={workingPlanItems.length}
-                        totalCredits={workingPlanItems.reduce((acc: number, item: any) => {
+                        subjectsCount={workingPlanItems?.length || 0}
+                        totalCredits={Array.isArray(workingPlanItems) ? workingPlanItems.reduce((acc: number, item: any) => {
                             const subject = subjects.find(s => s.id === item.id);
                             return acc + (Number(subject?.credits) || 0);
-                        }, 0)}
+                        }, 0) : 0}
                         lastUpdated={currentSelectedPlanData?.updated_at 
                             ? new Date(currentSelectedPlanData.updated_at).toLocaleString('es-ES', {
                                 day: '2-digit',
@@ -131,11 +131,8 @@ export default function AcademicStudyPlan() {
                                 selectedYear={selectedYear}
                                 selectedVersion={selectedVersion}
                                 workingPlanItems={workingPlanItems}
-                                subjects={subjects}
                                 onSearch={(term) => dispatch({ type: "SET_FILTER_BY_NAME", payload: term })}
                                 onClear={() => dispatch({ type: "SET_FILTER_BY_NAME", payload: "" })}
-                                handleCreateStudyPlan={() => handleCreateStudyPlan()}
-                                handleEditStudyPlan={actions.handleEditStudyPlan}
                                 handleRemoveItem={(plan: any) => {
                                     actions.handleRemoveItemFromPublishedPlan(plan);
                                 }}

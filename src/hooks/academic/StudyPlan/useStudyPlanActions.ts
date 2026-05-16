@@ -6,32 +6,22 @@ import { studyPlanService } from "../../../services/Academic/StudyPlanServices";
 import { careerService } from "../../../services/Academic/CareerService";
 import { subjectService } from "../../../services/Academic/SubjectService";
 import { toast } from "../../../components/ui/toast/Toaster";
-import { StudyPlan } from "../../../models/Pages/Academic/StudyPlan";
+import { StudyPlan, PublishedPlanWarningContext, UseStudyPlanActionsProps } from "../../../models/Pages/Academic/StudyPlan";
+import { StudyPlanState, StudyPlanAction } from "../../../Reducer/Academic/studyPlanReducer";
 
-interface UseStudyPlanActionsProps {
-    state: any; 
-    dispatch: React.Dispatch<any>;
-    selectors: any; 
-}
-
-interface PublishedPlanWarningContext {
-    action: 'add' | 'remove' | null;
-    data: any;
-}
-
-export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlanActionsProps) => {
-    const { 
-        selectedCareer, 
-        selectedYear, 
-        filterByName, 
-        selectedVersion, 
-        hasUnsavedChanges, 
+export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlanActionsProps<StudyPlanState, React.Dispatch<StudyPlanAction>>) => {
+    const {
+        selectedCareer,
+        selectedYear,
+        filterByName,
+        selectedVersion,
+        hasUnsavedChanges,
         workingPlanItems,
         studyPlans
     } = state;
 
     const { currentSelectedPlanData } = selectors;
-    
+
     // Ref para guardar el contexto de la acción de advertencia de plan publicado
     const publishedPlanWarningContextRef = useRef<PublishedPlanWarningContext>({
         action: null,
@@ -47,7 +37,7 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
             try {
                 const careersData = await careerService.get();
                 dispatch({ type: "SET_CAREERS", payload: careersData });
-                
+
                 const subjectsData = await subjectService.get();
                 dispatch({ type: "SET_DATA", payload: subjectsData });
 
@@ -66,25 +56,37 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
             if (!window.confirm("Tienes cambios sin guardar. ¿Continuar?")) return;
         }
         dispatch({ type: "SET_SELECTED_CAREER", payload: careerId });
-        
+
         studyPlanService.clearLocalDraft();
-        
+
         if (careerId) {
             const data = await studyPlanService.getByCareerId(careerId);
             dispatch({ type: "SET_STUDY_PLANS", payload: data });
-            
+
             if (filterByName) {
                 const years = studyPlanService.getYearsForName(data, filterByName);
                 if (years.length > 0) {
-                    await handleNameFilterChange(filterByName, data);
+                    // Si ya tenemos un año seleccionado en el estado (hidratado de LS), intentamos usarlo
+                    const yearToUse = (selectedYear && years.includes(selectedYear)) ? selectedYear : Math.max(...years);
+
+                    dispatch({ type: "SET_SELECTED_YEAR", payload: yearToUse });
+
+                    const versionToSelect = (selectedVersion)
+                        ? selectedVersion
+                        : studyPlanService.resolveDefaultVersion(data, filterByName, yearToUse);
+                    if (versionToSelect) {
+                        await handleVersionChange(versionToSelect, data, filterByName, yearToUse);
+                    }
                 } else {
                     dispatch({ type: "SET_FILTER_BY_NAME", payload: "" });
-                    dispatch({ type: "SET_SELECTED_YEAR", payload: "" });
-                    dispatch({ type: "SET_SELECTED_VERSION", payload: "" });
+                    dispatch({ type: "SET_SELECTED_YEAR", payload: null });
+                    dispatch({ type: "SET_SELECTED_VERSION", payload: null });
+                    dispatch({ type: "SET_WORKING_ITEMS", payload: [] });
                 }
             } else {
                 dispatch({ type: "SET_SELECTED_YEAR", payload: null });
                 dispatch({ type: "SET_SELECTED_VERSION", payload: null });
+                dispatch({ type: "SET_WORKING_ITEMS", payload: [] });
             }
         } else {
             dispatch({ type: "SET_STUDY_PLANS", payload: [] });
@@ -98,19 +100,19 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         if (hasUnsavedChanges) {
             if (!window.confirm("Tienes cambios sin guardar. ¿Continuar?")) return;
         }
-        
+
         dispatch({ type: "SET_FILTER_BY_NAME", payload: name });
         studyPlanService.clearLocalDraft();
-        
+
         const currentPlans = providedPlans || studyPlans;
-        
+
         const highestYear = studyPlanService.getLatestYearForName(currentPlans, name);
         if (highestYear) {
             dispatch({ type: "SET_SELECTED_YEAR", payload: highestYear });
-            
+
             const versionToSelect = studyPlanService.resolveDefaultVersion(currentPlans, name, highestYear);
             if (versionToSelect) {
-                handleVersionChange(versionToSelect, currentPlans, name, highestYear);
+                await handleVersionChange(versionToSelect, currentPlans, name, highestYear);
             }
         } else {
             dispatch({ type: "SET_SELECTED_YEAR", payload: null });
@@ -118,7 +120,7 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         }
     };
 
-    const handleYearChange = (year: string | number) => {
+    const handleYearChange = async (year: string | number) => {
         if (hasUnsavedChanges) {
             if (!window.confirm("Tienes cambios sin guardar. ¿Continuar?")) return;
         }
@@ -128,19 +130,19 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
 
         const versionToSelect = studyPlanService.resolveDefaultVersion(studyPlans, filterByName, yearNum);
         if (versionToSelect) {
-            handleVersionChange(versionToSelect, studyPlans, filterByName, yearNum);
+            await handleVersionChange(versionToSelect, studyPlans, filterByName, yearNum);
         } else {
             dispatch({ type: "SET_SELECTED_VERSION", payload: null });
         }
     };
 
-    const handleVersionChange = (version: string | { major: number, minor: number }, providedPlans?: any[], providedName?: string, providedYear?: number) => {
+    const handleVersionChange = async (version: string | { major: number, minor: number }, providedPlans?: any[], providedName?: string, providedYear?: number) => {
         if (hasUnsavedChanges) {
             if (!window.confirm("Tienes cambios sin guardar. ¿Continuar?")) return;
         }
-        
-        const versionObj = typeof version === 'string' 
-            ? studyPlanService.parseVersion(version) 
+
+        const versionObj = typeof version === 'string'
+            ? studyPlanService.parseVersion(version)
             : version;
 
         dispatch({ type: "SET_SELECTED_VERSION", payload: versionObj });
@@ -157,7 +159,8 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         const plan = studyPlanService.getPlanByMetadata(currentPlans, currentName, currentYear, versionObj);
 
         if (plan) {
-            dispatch({ type: "SET_WORKING_ITEMS", payload: plan.subject });
+            const subjects = await studyPlanService.getPlanSubjects(plan.id);
+            dispatch({ type: "SET_WORKING_ITEMS", payload: subjects || [] });
         } else {
             dispatch({ type: "SET_WORKING_ITEMS", payload: [] });
         }
@@ -170,7 +173,7 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         if (!selectedVersion) return;
         try {
             const planToSave: StudyPlan = {
-                id: "", // Se ignora al crear
+                id: currentSelectedPlanData?.id || "",
                 career_id: selectedCareer,
                 name: filterByName,
                 year: selectedYear || new Date().getFullYear(),
@@ -179,18 +182,20 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
                 is_published: false,
                 subject: workingPlanItems
             };
-
             const finalVersion = await studyPlanService.savePlan(planToSave);
             toast.success(`Borrador guardado`);
+
 
             dispatch({ type: "SET_HAS_UNSAVED_CHANGES", payload: false });
             studyPlanService.clearLocalDraft();
 
             const data = await studyPlanService.getByCareerId(selectedCareer);
-            
+
             // Actualizamos la lista de planes y movemos la selección a la nueva versión
             dispatch({ type: "SET_STUDY_PLANS", payload: data });
             dispatch({ type: "SET_SELECTED_VERSION", payload: finalVersion });
+
+
         } catch (error) {
             console.error("Error al guardar borrador:", error);
             toast.error("Error al guardar borrador");
@@ -201,34 +206,32 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
      * ACCIÓN: AGREGAR MATERIA
      */
     const handleCreateStudyPlan = (subject?: Subject) => {
+        if (!subject) return;
+
         if (currentSelectedPlanData?.status === 'public') {
             publishedPlanWarningContextRef.current = {
                 action: 'add',
-                data: subject || null
+                data: subject
             };
             dispatch({ type: "TOGGLE_PUBLISHED_PLAN_WARNING", payload: true });
             return;
         }
 
-        if (subject) {
-            dispatch({ type: "SET_SELECTED_SUBJECT", payload: subject });
-            dispatch({ type: "SET_SELECTED_STUDY_PLAN", payload: null });
-            dispatch({ type: "OPEN_CREATE_MODAL" });
-        } else {
-            dispatch({ type: "SET_SELECTED_SUBJECT", payload: null });
-            dispatch({ type: "SET_SELECTED_STUDY_PLAN", payload: null });
-            dispatch({ type: "OPEN_CREATE_MODAL" });
-        }
+        // Añadir directamente al plan de trabajo
+        dispatch({
+            type: "ADD_WORKING_ITEM",
+            payload: {
+                id: subject.id,
+                code: subject.code,
+                name: subject.name,
+                credits: subject.credits
+            }
+        });
+
+        toast.success(`${subject.name} añadida al plan`);
     };
 
-    /**
-     * ACCIÓN: EDITAR MATERIA
-     */
-    const handleEditStudyPlan = (item: StudyPlan['subject'][number]) => {
-        dispatch({ type: "SET_SELECTED_SUBJECT", payload: null });
-        dispatch({ type: "SET_SELECTED_STUDY_PLAN", payload: item });
-        dispatch({ type: "OPEN_CREATE_MODAL" });
-    };
+
 
     /**
      * ACCIÓN: ELIMINAR ITEM
@@ -252,19 +255,25 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         try {
             const { action, data } = publishedPlanWarningContextRef.current;
             if (!action) return;
-            
+
             const newVersion = studyPlanService.getNextVersion(studyPlans, filterByName, 'minor');
-            
+
             dispatch({ type: "SET_SELECTED_VERSION", payload: newVersion });
             dispatch({ type: "SET_HAS_UNSAVED_CHANGES", payload: true });
             dispatch({ type: "TOGGLE_PUBLISHED_PLAN_WARNING", payload: false });
-            
+
             publishedPlanWarningContextRef.current = { action: null, data: null };
 
             if (action === 'add' && data) {
-                dispatch({ type: "SET_SELECTED_SUBJECT", payload: data });
-                dispatch({ type: "SET_SELECTED_STUDY_PLAN", payload: null });
-                dispatch({ type: "OPEN_CREATE_MODAL" });
+                dispatch({
+                    type: "ADD_WORKING_ITEM",
+                    payload: {
+                        id: data.id,
+                        code: data.code,
+                        name: data.name,
+                        credits: data.credits
+                    }
+                });
             } else if (action === 'remove' && data) {
                 dispatch({ type: "OPEN_DELETE_MODAL", payload: data });
             }
@@ -339,7 +348,6 @@ export const useStudyPlanActions = ({ state, dispatch, selectors }: UseStudyPlan
         handleYearChange,
         handleVersionChange,
         handleCreateStudyPlan,
-        handleEditStudyPlan,
         handleSaveDraft,
         handleConfirmPublishedPlanWarning,
         handleRemoveItemFromPublishedPlan,

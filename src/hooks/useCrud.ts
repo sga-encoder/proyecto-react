@@ -25,6 +25,7 @@ export function useCrud({
     try {
       const data = await service.get();
       dispatch({ type: "SET_DATA", payload: data });
+      return data;
     } catch (error: any) {
       console.error(`Error al cargar ${entityName}:`, error);
       toast.error(`Error al cargar ${entityName}`);

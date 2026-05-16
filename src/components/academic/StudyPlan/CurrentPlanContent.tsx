@@ -1,7 +1,7 @@
 import React from "react";
 import FilterSection from "../../../components/form/composite/FilterSection";
 import TableComponent from "../../../components/tables/TableComponent";
-import { PlusIcon, DocsIcon } from "../../../icons";
+import { DocsIcon } from "../../../icons";
 import { getColumnsStudyPlan, getActionsStudyPlan } from "../../../constants/academic/studyPlanConfig";
 import { CurrentPlanContentProps } from "../../../models/Components/academic/studyPlan/CurrentPlanContent";
 
@@ -18,20 +18,17 @@ export const CurrentPlanContent: React.FC<CurrentPlanContentProps> = ({
     selectedYear,
     selectedVersion,
     workingPlanItems,
-    subjects,
     onSearch,
     onClear,
-    handleCreateStudyPlan,
-    handleEditStudyPlan,
     handleRemoveItem
 }) => {
     const vStr = selectedVersion ? `${selectedVersion.major}.${selectedVersion.minor}` : "N/A";
 
-    const columns = React.useMemo(() => getColumnsStudyPlan(subjects), [subjects]);
+    const columns = React.useMemo(() => getColumnsStudyPlan(), []);
     const actions = React.useMemo(() => getActionsStudyPlan(
-        handleEditStudyPlan,
         handleRemoveItem
-    ), [handleEditStudyPlan, handleRemoveItem]);
+    ), [handleRemoveItem]);
+
 
     return (
         <Box flex={1} lgW="70%" pt={8} lgPt={0} lgPl={8} borderTop lgBorderTop={0} lgBorderLeft>
@@ -53,12 +50,6 @@ export const CurrentPlanContent: React.FC<CurrentPlanContentProps> = ({
                     searchShortcutKey="F"
                     onClear={onClear}
                     clearShortcutKey="L"
-                    actions={[{
-                        shortcut: "a",
-                        icon: <Icon icon={PlusIcon} size={4} />,
-                        onAction: handleCreateStudyPlan,
-                        variant: "primary",
-                    }]}
                 />
                 
                 <Box>
