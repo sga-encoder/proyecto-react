@@ -4,6 +4,7 @@ import ImgTextCell, { type ImgTextCellProps } from "./ImgTextCell";
 import MultiImgCell, { type MultiImgCellProps } from "./MultiImgCell";
 import StatusCell, { type StatusCellProps } from "./StatusCell";
 import DateCell, { type DateCellProps } from "./DateCell";
+import BadgeListCell, { type BadgeListCellProps } from "./BadgeListCell";
 
 
 
@@ -15,6 +16,7 @@ type SelectTypeCellProps = (
   | MultiImgCellProps 
   | StatusCellProps
   | DateCellProps
+  | BadgeListCellProps
 ) & { tag?: "th" | "td" | "div"; children?: React.ReactNode };
 
 const SelectTypeCell = (props: SelectTypeCellProps) => {
@@ -51,6 +53,9 @@ const SelectTypeCell = (props: SelectTypeCellProps) => {
       );
     case "date":
         return <DateCell date={props.date} tag={props.tag}>{props.children}</DateCell>;
+    
+    case "badgeList":
+        return <BadgeListCell type="badgeList" list={props.list} maxVisible={props.maxVisible} tag={props.tag}>{props.children}</BadgeListCell>;
     
     default:
       return null;

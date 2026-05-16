@@ -10,11 +10,11 @@ export type StatusCellProps = {
   statusLogic: (status: string) => BadgeColor;
 };
 
-const StatusCell = ({ status, text, textLogic, statusLogic, tag }: {status: string, text?: string, textLogic?: (status: string) => string, statusLogic: (status: string) => BadgeColor, tag?: "th" | "td" | "div" }) => {
+const StatusCell = ({ status, text, textLogic, statusLogic, tag, children }: {status: string, text?: string, textLogic?: (status: string) => string, statusLogic: (status: string) => BadgeColor, tag?: "th" | "td" | "div", children?: React.ReactNode }) => {
     const displayText = textLogic ? textLogic(status) : (text || status);
     
     return (
-        <TableCell tag={tag} className="px-4 py-3 text-gray-500 text-left text-theme-sm dark:text-gray-400">
+        <TableCell tag={tag} className="relative px-4 py-3 text-gray-500 text-left text-theme-sm dark:text-gray-400">
             <div className="flex items-center justify-start">
                 <Badge
                     size="sm"
@@ -23,6 +23,7 @@ const StatusCell = ({ status, text, textLogic, statusLogic, tag }: {status: stri
                     <span title={displayText as string}>{displayText}</span>
                 </Badge>
             </div>
+            {children}
         </TableCell>
     )
 }

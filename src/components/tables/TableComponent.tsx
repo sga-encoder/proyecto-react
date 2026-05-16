@@ -313,6 +313,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                       case "multiImg": cellProps.images = value; break;
                       case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
                       case "date": cellProps.date = value; break;
+                      case "badgeList": cellProps.list = value; break;
                     }
                     return (
                       <SelectTypeCell key={colIndex} {...cellProps}>

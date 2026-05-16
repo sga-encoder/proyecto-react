@@ -5,7 +5,7 @@ export type DateCellProps = {
   date: string;
 };
 
-const DateCell = ({ date, tag }: { date: string; tag?: "th" | "td" | "div" }) => {
+const DateCell = ({ date, tag, children }: { date: string; tag?: "th" | "td" | "div", children?: React.ReactNode }) => {
   // Intentar formatear la fecha, si falla mostrar el valor original
   let formattedDate = date;
   try {
@@ -30,6 +30,7 @@ const DateCell = ({ date, tag }: { date: string; tag?: "th" | "td" | "div" }) =>
           {formattedDate}
         </div>
       </div>
+      {children}
     </TableCell>
   );
 };

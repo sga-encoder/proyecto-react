@@ -3,7 +3,7 @@ import { ActionConfig } from "../common/ActionButton";
 export interface ColumnConfig {
   label: string;
   key: string;
-  type: "text" | "imgText" | "multiImg" | "status" | "date";
+  type: "text" | "imgText" | "multiImg" | "status" | "date" | "badgeList";
   default?: any;
   render?: (row: any) => any;
 }
