@@ -12,6 +12,9 @@ Guía completa para entender y crear nuevas páginas usando la arquitectura del 
 4. [Sistema de Atajos de Teclado](#4-sistema-de-atajos-de-teclado)
 5. [Cómo Crear una Nueva Página CRUD](#5-cómo-crear-una-nueva-página-crud)
 6. [Referencia Rápida](#6-referencia-rápida)
+7. [Automatización: Generador de CRUD](#7-automatización-generador-de-crud)
+8. [Páginas de Asignación (AssignmentPageLayout)](#8-páginas-de-asignación-assignmentpagelayout)
+9. [Componente de Filtros (FilterSection)](#9-componente-de-filtros-filtersection)
 
 ---
 
@@ -825,3 +828,103 @@ Esto creará automáticamente:
 
 > [!IMPORTANT]
 > Después de generar los archivos, recuerda registrar la nueva ruta en `App.tsx` y (opcionalmente) agregarla al Sidebar.
+
+---
+
+## 8. Páginas de Asignación (AssignmentPageLayout)
+
+El patrón de Asignación se usa para interfaces de **muchos a muchos**, donde hay un elemento principal seleccionado y dos tablas que representan elementos "Disponibles" e "Inscritos/Asignados" (ej. Planes de Estudio, Asignación de Profesores, Inscripciones).
+
+Para construir este tipo de página, utilizamos el layout `AssignmentPageLayout` junto con su hook estandarizado `useAssignmentLayout`.
+
+### 8.1 AssignmentPageLayout
+Este layout expone ranuras (slots) específicas para que inyectes la cabecera, filtros, resumen y las dos tablas:
+
+```tsx
+import AssignmentPageLayout from "../../components/layout/AssignmentPageLayout";
+import AssignmentSummary from "../../components/layout/AssignmentSummary";
+
+return (
+  <AssignmentPageLayout
+      title="Inscripciones"
+      description="Gestión de Inscripciones"
+      breadcrumb="Inscripciones"
+      isEntitySelected={isSelected}
+      filtersSlot={<EnrollmentsFilters ... />}
+      summarySlot={<AssignmentSummary stats={[...]} />}
+      availableSlot={<AvailableGroups data={selectors.availableGroups} ... />}
+      currentSlot={<CurrentEnrollments data={selectors.enrolledGroups} ... />}
+  />
+);
+```
+
+### 8.2 Hook useAssignmentLayout
+Este hook estandariza toda la lógica de filtrado, búsqueda y selección requerida para llenar el layout. Genera funciones y handlers que luego se inyectan en `FilterSection` y en las tablas.
+
+```typescript
+import { useAssignmentLayout } from "../../hooks/useAssignmentLayout";
+
+const { 
+    isSelected, 
+    selectedEntity, 
+    displayName,
+    filterHandlers,
+    handleMainFilterChange
+} = useAssignmentLayout({
+    entities: students,
+    selectedId: selectedStudent,
+    workingItems: workingEnrollments,
+    dispatch,
+    entityNameKey: "name", // Nombre del campo para mostrar el título
+});
+```
+
+---
+
+## 9. Componente de Filtros (FilterSection)
+
+El componente `FilterSection` (`src/components/form/composite/FilterSection.tsx`) se usa para renderizar una barra de herramientas con búsqueda de texto libre, filtros avanzados en un acordeón desplegable y acciones globales (como añadir, exportar, etc.).
+
+### 9.1 Propiedades Principales
+- `data`: El arreglo completo de datos originales.
+- `onFilteredData`: Callback que devuelve el resultado de aplicar todos los filtros y búsqueda.
+- `searchFields`: Arreglo de strings o funciones para indicar en qué campos se aplicará la búsqueda de texto libre.
+- `filterFields`: Configuración de filtros avanzados (ej. selects, fechas) tipo `FilterFieldConfig[]`.
+- `filterValues`: Objeto que mantiene el estado actual de los filtros `{[key]: value}`.
+- `onFilterChange`: Callback para actualizar un valor de filtro.
+- `actions`: Arreglo de botones o acciones a mostrar al lado derecho del buscador.
+
+### 9.2 Ejemplo de Uso
+Normalmente se incluye dentro del `filtersSlot` o en un `CrudPageLayout`.
+
+```tsx
+<FilterSection
+  data={data}
+  onFilteredData={(filtered) => dispatch({ type: "SET_FILTERED_DATA", payload: filtered })}
+  searchFields={["name", "code"]}
+  onSearch={(val) => dispatch({ type: "SET_FILTER", field: "search", value: val })}
+  filterValues={filters}
+  onFilterChange={(key, val) => dispatch({ type: "SET_FILTER", field: key, value: val })}
+  onClear={() => dispatch({ type: "RESET_FILTERS" })}
+  filterFields={[
+    {
+      name: "status",
+      label: "Estado",
+      type: "select",
+      options: [{ value: "active", label: "Activo" }, { value: "inactive", label: "Inactivo" }]
+    }
+  ]}
+  actions={[
+    {
+      name: "Nuevo Usuario",
+      icon: PlusIcon,
+      variant: "primary",
+      onAction: () => dispatch({ type: "OPEN_CREATE_MODAL" })
+    }
+  ]}
+/>
+```
+
+### 9.3 Atajos Automáticos
+`FilterSection` captura atajos de teclado de forma transparente usando `useKeyboard`. 
+El buscador, el botón "Limpiar" y las `actions` proveídas registrarán automáticamente los atajos declarados en sus props (`searchShortcutKey`, `clearShortcutKey`, `action.shortcut`).
