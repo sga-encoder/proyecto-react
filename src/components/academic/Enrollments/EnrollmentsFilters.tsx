@@ -11,18 +11,31 @@ import Stack from "../../ui/layout/Stack";
 import { Icon } from "../../ui/Icon";
 import { BoltIcon } from "../../../icons";
 import Divider from "../../ui/layout/Divider";
+import SelectTypeInputs from "../../form/composite/SelectTypeInputs";
 
 interface EnrollmentsFiltersProps {
     students: any[];
     selectedStudent: string;
+    registrations: any[];
+    selectedCareerId: string;
     onFilterChange: (name: string, value: string) => void;
+    onCareerChange: (id: string) => void;
 }
 
 export const EnrollmentsFilters: React.FC<EnrollmentsFiltersProps> = ({
     students,
     selectedStudent,
+    registrations,
+    selectedCareerId,
     onFilterChange,
+    onCareerChange,
 }) => {
+    const careerOptions = React.useMemo(() => 
+        registrations.map(reg => ({
+            label: reg.career?.name || "Carrera desconocida",
+            value: reg.career?.id
+        }))
+    , [registrations]);
     return (
         <FilterSection
             id="student-enrollment-filters"
@@ -87,16 +100,29 @@ export const EnrollmentsFilters: React.FC<EnrollmentsFiltersProps> = ({
                                     )}
                                 </Flex>
 
-                                {/* Acción */}
-                                <ActionButton
-                                    action={{
-                                        name: "Cambiar Estudiante",
-                                        variant: "primary",
-                                        icon: <Icon icon={BoltIcon} size={4} />,
-                                        onAction: onClear,
-                                    }}
-                                    context={{}}
-                                />
+                                 {/* Acción */}
+                                 <Flex gap={3} align="center">
+                                    {careerOptions.length > 1 && (
+                                        <Box w="64">
+                                            <SelectTypeInputs
+                                                type="select"
+                                                options={careerOptions}
+                                                value={selectedCareerId}
+                                                onChange={onCareerChange}
+                                                placeholder="Seleccionar carrera"
+                                            />
+                                        </Box>
+                                    )}
+                                    <ActionButton
+                                        action={{
+                                            name: "Cambiar Estudiante",
+                                            variant: "primary",
+                                            icon: <Icon icon={BoltIcon} size={4} />,
+                                            onAction: onClear,
+                                        }}
+                                        context={{}}
+                                    />
+                                 </Flex>
                             </Flex>
                         </Box>
                     )

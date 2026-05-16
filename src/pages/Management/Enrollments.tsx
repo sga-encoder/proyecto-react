@@ -14,24 +14,24 @@ import { entityNameEnrollments } from "../../constants/management/enrollmentsCon
 export default function ManagementEnrollments() {
     const { state, dispatch, selectors, filters } = useEnrollmentsState(12);
     const actions = useEnrollmentsActions({ state, dispatch, selectors });
-
     const {
         students,
         selectedStudent,
+        selectedCareerId,
         workingEnrollments,
-        groups,
         subjects
     } = state;
 
     const selectedStudentData = students.find(s => s.id === selectedStudent);
     const studentName = selectedStudentData ? `${selectedStudentData.profile?.first_name ?? ''} ${selectedStudentData.profile?.last_name ?? ''}` : "";
 
-    const totalCredits = (selectedStudentData as any)?.enrollment?.total_credits ?? 0;
+    const totalCredits = selectors.totalCredits;
     const studentCode = selectedStudentData?.code;
-    const primaryRegistration = (selectedStudentData as any)?.registrations?.[0];
+    const registrations = (selectedStudentData as any)?.registration || (selectedStudentData as any)?.registrations || [];
+    const primaryRegistration = registrations.find((r: any) => r.career?.id === selectedCareerId) || registrations[0];
     const admissionPeriod = primaryRegistration?.admission_period;
     const careerName = primaryRegistration?.career?.name;
-    console.log(careerName)
+
 
     return (
         <Box>
@@ -42,9 +42,12 @@ export default function ManagementEnrollments() {
                 <EnrollmentsFilters
                     students={students}
                     selectedStudent={selectedStudent}
+                    registrations={registrations}
+                    selectedCareerId={selectedCareerId}
                     onFilterChange={(name, value) => {
                         if (name === "student_id") actions.handleStudentChange(value);
                     }}
+                    onCareerChange={actions.handleCareerChange}
                 />
 
                 {selectedStudent && (
@@ -52,6 +55,7 @@ export default function ManagementEnrollments() {
                         <EnrollmentsSummary
                             enrollmentsCount={workingEnrollments.length}
                             totalCredits={totalCredits}
+                            maxCredits={selectors.creditLimit}
                             studentCode={studentCode}
                             career={careerName}
                             academicPeriod={admissionPeriod ?? "2024-1"}
@@ -73,9 +77,7 @@ export default function ManagementEnrollments() {
                                 />
 
                                 <CurrentEnrollments
-                                    workingEnrollments={workingEnrollments}
-                                    groups={groups}
-                                    subjects={subjects}
+                                    data={selectors.enrolledGroups}
                                     studentName={studentName}
                                     onRemove={actions.handleRemoveEnrollment}
                                     onSearch={filters.handleSearch}

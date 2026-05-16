@@ -2,7 +2,7 @@ import React from "react";
 import FilterSection from "../../../components/form/composite/FilterSection";
 import TableComponent from "../../../components/tables/TableComponent";
 import { PlusIcon } from "../../../icons";
-import { getColumnsGroupsForEnrollments } from "../../../constants/management/enrollmentsConfig";
+import { getColumnsAvailableGroupsForEnrollments } from "../../../constants/management/enrollmentsConfig";
 import { Subject } from "../../../models/Pages/Academic/Subject";
 import Box from "../../ui/layout/Box";
 import Stack from "../../ui/layout/Stack";
@@ -52,9 +52,9 @@ export const AvailableGroups: React.FC<AvailableGroupsProps> = ({
         }));
     }, [filteredData, subjects]);
 
-    const searchFields = ["group_code", "name", (g: any) => g.subject?.name ?? ""];
+    const searchFields = ["group_code", "name", (g: any) => g.subject?.name ?? "", "study_plans"];
 
-    const columns = React.useMemo(() => getColumnsGroupsForEnrollments(), []);
+    const columns = React.useMemo(() => getColumnsAvailableGroupsForEnrollments(), []);
 
     const actions = React.useMemo(() => [
         {

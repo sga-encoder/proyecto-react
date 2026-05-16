@@ -2,7 +2,7 @@ import React from "react";
 import FilterSection from "../../../components/form/composite/FilterSection";
 import TableComponent from "../../../components/tables/TableComponent";
 import { DocsIcon, TrashBinIcon } from "../../../icons";
-import { getColumnsGroupsForEnrollments } from "../../../constants/management/enrollmentsConfig";
+import { getColumnsCurrentGroupsForEnrollments } from "../../../constants/management/enrollmentsConfig";
 import Box from "../../ui/layout/Box";
 import Stack from "../../ui/layout/Stack";
 import Flex from "../../ui/layout/Flex";
@@ -10,13 +10,9 @@ import Heading from "../../ui/typography/Heading";
 import Text from "../../ui/typography/Text";
 import IconBox from "../../ui/dataDisplay/IconBox";
 import { Icon } from "../../ui/Icon";
-import { Group } from "../../../models/Pages/Academic/Group";
-import { Subject } from "../../../models/Pages/Academic/Subject";
 
 interface CurrentEnrollmentsProps {
-    workingEnrollments: any[];
-    groups: Group[];
-    subjects: Subject[];
+    data: any[];
     studentName: string;
     onRemove: (enrollmentId: string) => void;
     onSearch: (term: string) => void;
@@ -24,25 +20,14 @@ interface CurrentEnrollmentsProps {
 }
 
 export const CurrentEnrollments: React.FC<CurrentEnrollmentsProps> = ({
-    workingEnrollments,
-    groups,
-    subjects,
+    data,
     studentName,
     onRemove,
     onSearch,
     onClear,
 }) => {
-    // Map enrollments to groups to display them in the table
-    const enrolledGroups = React.useMemo(() => {
-        return workingEnrollments.map(e => {
-            const group = groups.find(g => g.id === e.group_id);
-            if (!group) return null;
-            const subject = subjects.find(s => s.id === group.subject_id);
-            return { ...group, subject, enrollment_id: e.id };
-        }).filter(Boolean);
-    }, [workingEnrollments, groups, subjects]);
 
-    const columns = React.useMemo(() => getColumnsGroupsForEnrollments(), []); 
+    const columns = React.useMemo(() => getColumnsCurrentGroupsForEnrollments(), []); 
 
     const actions = React.useMemo(() => [
         {
@@ -67,7 +52,7 @@ export const CurrentEnrollments: React.FC<CurrentEnrollmentsProps> = ({
 
                 <FilterSection
                     onSearch={onSearch}
-                    searchFields={["group_code", "name", (g: any) => g.subject?.name ?? ""]}
+                    searchFields={["group_code", "name", (g: any) => g.subject?.name ?? "", "study_plans"]}
                     searchPlaceholder="Filtrar materias..."
                     onClear={onClear}
                 />
@@ -75,7 +60,7 @@ export const CurrentEnrollments: React.FC<CurrentEnrollmentsProps> = ({
                 <Box>
                     <TableComponent
                         columns={columns}
-                        data={enrolledGroups}
+                        data={data}
                         actions={actions}
                     />
                 </Box>

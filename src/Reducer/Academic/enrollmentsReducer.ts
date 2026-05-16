@@ -3,7 +3,7 @@ import { Group } from "../../models/Pages/Academic/Group";
 import { Student } from "../../models/Pages/Management/Users/Student";
 import { BaseState, BaseAction } from "../BaseReducer";
 import { Subject } from "../../models/Pages/Academic/Subject";
-
+import { StudyPlanItem } from "../../models/Pages/Academic/StudyPlan";
 export type EnrollmentsFilterState = {
   search: string;
   status: string;
@@ -16,7 +16,10 @@ export type EnrollmentsState = BaseState<Group, Group, EnrollmentsFilterState> &
   subjects: Subject[];
   enrollments: Enrollment[];
   selectedStudent: string;
+  selectedCareerId: string;
   workingEnrollments: Enrollment[];
+  studyPlans: StudyPlanItem[];
+  planSubjectsMapping: { planId: string, planName: string, careerId: string, careerName: string, subjects: string[] }[];
 };
 
 export type EnrollmentsAction =
@@ -25,7 +28,10 @@ export type EnrollmentsAction =
   | { type: "SET_GROUPS"; payload: Group[] }
   | { type: "SET_SUBJECTS"; payload: Subject[] }
   | { type: "SET_SELECTED_STUDENT"; payload: string }
-  | { type: "SET_WORKING_ENROLLMENTS"; payload: Enrollment[] };
+  | { type: "SET_SELECTED_CAREER"; payload: string }
+  | { type: "SET_WORKING_ENROLLMENTS"; payload: Enrollment[] }
+  | { type: "SET_STUDY_PLANS"; payload: StudyPlanItem[] }
+  | { type: "SET_PLAN_SUBJECTS_MAPPING"; payload: { planId: string, planName: string, careerId: string, careerName: string, subjects: string[] }[] };
 
 export const initialEnrollmentsState: EnrollmentsState = {
   data: [],
@@ -42,7 +48,10 @@ export const initialEnrollmentsState: EnrollmentsState = {
   subjects: [],
   enrollments: [],
   selectedStudent: "",
+  selectedCareerId: "",
   workingEnrollments: [],
+  studyPlans: [],
+  planSubjectsMapping: [],
 };
 
 export const enrollmentsReducer = (state: EnrollmentsState, action: EnrollmentsAction): EnrollmentsState => {
@@ -55,8 +64,14 @@ export const enrollmentsReducer = (state: EnrollmentsState, action: EnrollmentsA
       return { ...state, subjects: action.payload };
     case "SET_SELECTED_STUDENT":
       return { ...state, selectedStudent: action.payload };
+    case "SET_SELECTED_CAREER":
+      return { ...state, selectedCareerId: action.payload };
     case "SET_WORKING_ENROLLMENTS":
       return { ...state, workingEnrollments: action.payload };
+    case "SET_STUDY_PLANS":
+      return { ...state, studyPlans: action.payload };
+    case "SET_PLAN_SUBJECTS_MAPPING":
+      return { ...state, planSubjectsMapping: action.payload };
     case "SET_FILTER":
       return {
         ...state,

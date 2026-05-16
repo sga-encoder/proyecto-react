@@ -7,11 +7,11 @@ import Text from "../../ui/typography/Text";
 import StatBox from "../../ui/dataDisplay/StatBox";
 import { SUMMARY_LABEL_VARIANTS, SURFACE_VARIANTS } from "../../ui/utils/variants";
 
-const MAX_CREDITS = 12;
 
 interface EnrollmentsSummaryProps {
     enrollmentsCount: number;
     totalCredits?: number;
+    maxCredits?: number;
     academicPeriod?: string;
     studentCode?: string;
     career?: string;
@@ -20,12 +20,13 @@ interface EnrollmentsSummaryProps {
 export const EnrollmentsSummary: React.FC<EnrollmentsSummaryProps> = ({
     enrollmentsCount,
     totalCredits = 0,
+    maxCredits = 12,
     academicPeriod = "2024-1",
     studentCode,
     career,
 }) => {
-    const availableCredits = MAX_CREDITS - totalCredits;
-    const creditVariant = totalCredits >= MAX_CREDITS ? "error" : totalCredits >= 9 ? "warning" : "emerald";
+    const availableCredits = maxCredits - totalCredits;
+    const creditVariant = totalCredits >= maxCredits ? "error" : totalCredits >= 9 ? "warning" : "emerald";
     const availableVariant = availableCredits <= 0 ? "error" : availableCredits <= 3 ? "warning" : "blue";
 
     return (
@@ -36,7 +37,7 @@ export const EnrollmentsSummary: React.FC<EnrollmentsSummaryProps> = ({
 
                 <Divider orientation="vertical" h={10} hiddenOnMobile />
 
-                <StatBox label={`Créditos Usados / ${MAX_CREDITS}`} value={`${totalCredits} / ${MAX_CREDITS}`} variant={creditVariant} />
+                <StatBox label={`Créditos Usados / ${maxCredits}`} value={`${totalCredits} / ${maxCredits}`} variant={creditVariant} />
                 <StatBox label="Créditos Disponibles" value={availableCredits} variant={availableVariant} />
 
                 <Divider orientation="vertical" h={10} hiddenOnMobile />

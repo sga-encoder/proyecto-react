@@ -16,7 +16,7 @@ class StudentService extends BaseUserService<Student, RegisterStudent> {
         return users.filter((user) => user.role === "STUDENT");
     }
 
-       async getAllWithAllData(): Promise<StudentWithAllData[]> {
+    async getAllWithAllData(): Promise<StudentWithAllData[]> {
         try {
             const students = await this.get();
 
@@ -34,10 +34,9 @@ class StudentService extends BaseUserService<Student, RegisterStudent> {
                         enrollmentsService.searchByStudentId(user.profile.id)
                     ]);
 
-                    let registrations: any[] = [];
-                    if (registrationData) {
-                        const regs = Array.isArray(registrationData) ? registrationData : [registrationData];
-                        registrations = regs
+                    let registration: any[] = [];
+                    if (Array.isArray(registrationData)) {
+                        registration = registrationData
                             .filter(Boolean)
                             .map((reg) => {
                                 const { career_id, academic_status, admission_period, id } = reg;
@@ -81,7 +80,7 @@ class StudentService extends BaseUserService<Student, RegisterStudent> {
 
                     return {
                         ...user,
-                        registrations,
+                        registration,
                         enrollment
                     };
                 } catch (error) {
@@ -91,6 +90,18 @@ class StudentService extends BaseUserService<Student, RegisterStudent> {
             }));
         } catch (error) {
             this.handleError(error, "Error al obtener estudiantes con datos completos");
+        }
+    }
+
+    async getAllActive(): Promise<StudentWithAllData[]> {
+        try {
+            const allStudents = await this.getAllWithAllData();
+            const activeStudents = allStudents.filter(student => 
+                student.registration?.some(reg => reg.academic_status === "ACTIVE")
+            );
+            return activeStudents;
+        } catch (error) {
+            this.handleError(error, "Error al obtener estudiantes activos");
         }
     }
 

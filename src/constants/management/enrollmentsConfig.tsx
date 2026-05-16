@@ -79,9 +79,35 @@ export const getColumnsStudentsWithCredits = (): ColumnConfig[] => [
     }
 ];
 
-export const getColumnsGroupsForEnrollments = (): ColumnConfig[] => [
+export const getColumnsAvailableGroupsForEnrollments = (): ColumnConfig[] => [
     { label: "Cod. Grupo", key: "group_code", type: "text" },
     { label: "Nombre", key: "name", type: "text" },
+    { 
+        label: "Plan de Estudio", 
+        key: "study_plans", 
+        type: "badgeList"
+    },
+    { 
+        label: "Creditos", 
+        key: "subject.credits", 
+        type: "text",
+        render: (row: any) => row.subject?.credits ?? 0
+    }
+];
+
+export const getColumnsCurrentGroupsForEnrollments = (): ColumnConfig[] => [
+    { label: "Cod. Grupo", key: "group_code", type: "text" },
+    { label: "Nombre", key: "name", type: "text" },
+    { 
+        label: "Carrera", 
+        key: "careers", 
+        type: "badgeList"
+    },
+    { 
+        label: "Plan de Estudio", 
+        key: "study_plans", 
+        type: "badgeList"
+    },
     { 
         label: "Creditos", 
         key: "subject.credits", 

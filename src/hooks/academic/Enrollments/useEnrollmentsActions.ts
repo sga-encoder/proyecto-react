@@ -14,6 +14,10 @@ export const useEnrollmentsActions = ({ state, dispatch }: UseEnrollmentsActions
         dispatch({ type: "SET_SELECTED_STUDENT", payload: studentId });
     };
 
+    const handleCareerChange = (careerId: string) => {
+        dispatch({ type: "SET_SELECTED_CAREER", payload: careerId });
+    };
+
     const handleAddEnrollment = async (group: Group) => {
         const { selectedStudent, workingEnrollments, students } = state;
 
@@ -58,6 +62,7 @@ export const useEnrollmentsActions = ({ state, dispatch }: UseEnrollmentsActions
 
     return {
         handleStudentChange,
+        handleCareerChange,
         handleAddEnrollment,
         handleRemoveEnrollment,
     };
