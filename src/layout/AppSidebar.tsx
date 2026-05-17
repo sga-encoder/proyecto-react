@@ -7,6 +7,8 @@ import { SIDEBAR_VARIANTS } from "../components/ui/utils/variants";
 import Box from "../components/ui/layout/Box";
 import Flex from "../components/ui/layout/Flex";
 
+import { useAuth } from "../hooks/useAuth";
+
 type NavItem = {
   name: string;
   icon: React.ReactNode;
@@ -14,7 +16,7 @@ type NavItem = {
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-const gestionItems: NavItem[] = [
+const gestionItemsAdmin: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Gestion",
@@ -38,12 +40,21 @@ const gestionItems: NavItem[] = [
   }
 ];
 
+const gestionItemsTeacher: NavItem[] = [
+  {
+    icon: <GridIcon />,
+    name: "Rubricas",
+    path: "/rubrics"
+  },
+];
+
 /**
  * AppSidebar: Layout principal de navegación lateral.
  * Refactorizado para utilizar el sistema Zero ClassName sin llamadas manuales a cn().
  */
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { user } = useAuth();
 
   const isFullWidth = isExpanded || isMobileOpen || isHovered;
 
@@ -94,7 +105,14 @@ const AppSidebar: React.FC = () => {
       <Box className={SIDEBAR_VARIANTS.nav}>
         <Box as="nav" mb={6}>
           <Flex direction="col" gap={4}>
-            <SectionSideBar items={gestionItems} title="Menu" />
+            {user?.role === "ADMIN" && (
+              <SectionSideBar items={gestionItemsAdmin} title="Menu" />
+            )}
+            
+            {/* Aquí puedes agregar las opciones del profesor más adelante */}
+            {user?.role === "TEACHER" && (
+              <SectionSideBar items={gestionItemsTeacher} title="Menú Profesor" />
+            )}
           </Flex>
         </Box>
       </Box>

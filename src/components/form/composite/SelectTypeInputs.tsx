@@ -511,6 +511,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
                   rowKey: props.rowKey,
                   pagination: props.pagination,
                   maxRows: props.maxRows,
+                  actions: (props as any).actions,
                 }
               )}
             </React.Suspense>

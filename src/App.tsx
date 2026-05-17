@@ -29,6 +29,7 @@ import ManagementRegistrationStudents from "./pages/Management/RegistrationStude
 import AcademicGroups from "./pages/Academic/Group";
 import ManagementEnrollments from "./pages/Management/Enrollments";
 import ManagementTeacherAssignments from "./pages/Management/TeacherAssignments";
+import Rubrics from "./pages/Rubric/Rubric";
 
 export default function App() {
   return (
@@ -40,19 +41,27 @@ export default function App() {
           <Route path="/auth/signin" element={<SignIn />} />
           <Route path="/auth/signup" element={<SignUp />} />
           {/* Dashboard Layout */}
-          <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
             <Route element={<AppLayout />}>
               <Route index path="/management/users" element={<ManagementUser />} />
               <Route index path="/management/registration-students" element={<ManagementRegistrationStudents />} />
               <Route index path="/management/enrollments" element={<ManagementEnrollments />} />
+              <Route index path="/management/teacher-assignments" element={<ManagementTeacherAssignments />} />
+              
               <Route index path="/academic/careers" element={<AcademicCareers />} />
               <Route index path="/academic/semesters" element={<AcademicSemesters />} />
               <Route index path="/academic/study-plans" element={<AcademicStudyPlan />} />
               <Route index path="/academic/subjects" element={<AcademicSubjects />} />
               <Route index path="/academic/groups" element={<AcademicGroups />} />
-              <Route index path="/management/teacher-assignments" element={<ManagementTeacherAssignments />} />
             </Route>
           </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["TEACHER"]} />}>
+            <Route element={<AppLayout />}>
+              <Route index path="/rubrics" element={<Rubrics />} />
+            </Route>
+          </Route>
+
           <Route element={<AppLayout />}>
             <Route index path="/example" element={<Home />} />
 
