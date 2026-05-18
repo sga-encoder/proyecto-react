@@ -66,6 +66,7 @@ class SecurityService extends EventTarget {
         }
         return userService.getById(userId).then((userData) => {
             console.log("✅ Usuario obtenido después del login:", userData);
+            this.user = userData;
             this.storage.setItem(this.userKey, JSON.stringify(userData));
             store.dispatch(setUser(userData));
             return userData;

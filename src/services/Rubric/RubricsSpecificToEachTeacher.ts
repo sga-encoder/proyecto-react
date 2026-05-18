@@ -1,9 +1,20 @@
 import { BaseService } from "../BaseService";
 import { Rubric } from "../../models/Pages/Rubric/Rubric";
 import securityService from "../securityService";
+import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
+
+const storage = new LocalStorageProvider();
 
 const getCurrentTeacherId = (): string => {
-    const user = securityService.getUser() as any;
+    let user = securityService.getUser() as any;
+    if (!user) {
+        try {
+            const stored = storage.getItem("user");
+            if (stored) user = JSON.parse(stored);
+        } catch (e) {
+            console.error("Error reading user fallback in rubrics:", e);
+        }
+    }
     return user?.profile?.id || "unknown_teacher";
 };
 
@@ -72,8 +83,18 @@ class RubricsSpecificToEachTeacher extends BaseService<Rubric> {
         const displayTitle = payload.title || "";
         const compositeTitle = this.stringifyTitle(displayTitle);
         
+        // Remove frontend-only fields and relationships before sending to the backend
+        const { 
+            teacherId, 
+            criteria, 
+            id: _, 
+            created_at, 
+            updated_at, 
+            ...backendPayload 
+        } = payload as any;
+        
         const response = await super.create({
-            ...payload,
+            ...backendPayload,
             title: compositeTitle
         });
         
@@ -87,8 +108,19 @@ class RubricsSpecificToEachTeacher extends BaseService<Rubric> {
         const displayTitle = payload.title || "";
         const compositeTitle = this.stringifyTitle(displayTitle);
 
+        // Remove frontend-only fields and relationships before sending to the backend
+        // to prevent SQLAlchemy 500 errors when attempting to setattr a list of dicts.
+        const { 
+            teacherId, 
+            criteria, 
+            id: _, 
+            created_at, 
+            updated_at, 
+            ...backendPayload 
+        } = payload as any;
+
         const response = await super.update(id, {
-            ...payload,
+            ...backendPayload,
             title: compositeTitle
         });
 

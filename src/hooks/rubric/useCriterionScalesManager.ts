@@ -31,7 +31,9 @@ export function useCriterionScalesManager(
                     const defaultTemplate = loadedTemplates[0];
                     dispatch({ type: "SET_SELECTED_TEMPLATE", payload: defaultTemplate.id });
 
-                    if (type === "default") {
+                    // Solo cargamos las escalas por defecto si la lista de escalas actual está vacía.
+                    // Esto evita sobrescribir las escalas al editar un criterio o al cambiar de paso en el wizard.
+                    if (type === "default" && (!values.scales || values.scales.length === 0)) {
                         scaleService
                             .getScalesByCriterionId(defaultTemplate.id)
                             .then((scales) => {

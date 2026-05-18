@@ -2,12 +2,23 @@ import { criterionService } from "./CriterionService";
 import { rubricService } from "./RubricService";
 import { Rubric } from "../../models/Pages/Rubric/Rubric";
 import securityService from "../securityService";
+import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
+
+const storage = new LocalStorageProvider();
 
 export const GHOST_CRITERION_PREFIX = "CRITERIO-FANTASMA";
 export const GHOST_RUBRIC_TITLE = "RUBRICA-FANTASMA";
 
 const getCurrentTeacherId = (): string => {
-    const user = securityService.getUser() as any;
+    let user = securityService.getUser() as any;
+    if (!user) {
+        try {
+            const stored = storage.getItem("user");
+            if (stored) user = JSON.parse(stored);
+        } catch (e) {
+            console.error("Error reading user fallback in ghost scales:", e);
+        }
+    }
     return user?.profile?.id || "unknown_teacher";
 };
 
@@ -107,9 +118,10 @@ class GhostCriterionService {
             const allCriteria = await criterionService.get();
             const currentTeacherId = getCurrentTeacherId();
 
-            // Filtrar los que pertenecen a la rúbrica fantasma y tienen el formato de plantilla
-            const templates = allCriteria
-                .filter((c) => c.rubric_id === ghostRubric.id && c.name.startsWith(GHOST_CRITERION_PREFIX))
+            // Filtrar todos los criterios que tienen el formato de plantilla, independientemente de la rubric_id.
+            // Esto es crucial para rescatar plantillas huérfanas creadas bajo rúbricas fantasma anteriores (ej. tras limpiezas de BD).
+            const rawTemplates = allCriteria
+                .filter((c) => c.name.startsWith(GHOST_CRITERION_PREFIX))
                 .map((c) => {
                     const { templateName, teacherId } = this.parseGhostCriterionName(c.name);
                     return {
@@ -119,6 +131,16 @@ class GhostCriterionService {
                     };
                 })
                 .filter((t) => !t.teacherId || t.teacherId === "global" || t.teacherId === currentTeacherId);
+
+            // Deduplicar plantillas por nombre para evitar duplicar las globales o personales
+            const uniqueTemplatesMap = new Map<string, ScaleTemplate>();
+            rawTemplates.forEach((t) => {
+                const key = `${t.name.toLowerCase()}|${(t.teacherId || "global").toLowerCase()}`;
+                if (!uniqueTemplatesMap.has(key)) {
+                    uniqueTemplatesMap.set(key, t);
+                }
+            });
+            const templates = Array.from(uniqueTemplatesMap.values());
 
             // Si no hay plantillas cargadas, creamos las plantillas por defecto.
             // El guard _seedingPromise evita que llamadas concurrentes disparen el seeding dos veces.
@@ -242,7 +264,7 @@ class GhostCriterionService {
         if (!ghostRubric) return null;
 
         const criteria = await criterionService.get();
-        const existing = criteria.find(c => c.rubric_id === ghostRubric.id && c.name.startsWith(GHOST_CRITERION_PREFIX));
+        const existing = criteria.find(c => c.name.startsWith(GHOST_CRITERION_PREFIX));
         if (existing) return existing.id;
 
         // Si no existe, al listar las plantillas se creará la por defecto

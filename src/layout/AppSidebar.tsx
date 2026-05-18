@@ -46,6 +46,11 @@ const gestionItemsTeacher: NavItem[] = [
     name: "Rubricas",
     path: "/rubrics"
   },
+  {
+    icon: <GridIcon />,
+    name: "Evaluaciones",
+    path: "/evaluation"
+  }
 ];
 
 /**

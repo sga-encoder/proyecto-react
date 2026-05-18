@@ -1,9 +1,20 @@
 import { rubricsSpecificToEachTeacher } from "./RubricsSpecificToEachTeacher";
 import { Rubric } from "../../models/Pages/Rubric/Rubric";
 import securityService from "../securityService";
+import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
+
+const storage = new LocalStorageProvider();
 
 const getCurrentTeacherId = (): string => {
-    const user = securityService.getUser() as any;
+    let user = securityService.getUser() as any;
+    if (!user) {
+        try {
+            const stored = storage.getItem("user");
+            if (stored) user = JSON.parse(stored);
+        } catch (e) {
+            console.error("Error reading user fallback in rubrics core:", e);
+        }
+    }
     return user?.profile?.id || "unknown_teacher";
 };
 
@@ -25,7 +36,7 @@ class RubricService {
             });
         } catch (error) {
             console.error("Error en RubricService.get:", error);
-            return [];
+            throw error;
         }
     }
 
@@ -37,7 +48,7 @@ class RubricService {
             return await rubricsSpecificToEachTeacher.getParsedRubricById(id);
         } catch (error) {
             console.error("Error en RubricService.getById:", error);
-            return null;
+            throw error;
         }
     }
 
@@ -49,7 +60,7 @@ class RubricService {
             return await rubricsSpecificToEachTeacher.createParsedRubric(payload);
         } catch (error) {
             console.error("Error en RubricService.create:", error);
-            return null;
+            throw error;
         }
     }
 
@@ -61,7 +72,7 @@ class RubricService {
             return await rubricsSpecificToEachTeacher.updateParsedRubric(id, payload);
         } catch (error) {
             console.error("Error en RubricService.update:", error);
-            return null;
+            throw error;
         }
     }
 

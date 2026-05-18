@@ -30,6 +30,7 @@ import AcademicGroups from "./pages/Academic/Group";
 import ManagementEnrollments from "./pages/Management/Enrollments";
 import ManagementTeacherAssignments from "./pages/Management/TeacherAssignments";
 import Rubrics from "./pages/Rubric/Rubric";
+import Evaluation from "./pages/Evaluation/Evaluation";
 
 export default function App() {
   return (
@@ -59,6 +60,8 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={["TEACHER"]} />}>
             <Route element={<AppLayout />}>
               <Route index path="/rubrics" element={<Rubrics />} />
+              <Route index path="/evaluation" element={<Evaluation />} />
+              
             </Route>
           </Route>
 
