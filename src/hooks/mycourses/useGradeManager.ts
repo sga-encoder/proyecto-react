@@ -9,6 +9,7 @@ import { scaleService } from "../../services/Rubric/ScaleService";
 import { gradeService } from "../../services/MyCourses/GradeService";
 import securityService from "../../services/securityService";
 import { GradeManagerState } from "../../models/Pages/MyCourses/GradeManagerState";
+import { semesterService } from "../../services/Academic/SemesterService";
 
 
 
@@ -19,6 +20,7 @@ const initialState: GradeManagerState = {
   students: [],
   rubrics: [],
   gradesList: [],
+  semesters: [],
 
   selectedSubject: "",
   selectedGroup: "",
@@ -72,13 +74,14 @@ export const useGradeManager = () => {
     const fetchAllData = async () => {
       try {
         setState({ loading: true });
-        const [grpData, subData, evalData, stuData, rubData, grdData] = await Promise.all([
+        const [grpData, subData, evalData, stuData, rubData, grdData, semData] = await Promise.all([
           groupService.get(),
           subjectService.get(),
           evaluationService.get(),
           studentService.getAllWithAllData(),
           rubricService.getAllIncludingClones(),
           gradeService.get(),
+          semesterService.get(),
         ]);
 
         const user = securityService.getUser() as any;
@@ -96,6 +99,7 @@ export const useGradeManager = () => {
           students: stuData || [],
           rubrics: rubData || [],
           gradesList: grdData || [],
+          semesters: semData || [],
         });
       } catch (error) {
         console.error("Error loading Grade page dependencies", error);
@@ -172,6 +176,10 @@ export const useGradeManager = () => {
         (g) => gradeService.gradeMatchesEvaluation(g, state.selectedEvaluationId, enrollmentId, rubricId)
       );
 
+      const group = state.groups.find((g) => g.id === state.selectedGroup);
+      const semester = state.semesters?.find((s) => s.id === group?.semester_id);
+      const isSemActive = semester ? semester.is_active : true;
+
       if (existingGrade) {
         const scales: Record<string, string> = {};
         const comments: Record<string, string> = {};
@@ -192,15 +200,18 @@ export const useGradeManager = () => {
           gradeId: existingGrade.id,
           gradeStatus: existingGrade.status || "DRAFT",
           gradeObservations: gradeService.decodeObservations(existingGrade.observations).observations,
-          gradeIsLocked: existingGrade.is_locked || existingGrade.status === "SENT",
+          gradeIsLocked: existingGrade.is_locked || existingGrade.status === "SENT" || !isSemActive,
           selectedScales: scales,
           gradeComments: comments
         });
       } else {
         dispatch({ type: "RESET_GRADE_FORM" });
+        if (!isSemActive) {
+          setState({ gradeIsLocked: true });
+        }
       }
     }
-  }, [state.selectedStudent, state.selectedGroup, state.selectedEvaluationId, state.detailedRubric, state.gradesList]);
+  }, [state.selectedStudent, state.selectedGroup, state.selectedEvaluationId, state.detailedRubric, state.gradesList, state.groups, state.semesters]);
 
   // Compute final score locally in real time
   const currentFinalScore = useMemo(() => {

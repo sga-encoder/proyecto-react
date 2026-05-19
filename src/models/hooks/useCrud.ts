@@ -6,4 +6,5 @@ export interface CrudOptions {
   onLoad?: boolean;
   customFetch?: () => Promise<void>;
   transformUpdateData?: (item: any) => any;
+  onBeforeStatusChange?: (item: any, newStatus: boolean) => Promise<boolean>;
 }

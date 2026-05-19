@@ -9,6 +9,7 @@ export interface GradeManagerState {
   students: StudentWithAllData[];
   rubrics: Rubric[];
   gradesList: any[];
+  semesters?: any[];
 
   selectedSubject: string;
   selectedGroup: string;

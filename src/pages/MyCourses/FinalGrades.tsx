@@ -26,7 +26,8 @@ export default function MyCoursesFinalGrades() {
     columns,
     summaryRow,
     handleConfirmOfficial,
-    allSent
+    allSent,
+    isSemesterActive
   } = useFinalGrades();
 
   const { state } = manager;
@@ -44,6 +45,15 @@ export default function MyCoursesFinalGrades() {
         <Stack spacing={6}>
           <SubjectFilterPhase manager={manager} />
 
+          {state.selectedGroup && !isSemesterActive && (
+            <div className="p-4 bg-error-50 dark:bg-error-950/20 border border-error-200 dark:border-error-900 rounded-xl flex items-center gap-3">
+              <span className="text-error-600 dark:text-error-400 font-bold">⚠️</span>
+              <Text size="sm" className="text-error-800 dark:text-error-300 font-semibold">
+                El semestre al que pertenece este grupo ya se encuentra cerrado. No se permite la confirmación de notas oficiales ni la edición de calificaciones.
+              </Text>
+            </div>
+          )}
+
           {state.selectedGroup && (
             <>
               {stats.length > 0 && (
@@ -59,7 +69,7 @@ export default function MyCoursesFinalGrades() {
                     </Box>
                     <Button
                       variant={allSent ? "success" : "primary"}
-                      disabled={missingGradesCount > 0 || saving || allSent}
+                      disabled={saving || allSent || !isSemesterActive}
                       onClick={() => setShowConfirmModal(true)}
                     >
                       {allSent ? "Registro Oficial Confirmado" : "Confirmar Registro Oficial"}
@@ -92,6 +102,13 @@ export default function MyCoursesFinalGrades() {
           <Text size="sm" color="gray-500">
             Esta acción consolidará las notas definitivas para todos los estudiantes. Todas las calificaciones del grupo pasarán al estado oficial <strong>ENVIADO (SENT)</strong> y se bloquearán de forma permanente.
           </Text>
+          {missingGradesCount > 0 && (
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-lg">
+              <Text size="sm" className="text-amber-800 dark:text-amber-300 font-medium">
+                ⚠️ Advertencia: Existen {missingGradesCount} estudiantes con calificaciones parciales incompletas. El cálculo se realizará con las notas parciales existentes. ¿Desea continuar de todos modos?
+              </Text>
+            </div>
+          )}
           <Flex align="center" justify="end" gap={3} className="mt-4">
             <Button variant="outline" onClick={() => setShowConfirmModal(false)} disabled={saving}>
               Cancelar

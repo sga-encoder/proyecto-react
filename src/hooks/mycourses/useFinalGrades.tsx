@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useGradeManager } from "./useGradeManager";
 import { getStudentGradeData, getFinalGradesColumns } from "../../constants/mycourses/finalGradeConfig";
 import { gradeService } from "../../services/MyCourses/GradeService";
+import { semesterService } from "../../services/Academic/SemesterService";
 import UserAvatar from "../../components/common/UserAvatar";
 
 export const useFinalGrades = () => {
@@ -9,6 +10,28 @@ export const useFinalGrades = () => {
   const { state } = manager;
   const [saving, setSaving] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [semesters, setSemesters] = useState<any[]>([]);
+
+  useEffect(() => {
+    const loadSemesters = async () => {
+      try {
+        const data = await semesterService.get();
+        setSemesters(data);
+      } catch (err) {
+        console.error("Error loading semesters in useFinalGrades:", err);
+      }
+    };
+    loadSemesters();
+  }, []);
+
+  // Check if the current group's semester is active
+  const isSemesterActive = useMemo(() => {
+    if (!state.selectedGroup || semesters.length === 0) return true;
+    const group = state.groups.find((g) => g.id === state.selectedGroup);
+    if (!group) return true;
+    const semester = semesters.find((s) => s.id === group.semester_id);
+    return semester ? semester.is_active : true;
+  }, [state.selectedGroup, state.groups, semesters]);
 
   const groupEvaluations = useMemo(() => {
     if (!state.selectedGroup) return [];
@@ -237,6 +260,7 @@ export const useFinalGrades = () => {
     columns,
     summaryRow,
     handleConfirmOfficial,
-    allSent
+    allSent,
+    isSemesterActive
   };
 };

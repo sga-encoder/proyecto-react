@@ -13,7 +13,8 @@ export function useCrud({
   entityName = "Elemento",
   onLoad = false,
   customFetch,
-  transformUpdateData
+  transformUpdateData,
+  onBeforeStatusChange
 }: CrudOptions) {
   const { statusModal, deleteModal } = state;
 
@@ -58,6 +59,13 @@ export function useCrud({
     if (!statusModal.item) return;
     try {
       const newStatus = !statusModal.item.is_active;
+      if (onBeforeStatusChange) {
+        const canProceed = await onBeforeStatusChange(statusModal.item, newStatus);
+        if (!canProceed) {
+          dispatch({ type: "CLOSE_STATUS_MODAL" });
+          return;
+        }
+      }
       await service.update(statusModal.item.id, { is_active: newStatus });
       dispatch({ type: "CLOSE_STATUS_MODAL" });
       toast.success(`${entityName} ${newStatus ? "activado/a" : "desactivado/a"} correctamente`);
@@ -66,7 +74,7 @@ export function useCrud({
       console.error(`Error al cambiar estado de ${entityName}:`, error);
       toast.error(error.response?.data?.message || `Error al cambiar el estado de ${entityName}`);
     }
-  }, [service, dispatch, statusModal.item, entityName, fetchData]);
+  }, [service, dispatch, statusModal.item, entityName, fetchData, onBeforeStatusChange]);
 
   const confirmDelete = useCallback(async () => {
     if (!deleteModal.item) return;

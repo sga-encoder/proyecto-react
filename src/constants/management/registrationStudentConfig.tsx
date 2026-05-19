@@ -241,7 +241,9 @@ export const getFormRegistrationStudent = (students: Student[], careers: Career[
                     type: "text",
                     name: "admission_period",
                     label: "Periodo de Ingreso",
-                    validation: Yup.string().required("El periodo de ingreso es requerido"),
+                    validation: Yup.string()
+                        .required("El periodo de ingreso es requerido")
+                        .matches(/^\d{4}-[1-2]$/, "El formato debe ser AAAA-P (ej: 2026-1 o 2026-2)"),
                 },
             ], [
                 {
