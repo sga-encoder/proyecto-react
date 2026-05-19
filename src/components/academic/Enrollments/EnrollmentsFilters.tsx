@@ -13,14 +13,7 @@ import { BoltIcon } from "../../../icons";
 import Divider from "../../ui/layout/Divider";
 import SelectTypeInputs from "../../form/composite/SelectTypeInputs";
 
-interface EnrollmentsFiltersProps {
-    students: any[];
-    selectedStudent: string;
-    registrations: any[];
-    selectedCareerId: string;
-    onFilterChange: (name: string, value: string) => void;
-    onCareerChange: (id: string) => void;
-}
+import { EnrollmentsFiltersProps } from "../../../models/Components/academic/EnrollmentsFilters";
 
 export const EnrollmentsFilters: React.FC<EnrollmentsFiltersProps> = ({
     students,

@@ -34,6 +34,7 @@ export default function EvaluationEvaluation() {
     renderItemInfo,
     evaluationsForSelectedGroup,
     entityNameEvaluation,
+    isLockedFields,
   } = useEvaluationPage();
 
   const handleFilteredData = (data: any) => {
@@ -107,8 +108,9 @@ export default function EvaluationEvaluation() {
         onSave={handleSave}
         data={createModal.selectedItem}
         evaluations={evaluationsForSelectedGroup}
-        rubrics={rubrics.filter((r) => (r.is_public && !r.is_archived) || r.id === createModal.selectedItem?.rubric_id)}
+        rubrics={rubrics}
         loading={loading}
+        isLockedFields={isLockedFields}
       />
 
       <CrudModals

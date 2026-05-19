@@ -1,3 +1,5 @@
+import { Scale } from "./Scale";
+
 export interface Criterion {
     created_at: string;
     description: string;
@@ -6,4 +8,5 @@ export interface Criterion {
     rubric_id: string;
     updated_at: string;
     weight: number;
+    scales?: Scale[];
 }

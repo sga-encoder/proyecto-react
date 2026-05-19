@@ -1,10 +1,6 @@
 import React from "react";
-import { Link as RouterLink, LinkProps as RouterLinkProps } from "react-router";
-import { 
-  LayoutProps, 
-  TypographyProps, 
-  InteractiveProps 
-} from "../../models/Components/ui/CommonProps";
+import { Link as RouterLink } from "react-router";
+
 import { 
   getLayoutClasses, 
   getTypographyClasses, 
@@ -13,10 +9,7 @@ import {
   extractDOMProps 
 } from "./utils/propMapper";
 
-export interface LinkProps extends Omit<RouterLinkProps, "color">, LayoutProps, TypographyProps, InteractiveProps {
-  className?: string;
-  children?: React.ReactNode;
-}
+import { LinkProps } from "../../models/Components/ui/Link";
 
 /**
  * Link: Enlace que soporta el sistema de props de la UI (Zero ClassName).
@@ -25,9 +18,9 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
   const { className, children, to, ...rest } = props;
 
   const classes = cn(
-    getLayoutClasses(rest),
-    getTypographyClasses(rest),
-    getInteractiveClasses(rest),
+    getLayoutClasses(rest as any),
+    getTypographyClasses(rest as any),
+    getInteractiveClasses(rest as any),
     className
   );
 

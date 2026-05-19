@@ -3,7 +3,7 @@ import { Rubric } from "../../models/Pages/Rubric/Rubric";
 import { getColumnsRubric } from "../rubric/rubricConfig";
 import { ColumnConfig } from "../../models/Components/tables/TableComponent";
 import { Evaluation } from "../../models/Pages/Evaluation/Evaluation";
-import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon, PlusIcon } from "../../icons";
+import { PencilIcon, HorizontaLDots, EyeIcon, PlusIcon } from "../../icons";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
 import { Icon } from "../../components/ui/Icon";
 import { FilterFieldConfig } from "../../models/Components/form/composite/FilterSection";
@@ -26,20 +26,7 @@ export const getPagesActionsEvaluation = (
     },
 ];
 
-export const getFilterFieldsEvaluation = (): FilterFieldConfig[] => [
-    {
-        type: "select",
-        name: "status",
-        dataKey: "is_active",
-        label: "Estado",
-        options: [
-            { value: true, label: "Activo" },
-            { value: false, label: "Inactivo" },
-        ],
-        placeholder: "Todos los estados",
-        shortcutKey: "E",
-    },
-];
+export const getFilterFieldsEvaluation = (): FilterFieldConfig[] => [];
 
 export const getColumnsEvaluation = (rubrics: Rubric[]): ColumnConfig[] => [
     { label: "Nombre", key: "name", type: "text" },
@@ -49,7 +36,6 @@ export const getColumnsEvaluation = (rubrics: Rubric[]): ColumnConfig[] => [
         key: "weight", 
         type: "text", 
         render: (row: Evaluation) => {
-            console.log(row, " hola")
             return `${row.weight}%` 
         }
     },
@@ -63,7 +49,6 @@ export const getColumnsEvaluation = (rubrics: Rubric[]): ColumnConfig[] => [
 
 export const getActionsEvaluation = (
     handleUpdate: (row: Evaluation) => void,
-    handleDisable: (row: Evaluation) => void,
     handleView: (row: Evaluation) => void
 ): ActionConfig<Evaluation>[] => [
     {
@@ -76,12 +61,6 @@ export const getActionsEvaluation = (
         shortcut: "o",
         actions: [
             {
-                name: (row) => row.is_active ? "Desactivar" : "Activar",
-                shortcut: "d",
-                icon: <Icon icon={BoltIcon} size={4} />,
-                onAction: (row) => handleDisable(row),
-            },
-            {
                 name: "Ver",
                 shortcut: "v",
                 icon: <Icon icon={EyeIcon} size={4} />,
@@ -93,11 +72,17 @@ export const getActionsEvaluation = (
 
 export const getFormEvaluation = (
     rubrics: Rubric[],
-    remainingWeight: number
+    remainingWeight: number,
+    isLockedFields?: boolean,
+    currentWeight?: number
 ): PageConfig[] => {
     const options = [];
-    for (let w = 5; w <= remainingWeight; w += 5) {
+    const maxWeight = isLockedFields && currentWeight ? Math.max(remainingWeight, currentWeight) : remainingWeight;
+    for (let w = 5; w <= maxWeight; w += 5) {
         options.push({ value: w, label: `${w}%` });
+    }
+    if (currentWeight && !options.some(opt => opt.value === currentWeight)) {
+        options.push({ value: currentWeight, label: `${currentWeight}%` });
     }
 
     return [
@@ -120,6 +105,7 @@ export const getFormEvaluation = (
                         label: "Peso (%)",
                         options: options,
                         placeholder: "Seleccione el peso",
+                        disabled: isLockedFields,
                         validation: Yup.number()
                             .typeError("Debe seleccionar un porcentaje")
                             .required("El peso es requerido")
@@ -151,6 +137,7 @@ export const getFormEvaluation = (
                     rowKey: "id",
                     pagination: true,
                     maxRows: 5,
+                    disabled: isLockedFields,
                     filterConfig: {
                         searchFields: ["title", "description"],
                         searchPlaceholder: "Buscar rúbrica..."
@@ -162,8 +149,8 @@ export const getFormEvaluation = (
 ];
 };
 
-export const getCrudModalIconEvaluation = (item: Evaluation) => (
-    <StatusIcon isActive={item?.is_active} icon={<Icon icon={AlertIcon} />} />
+export const getCrudModalIconEvaluation = () => (
+    <StatusIcon isActive={true} icon={<Icon icon={AlertIcon} />} />
 );
 
 export const getRenderItemInfoEvaluation = (item: Evaluation) => (

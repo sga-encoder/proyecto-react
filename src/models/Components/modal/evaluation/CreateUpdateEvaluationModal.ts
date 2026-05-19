@@ -6,4 +6,5 @@ export interface EvaluationModalProps extends SpecificCreateUpdateModalProps {
   evaluations?: Evaluation[];
   rubrics?: Rubric[];
   loading? : boolean;
+  isLockedFields?: boolean;
 }

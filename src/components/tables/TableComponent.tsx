@@ -21,10 +21,6 @@ import Flex from "../ui/layout/Flex";
 import Surface from "../ui/layout/Surface";
 import { Icon } from "../ui/Icon";
 import Button from "../ui/button/Button";
-
-
-
-
 const TableComponent: React.FC<TableComponentProps> = ({ 
   columns, 
   data, 
@@ -34,7 +30,8 @@ const TableComponent: React.FC<TableComponentProps> = ({
   selectedRows = [],
   onSelectionChange,
   rowKey = "id",
-  maxRows = 9
+  maxRows = 9,
+  summaryRow
 }) => {
   const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
 
@@ -48,7 +45,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
         return false;
       }
     }
-    return false;
+    return String(a) === String(b);
   };
 
   const getNestedValue = (obj: any, path: string) => {
@@ -280,7 +277,21 @@ const TableComponent: React.FC<TableComponentProps> = ({
               };
 
               return (
-                <TableRow key={index} isSelected={isSelected}>
+                <TableRow 
+                  key={index} 
+                  isSelected={isSelected}
+                  className={selectionMode !== "none" ? "cursor-pointer hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors" : ""}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("input, button, a")) return;
+                    if (selectionMode === "none") return;
+                    const currentlySelected = isRowSelected(row, index);
+                    if (selectionMode === "single") {
+                      if (!currentlySelected) handleSelectRow(row, index, true);
+                    } else {
+                      handleSelectRow(row, index, !currentlySelected);
+                    }
+                  }}
+                >
                   {selectionMode !== "none" && (
                     <TableCell className="px-4 py-3 text-center">
                       {selectionMode === "multiple" ? (
@@ -314,6 +325,15 @@ const TableComponent: React.FC<TableComponentProps> = ({
                       case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
                       case "date": cellProps.date = value; break;
                       case "badgeList": cellProps.list = value; break;
+                      case "inputText":
+                      case "inputNumber":
+                      case "inputTextArea":
+                      case "inputSelect":
+                        cellProps = { ...cellProps, ...(typeof value === "object" ? value : { value }) };
+                        break;
+                      case "custom":
+                        cellProps.content = value;
+                        break;
                     }
                     return (
                       <SelectTypeCell key={colIndex} {...cellProps}>
@@ -396,6 +416,38 @@ const TableComponent: React.FC<TableComponentProps> = ({
                 </TableRow>
               );
             })}
+            {summaryRow && (
+              <TableRow className="bg-brand-50/30 dark:bg-brand-950/20 font-bold border-t-2 border-brand-200 dark:border-brand-800">
+                {selectionMode !== "none" && <TableCell />}
+                {columns.map((col, colIndex) => {
+                  const value = col.render
+                    ? col.render(summaryRow)
+                    : (getNestedValue(summaryRow, col.key) ?? col.default);
+                  let cellProps: any = { type: col.type };
+                  switch (col.type) {
+                    case "text": cellProps.text = value; break;
+                    case "imgText": cellProps = { ...cellProps, ...value }; break;
+                    case "multiImg": cellProps.images = value; break;
+                    case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
+                    case "date": cellProps.date = value; break;
+                    case "badgeList": cellProps.list = value; break;
+                    case "inputText":
+                    case "inputNumber":
+                    case "inputTextArea":
+                    case "inputSelect":
+                      cellProps = { ...cellProps, ...(typeof value === "object" ? value : { value }) };
+                      break;
+                    case "custom":
+                      cellProps.content = value;
+                      break;
+                  }
+                  return (
+                    <SelectTypeCell key={colIndex} {...cellProps} />
+                  );
+                })}
+                {actions && <TableCell />}
+              </TableRow>
+            )}
           </TableBody>
         </Table>
         </Box>
@@ -422,7 +474,17 @@ const TableComponent: React.FC<TableComponentProps> = ({
             return (
               <div
                 key={index}
-                className="flex-shrink-0 w-64 rounded-xl border border-gray-200 dark:border-white/[0.05] bg-white dark:bg-gray-900 p-4 flex flex-col gap-3 shadow-theme-xs"
+                className={`flex-shrink-0 w-64 rounded-xl border ${isRowSelected(row, index) ? "border-brand-500 bg-brand-50/50 dark:bg-brand-900/20" : "border-gray-200 dark:border-white/[0.05] bg-white dark:bg-gray-900"} p-4 flex flex-col gap-3 shadow-theme-xs ${selectionMode !== "none" ? "cursor-pointer hover:border-brand-300 transition-colors" : ""}`}
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("input, button, a")) return;
+                  if (selectionMode === "none") return;
+                  const currentlySelected = isRowSelected(row, index);
+                  if (selectionMode === "single") {
+                    if (!currentlySelected) handleSelectRow(row, index, true);
+                  } else {
+                    handleSelectRow(row, index, !currentlySelected);
+                  }
+                }}
               >
                 {/* Selection */}
                 {selectionMode !== "none" && (
@@ -460,6 +522,16 @@ const TableComponent: React.FC<TableComponentProps> = ({
                       case "multiImg": cellProps.images = value; break;
                       case "status": cellProps = { ...cellProps, ...(typeof value === "object" ? value : { status: value, text: value }) }; break;
                       case "date": cellProps.date = value; break;
+                      case "badgeList": cellProps.list = value; break;
+                      case "inputText":
+                      case "inputNumber":
+                      case "inputTextArea":
+                      case "inputSelect":
+                        cellProps = { ...cellProps, ...(typeof value === "object" ? value : { value }) };
+                        break;
+                      case "custom":
+                        cellProps.content = value;
+                        break;
                     }
                     return (
                       <div key={colIndex}>

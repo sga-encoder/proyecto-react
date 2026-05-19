@@ -1,17 +1,8 @@
 import React from "react";
 import CreateUpdateModal from "../CreateUpdateModal";
 import CreateUpdateCriterionForm from "../../form/rubric/CreateUpdateCriterionForm";
-import { Criterion } from "../../../models/Pages/Rubric/Criterion";
 
-interface CreateUpdateCriterionModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSuccess: () => void;
-    onSave: (values: any) => Promise<void>;
-    data?: Criterion | null;
-    rubricId?: string;
-    criteria?: Criterion[];
-}
+import { CreateUpdateCriterionModalProps } from "../../../models/Components/modal/rubric/CreateUpdateCriterionModal";
 
 /**
  * CreateUpdateCriterionModal: Modal para crear/editar criterios de una rúbrica.

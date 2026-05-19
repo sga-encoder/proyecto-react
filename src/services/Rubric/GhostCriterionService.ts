@@ -3,6 +3,7 @@ import { rubricService } from "./RubricService";
 import { Rubric } from "../../models/Pages/Rubric/Rubric";
 import securityService from "../securityService";
 import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
+import { ScaleTemplate } from "../../models/Services/Rubric/ScaleTemplate";
 
 const storage = new LocalStorageProvider();
 
@@ -22,11 +23,7 @@ const getCurrentTeacherId = (): string => {
     return user?.profile?.id || "unknown_teacher";
 };
 
-export interface ScaleTemplate {
-    id: string;
-    name: string; // Nombre amigable: "Escala 1 a 5"
-    teacherId: string; // Propietario (ID)
-}
+
 
 class GhostCriterionService {
 

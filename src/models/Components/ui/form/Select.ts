@@ -1,8 +1,18 @@
 export type ShortcutScope = "global" | "table" | "form" | "modal" | "sidebar";
 
+export interface OptionVariant {
+  text?: string;
+  textColor?: string;
+  num?: string | number;
+  numColor?: string;
+  smallText?: string;
+  smallTextColor?: string;
+}
+
 export interface SelectOption {
   value: any;
   label: string;
+  variant?: OptionVariant;
 }
 
 export interface SelectProps {

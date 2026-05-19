@@ -31,6 +31,9 @@ import ManagementEnrollments from "./pages/Management/Enrollments";
 import ManagementTeacherAssignments from "./pages/Management/TeacherAssignments";
 import Rubrics from "./pages/Rubric/Rubric";
 import Evaluation from "./pages/Evaluation/Evaluation";
+import Grade from "./pages/MyCourses/Grade";
+import FinalGrades from "./pages/MyCourses/FinalGrades";
+import RoleBasedHome from "./components/auth/RoleBasedHome";
 
 export default function App() {
   return (
@@ -41,6 +44,14 @@ export default function App() {
         <Routes>
           <Route path="/auth/signin" element={<SignIn />} />
           <Route path="/auth/signup" element={<SignUp />} />
+          {/* Home routes — role-aware, any authenticated user */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route index path="/" element={<RoleBasedHome />} />
+              <Route path="/home" element={<RoleBasedHome />} />
+            </Route>
+          </Route>
+
           {/* Dashboard Layout */}
           <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
             <Route element={<AppLayout />}>
@@ -61,7 +72,8 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index path="/rubrics" element={<Rubrics />} />
               <Route index path="/evaluation" element={<Evaluation />} />
-              
+              <Route index path="/my-courses/grade" element={<Grade />} />
+              <Route index path="/my-courses/final-grades" element={<FinalGrades />} />
             </Route>
           </Route>
 

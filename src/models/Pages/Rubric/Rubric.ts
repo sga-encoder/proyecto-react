@@ -7,4 +7,5 @@ export interface Rubric {
   title: string;
   updated_at?: string;
   teacherId?: string;    // ID del profesor asociado
+  evaluationId?: string; // ID de la evaluación (si es una rúbrica fantasma de evaluación)
 }

@@ -26,19 +26,26 @@ class RubricsSpecificToEachTeacher extends BaseService<Rubric> {
     /**
      * Parses a composite rubric title: "Original Title|teacher:teacherId"
      */
-    parseTitle(fullTitle: string): { displayTitle: string; teacherId: string } {
-        if (!fullTitle) return { displayTitle: "", teacherId: "" };
-        const parts = fullTitle.split("|");
-        const displayTitle = parts[0];
+    parseTitle(fullTitle: string): { displayTitle: string; teacherId: string; evaluationId: string } {
+        if (!fullTitle) return { displayTitle: "", teacherId: "", evaluationId: "" };
+        
         let teacherId = "";
+        let evaluationId = "";
+        let displayTitle = fullTitle;
+        
+        const teacherMatch = fullTitle.match(/\|teacher:([^|]*)/);
+        if (teacherMatch) {
+            teacherId = teacherMatch[1];
+            displayTitle = displayTitle.replace(teacherMatch[0], "");
+        }
 
-        parts.forEach((part) => {
-            if (part.startsWith("teacher:")) {
-                teacherId = part.split(":")[1] || "";
-            }
-        });
+        const evalMatch = displayTitle.match(/\|eval:([^|]*)/);
+        if (evalMatch) {
+            evaluationId = evalMatch[1];
+            displayTitle = displayTitle.replace(evalMatch[0], "");
+        }
 
-        return { displayTitle, teacherId };
+        return { displayTitle, teacherId, evaluationId };
     }
 
     /**
@@ -52,11 +59,12 @@ class RubricsSpecificToEachTeacher extends BaseService<Rubric> {
      * Maps raw API data to Rubric with clean title and teacherId
      */
     mapRubric(raw: Rubric): Rubric {
-        const { displayTitle, teacherId } = this.parseTitle(raw.title || "");
+        const { displayTitle, teacherId, evaluationId } = this.parseTitle(raw.title || "");
         return {
             ...raw,
             title: displayTitle, // El título para el resto de la aplicación es siempre el limpio
-            teacherId
+            teacherId,
+            evaluationId
         };
     }
 

@@ -430,9 +430,13 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
       const areValuesEqual = (a: any, b: any) => {
         if (a === b) return true;
         if (a && b && typeof a === 'object' && typeof b === 'object') {
-          return JSON.stringify(a) === JSON.stringify(b);
+          try {
+            return JSON.stringify(a) === JSON.stringify(b);
+          } catch (e) {
+            return false;
+          }
         }
-        return false;
+        return String(a) === String(b);
       };
 
       const handleSelectionChange = (selectedRows: any[]) => {
@@ -505,7 +509,7 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
                 {
                   data: tableData,
                   columns: props.columns,
-                  selectionMode: props.subType === "checkbox" ? "multiple" : "single",
+                  selectionMode: props.disabled ? "none" : (props.subType === "checkbox" ? "multiple" : "single"),
                   selectedRows: selectedFullRow ? [selectedFullRow] : (Array.isArray(selectedValue) ? selectedValue : []),
                   onSelectionChange: handleSelectionChange,
                   rowKey: props.rowKey,

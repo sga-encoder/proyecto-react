@@ -29,13 +29,32 @@ class RubricService {
 
             return parsedRubrics.filter((rubric) => {
                 // Ignoramos la rúbrica fantasma en la lista estándar de rúbricas
-                if (rubric.title === "RUBRICA-FANTASMA") return false;
+                if (rubric.title === "RUBRICA-FANTASMA" || rubric.evaluationId) return false;
                 
                 // Solo mostramos rúbricas que pertenecen al profesor actual o globales (sin ID de profesor)
                 return !rubric.teacherId || rubric.teacherId === currentTeacherId;
             });
         } catch (error) {
             console.error("Error en RubricService.get:", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Consigue todas las rúbricas, incluyendo los clones |eval:
+     * Útil para mapear IDs a nombres en las tablas.
+     */
+    async getAllIncludingClones(): Promise<Rubric[]> {
+        try {
+            const parsedRubrics = await rubricsSpecificToEachTeacher.getParsedRubrics();
+            const currentTeacherId = getCurrentTeacherId();
+
+            return parsedRubrics.filter((rubric) => {
+                if (rubric.title === "RUBRICA-FANTASMA") return false;
+                return !rubric.teacherId || rubric.teacherId === currentTeacherId;
+            });
+        } catch (error) {
+            console.error("Error en RubricService.getAllIncludingClones:", error);
             throw error;
         }
     }

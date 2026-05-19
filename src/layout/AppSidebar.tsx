@@ -19,6 +19,11 @@ type NavItem = {
 const gestionItemsAdmin: NavItem[] = [
   {
     icon: <GridIcon />,
+    name: "Inicio",
+    path: "/home",
+  },
+  {
+    icon: <GridIcon />,
     name: "Gestion",
     subItems: [
       { name: "Usuarios", path: "/management/users"},
@@ -41,6 +46,19 @@ const gestionItemsAdmin: NavItem[] = [
 ];
 
 const gestionItemsTeacher: NavItem[] = [
+  {
+    icon: <GridIcon />,
+    name: "Inicio",
+    path: "/home",
+  },
+  {
+    icon: <GridIcon />,
+    name: "Mis Cursos",
+    subItems: [
+      { name: "Calificaciones", path: "/my-courses/grade"},
+      { name: "Notas Finales", path: "/my-courses/final-grades"},
+    ]
+  },
   {
     icon: <GridIcon />,
     name: "Rubricas",

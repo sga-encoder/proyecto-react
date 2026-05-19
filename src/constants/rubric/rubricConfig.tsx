@@ -11,7 +11,7 @@ import { PageConfig } from "../../models/Components/form/core/FormComponent";
 import StatusIcon from "../../components/ui/StatusIcon";
 import InfoList from "../../components/ui/InfoList";
 import { AlertIcon } from "../../icons";
-import { CriterionScalesManager } from "../../../src/components/rubric/CriterionScalesManager";
+import { CriterionScalesManager } from "../../components/rubric/CriterionScalesManager";
 
 export const entityNameRubric = "Rúbrica";
 
@@ -262,6 +262,14 @@ export const getFormCriterion = (
                                 form: <CriterionScalesManager type="custom" />
                             }
                         ]
+                    },
+                    {
+                        name: "scales",
+                        type: "hidden",
+                        validation: Yup.array()
+                            .min(2, "Debe haber mínimo dos escalas de calificación para poder guardar el criterio.")
+                            .max(5, "No puede haber más de cinco escalas de calificación.")
+                            .required("Debe haber mínimo dos escalas de calificación")
                     }
                 ]
             ]

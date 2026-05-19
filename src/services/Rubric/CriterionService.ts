@@ -6,10 +6,10 @@ class CriterionService extends BaseService<Criterion> {
         super("/api/evaluation/criteria");
     }
 
-    async getCriterionByRubricId(rubricId: string): Promise<Criterion[]> {
+    async getCriterionByRubricId(rubricId: string | number): Promise<Criterion[]> {
         try {
             const data = await this.get();
-            return data.filter((criterion: Criterion) => criterion.rubric_id === rubricId);
+            return data.filter((criterion: Criterion) => String(criterion.rubric_id) === String(rubricId));
         } catch (e) {
             this.handleError(e, "Error al obtener los criterios de la rúbrica");
             return [];

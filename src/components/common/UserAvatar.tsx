@@ -4,7 +4,6 @@ import { dylan } from "@dicebear/collection";
 import { UserAvatarProps } from "../../models/Components/common/UserAvatar";
 import Box from "../ui/layout/Box";
 
-
 export default function UserAvatar(props: UserAvatarProps) {
   const { seed, size = 128, className, ...rest } = props;
 

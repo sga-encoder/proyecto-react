@@ -4,7 +4,7 @@ import FormComponent from "../core/FormComponent";
 import { CreateUpdateEvaluationFormProps } from "../../../models/Components/form/evaluation/CreateUpdateEvaluationForm";
 import { getFormEvaluation, entityNameEvaluation } from "../../../constants/evaluation/evaluationConfig";
 
-const CreateUpdateEvaluationForm: React.FC<CreateUpdateEvaluationFormProps> = ({ data, onCancel, onSave, evaluations = [], rubrics = [], loading }) => {
+const CreateUpdateEvaluationForm: React.FC<CreateUpdateEvaluationFormProps> = ({ data, onCancel, onSave, evaluations = [], rubrics = [], loading, isLockedFields }) => {
     const isUpdate = !!data;
 
     const initialValues = useMemo(() => {
@@ -21,8 +21,8 @@ const CreateUpdateEvaluationForm: React.FC<CreateUpdateEvaluationFormProps> = ({
     }, [evaluations, data]);
 
     const formPages = useMemo(() => 
-        getFormEvaluation(rubrics, remainingWeight), 
-    [rubrics, remainingWeight]);
+        getFormEvaluation(rubrics, remainingWeight, isLockedFields, data?.weight), 
+    [rubrics, remainingWeight, isLockedFields, data]);
 
     const handleSubmit = async (values: any) => {
         if (onSave) {

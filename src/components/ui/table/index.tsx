@@ -20,7 +20,7 @@ const TableBody: React.FC<TableBodyProps> = ({ children, className = "" }) => {
 };
 
 // TableRow Component
-const TableRow: React.FC<TableRowProps> = ({ children, isSelected = false, className = "", style }) => {
+const TableRow: React.FC<TableRowProps> = ({ children, isSelected = false, className = "", style, onClick }) => {
   return (
     <tr 
       className={cn(
@@ -28,6 +28,7 @@ const TableRow: React.FC<TableRowProps> = ({ children, isSelected = false, class
         className
       )}
       style={style}
+      onClick={onClick}
     >
       {children}
     </tr>

@@ -2,11 +2,7 @@ import React, { useMemo } from "react";
 import FormComponent from "../core/FormComponent";
 import { getFormScale } from "../../../constants/rubric/rubricConfig";
 
-interface CreateUpdateScaleFormProps {
-    data?: any;
-    onSave?: (values: any) => Promise<void>;
-    onCancel?: () => void;
-}
+import { CreateUpdateScaleFormProps } from "../../../models/Components/form/rubric/CreateUpdateScaleForm";
 
 /**
  * Formulario para crear/editar una escala individual,

@@ -6,4 +6,5 @@ export interface CreateUpdateEvaluationFormProps extends CreateUpdateFormProps<E
     evaluations?: Evaluation[];
     rubrics?: Rubric[];
     loading? : boolean;
+    isLockedFields?: boolean;
 }

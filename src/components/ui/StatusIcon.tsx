@@ -2,10 +2,7 @@ import React from "react";
 import Box from "../ui/layout/Box";
 import Flex from "../ui/layout/Flex";
 
-interface StatusIconProps {
-  isActive?: boolean;
-  icon: React.ReactNode;
-}
+import { StatusIconProps } from "../../models/Components/ui/StatusIcon";
 
 import { getStatusVariant } from "./utils/variants";
 

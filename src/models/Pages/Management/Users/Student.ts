@@ -23,6 +23,11 @@ export interface StudentWithAllData extends Student {
         academic_status: string;
         admission_period: string;
         id: string;
+        career?: {
+            id: string;
+            name: string;
+            code?: string;
+        };
     }[];
     enrollment?: {
         subjects: {

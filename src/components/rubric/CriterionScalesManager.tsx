@@ -97,6 +97,21 @@ export const CriterionScalesManager: React.FC<CriterionScalesManagerProps> = ({ 
           </Box>
         )}
 
+        {scalesList.length < 2 && (
+          <Box p={3} rounded="md" bg="red-50" darkBg="red-950/20" className="border border-red-200 dark:border-red-900/30">
+            <Text className="text-red-600 dark:text-red-400" size="sm" weight="medium">
+              ⚠️ Debe haber mínimo dos escalas de calificación para poder guardar el criterio.
+            </Text>
+          </Box>
+        )}
+
+        {scalesList.length > 5 && (
+          <Box p={3} rounded="md" bg="red-50" darkBg="red-950/20" className="border border-red-200 dark:border-red-900/30">
+            <Text className="text-red-600 dark:text-red-400" size="sm" weight="medium">
+              ⚠️ No puede haber más de cinco escalas de calificación. Elimina alguna antes de continuar.
+            </Text>
+          </Box>
+        )}
         {loading ? (
           <Text color="muted" align="center" className="py-8">
             Cargando escalas...

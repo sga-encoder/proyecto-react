@@ -24,6 +24,7 @@ export interface TableRowProps {
   isSelected?: boolean; // Whether the row is selected
   className?: string; // Optional className for styling
   style?: React.CSSProperties; // Optional inline styles for grid layouts
+  onClick?: (e: React.MouseEvent<HTMLTableRowElement>) => void; // Intercept row clicks
 }
 
 // Props for TableCell

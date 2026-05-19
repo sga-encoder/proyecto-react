@@ -17,9 +17,7 @@ const getUser = (): User | null => {
     }
 };
 
-export interface ProtectedRouteProps {
-    allowedRoles?: ("STUDENT" | "TEACHER" | "ADMIN")[];
-}
+import { ProtectedRouteProps } from "../../models/Components/auth/ProtectedRoute";
 
 // Componente de Ruta Protegida
 const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
@@ -31,7 +29,7 @@ const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
 
     if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
         // Si no tiene permiso, lo enviamos al dashboard genérico o inicio
-        return <Navigate to="/example" replace />; 
+        return <Navigate to="/home" replace />; 
     }
 
     return <Outlet />;

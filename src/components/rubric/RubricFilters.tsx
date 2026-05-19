@@ -12,15 +12,7 @@ import { PlusIcon, PencilIcon, FolderIcon, CheckLineIcon, BoltIcon } from "../..
 import Divider from "../ui/layout/Divider";
 import { Rubric } from "../../models/Pages/Rubric/Rubric";
 
-interface RubricFiltersProps {
-    rubrics: Rubric[];
-    selectedRubricId: string;
-    onSelectRubric: (rubricId: string) => void;
-    onCreateRubric: () => void;
-    onEditRubric: (row: Rubric) => void;
-    onArchiveRubric: (row: Rubric) => void;
-    onPublishRubric: (row: Rubric) => void;
-}
+import { RubricFiltersProps } from "../../models/Components/rubric/RubricFilters";
 
 export const RubricFilters: React.FC<RubricFiltersProps> = ({
     rubrics,

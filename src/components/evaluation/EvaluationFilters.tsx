@@ -19,12 +19,8 @@ import { rubricService } from "../../services/Rubric/RubricService";
 import securityService from "../../services/securityService";
 import { Group } from "../../models/Pages/Academic/Group";
 import { Subject } from "../../models/Pages/Academic/Subject";
-import { EvaluationState, EvaluationAction } from "../../Reducer/Evaluation/evaluationReducer";
 
-interface EvaluationFiltersProps {
-  state: EvaluationState;
-  dispatch: React.Dispatch<EvaluationAction>;
-}
+import { EvaluationFiltersProps } from "../../models/Components/evaluation/EvaluationFilters";
 
 export const EvaluationFilters: React.FC<EvaluationFiltersProps> = ({ state, dispatch }) => {
   const { subjects, groups, selectedSubject, selectedGroup } = state;
@@ -37,7 +33,7 @@ export const EvaluationFilters: React.FC<EvaluationFiltersProps> = ({ state, dis
           subjectService.get(),
           semesterService.get(),
           teacherService.get(),
-          rubricService.get()
+          rubricService.getAllIncludingClones()
         ]);
 
         const user = securityService.getUser() as any;
