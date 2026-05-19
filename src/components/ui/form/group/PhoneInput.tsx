@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Label from "../Label";
 
-import { CountryCode, PhoneInputProps } from "../../../../models/Components/ui/form/group/PhoneInput";
+import { PhoneInputProps } from "../../../../models/Components/ui/form/group/PhoneInput";
 
 const PhoneInput: React.FC<PhoneInputProps> = ({
   countries,

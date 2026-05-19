@@ -1,4 +1,4 @@
-import { Career } from "../../models/Academic/Career";
+import { Career } from "../../models/Pages/Academic/Career";
 import { createBaseReducer, BaseState, BaseAction } from "../BaseReducer";
 
 export type CareerFilterState = {

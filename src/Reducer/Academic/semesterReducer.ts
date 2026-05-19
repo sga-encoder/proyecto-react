@@ -1,4 +1,4 @@
-import { Semester } from "../../models/Academic/Semester";
+import { Semester } from "../../models/Pages/Academic/Semester";
 import { createBaseReducer, BaseState, BaseAction } from "../BaseReducer";
 
 export type SemesterFilterState = {

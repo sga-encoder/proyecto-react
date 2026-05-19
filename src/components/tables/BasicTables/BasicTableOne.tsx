@@ -101,7 +101,7 @@ export default function BasicTableOne() {
       label: "Estado", 
       key: "status", 
       type: "status", 
-      render: (row) => ({ 
+      render: (row: any) => ({ 
         status: row.status, 
         text: row.status, 
         statusLogic 

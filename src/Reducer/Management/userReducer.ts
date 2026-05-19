@@ -1,5 +1,5 @@
-import { Student, RegisterStudent } from "../../models/Users/Student";
-import { Teacher, RegisterTeacher } from "../../models/Users/Teacher";
+import { Student, RegisterStudent } from "../../models/Pages/Management/Users/Student";
+import { Teacher, RegisterTeacher } from "../../models/Pages/Management/Users/Teacher";
 import { createBaseReducer, BaseState, BaseAction } from "../BaseReducer";
 
 export type UserFilterState = {

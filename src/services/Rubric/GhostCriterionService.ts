@@ -4,6 +4,7 @@ import { Rubric } from "../../models/Pages/Rubric/Rubric";
 import securityService from "../securityService";
 import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
 import { ScaleTemplate } from "../../models/Services/Rubric/ScaleTemplate";
+export type { ScaleTemplate };
 
 const storage = new LocalStorageProvider();
 

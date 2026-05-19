@@ -1,4 +1,4 @@
-import { Subject } from "../../models/Academic/Subject";
+import { Subject } from "../../models/Pages/Academic/Subject";
 import { createBaseReducer, BaseState, BaseAction } from "../BaseReducer";
 
 export type SubjectFilterState = {

@@ -1,5 +1,6 @@
 import React from "react";
-import { BadgeProps } from "../../../models/Components/ui/badge/Badge";
+import { BadgeProps, BadgeColor } from "../../../models/Components/ui/badge/Badge";
+export type { BadgeColor };
 import { BADGE_VARIANTS } from "../utils/variants";
 
 /**
@@ -15,7 +16,7 @@ const Badge: React.FC<BadgeProps> = ({
   children,
 }) => {
   const sizeClass = BADGE_VARIANTS.size[size];
-  const colorStyles = BADGE_VARIANTS[variant][color as keyof typeof BADGE_VARIANTS.light];
+  const colorStyles = (BADGE_VARIANTS[variant] as any)[color];
 
   return (
     <span className={`${BADGE_VARIANTS.base} ${sizeClass} ${colorStyles}`}>

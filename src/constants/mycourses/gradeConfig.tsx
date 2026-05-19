@@ -281,3 +281,19 @@ export const getCriteriaColumns = (
       })
     }
   ];
+
+export const getFormGrade = (): any[] => [
+  {
+    title: "Datos de la Calificación",
+    sections: [
+      [
+        {
+          type: "text",
+          name: "score",
+          label: "Calificación",
+          placeholder: "Ej. 4.5",
+        }
+      ]
+    ]
+  }
+];

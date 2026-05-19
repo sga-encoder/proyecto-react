@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import FormComponent from "../core/FormComponent";
 import { CreateUpdateEnrollmentsFormProps } from "../../../models/Components/form/academic/CreateUpdateEnrollmentsForm";
-import { getFormEnrollments, entityNameEnrollments } from "../../../constants/management/enrollmentsConfig";
+import { getformUpdateCreateEnrollments, entityNameEnrollments } from "../../../constants/management/enrollmentsConfig";
 
 const CreateUpdateEnrollmentsForm: React.FC<CreateUpdateEnrollmentsFormProps> = ({ data, onCancel, onSave }) => {
     const isUpdate = !!data;
@@ -11,7 +11,7 @@ const CreateUpdateEnrollmentsForm: React.FC<CreateUpdateEnrollmentsFormProps> = 
         return data ? { ...data } : {};
     }, [data]);
 
-    const formPages = useMemo(() => getFormEnrollments(), []);
+    const formPages = useMemo(() => getformUpdateCreateEnrollments(), []);
 
     const handleSubmit = async (values: any) => {
         if (onSave) {
