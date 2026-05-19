@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from "react";
 import Text from "../ui/typography/Text";
 import { criterionService } from "../../services/Rubric/CriterionService";
+import { CriteriaCountCellProps } from "../../models/Components/common/CriteriaCountCell";
 
-interface CriteriaCountCellProps {
-  rubricId: string;
-}
-
-const CriteriaCountCell: React.FC<CriteriaCountCellProps> = ({ rubricId }) => {
+export const CriteriaCountCell: React.FC<CriteriaCountCellProps> = ({ rubricId }) => {
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {

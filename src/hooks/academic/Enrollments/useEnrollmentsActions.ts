@@ -1,5 +1,5 @@
 import { Group } from "../../../models/Pages/Academic/Group";
-
+import { toast } from "../../../components/ui/toast/Toaster";
 import { enrollmentsService } from "../../../services/Management/EnrollmentsService";
 
 import { UseEnrollmentsActionsProps } from "../../../models/hooks/academic/Enrollments/useEnrollmentsActions";
@@ -34,9 +34,12 @@ export const useEnrollmentsActions = ({ state, dispatch }: UseEnrollmentsActions
                     type: "SET_WORKING_ENROLLMENTS",
                     payload: [...workingEnrollments, newEnrollment]
                 });
+                toast.success("Inscripción agregada correctamente.");
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error adding enrollment", error);
+            const msg = error?.response?.data?.message || error?.message || "Error al agregar la inscripción";
+            toast.error(msg);
         }
     };
 
@@ -51,8 +54,10 @@ export const useEnrollmentsActions = ({ state, dispatch }: UseEnrollmentsActions
                     payload: workingEnrollments.filter((e: any) => e.id !== enrollmentId)
                 });
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error removing enrollment", error);
+            const msg = error?.response?.data?.message || error?.message || "Error al eliminar la inscripción";
+            toast.error(msg);
         }
     };
 

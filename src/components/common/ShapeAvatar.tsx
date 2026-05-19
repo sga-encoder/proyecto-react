@@ -64,6 +64,20 @@ export default function ShapeAvatar(props: ShapeAvatarProps) {
       }).toDataUri();
     }
 
+    if (mode === "evaluation") {
+      return createAvatar(shapes, {
+        seed,
+        size,
+        shape1: ["polygon"],
+        shape2: ["ellipse"],
+        shape3: ["rectangle"],
+        shape1Color: ["7c3aed"], // Violet
+        shape2Color: ["ec4899"], // Pink
+        shape3Color: ["fce7f3"], // Light Pink
+        backgroundColor: ["4c1d95"], // Deep Violet
+      }).toDataUri();
+    }
+
     // Fallback
     return createAvatar(shapes, {
       seed,

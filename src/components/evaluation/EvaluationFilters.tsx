@@ -2,13 +2,7 @@ import React, { useEffect } from "react";
 import FilterSection from "../form/composite/FilterSection";
 import Surface from "../ui/layout/Surface";
 import Box from "../ui/layout/Box";
-import Flex from "../ui/layout/Flex";
-import Stack from "../ui/layout/Stack";
-import Heading from "../ui/typography/Heading";
-import Text from "../ui/typography/Text";
-import ActionButton from "../common/ActionButton";
-import { Icon } from "../ui/Icon";
-import { BoltIcon } from "../../icons";
+import { SelectedRowHeader } from "../common/SelectedRowHeader";
 import SelectTypeInputs from "../form/composite/SelectTypeInputs";
 import { getColumnsSubject } from "../../constants/academic/subjectConfig";
 import { groupService } from "../../services/Academic/GroupService";
@@ -88,37 +82,27 @@ export const EvaluationFilters: React.FC<EvaluationFiltersProps> = ({ state, dis
             const groupOptions = subjectGroups.map(g => ({ value: g.id, label: `${g.name} (${g.group_code})` }));
 
             return (
-              <Box px={6} py={5} fullWidth>
-                <Flex variant="responsive-split">
-                  <Stack spacing={0}>
-                    <Heading level={3}>{row.name}</Heading>
-                    <Text color="gray-500" size="sm">Código: {row.code}</Text>
-                  </Stack>
-                  <Flex gap={4} align="center">
-                    <Box w="64">
-                      <SelectTypeInputs
-                        type="select"
-                        options={groupOptions}
-                        value={selectedGroup}
-                        onChange={(val: any) => dispatch({ type: "SET_SELECTED_GROUP", payload: val })}
-                        placeholder="Seleccione un Grupo"
-                      />
-                    </Box>
-                    <ActionButton
-                      action={{
-                        name: "Cambiar Asignatura",
-                        variant: "primary",
-                        icon: <Icon icon={BoltIcon} size={4} />,
-                        onAction: () => {
-                          onClear();
-                          dispatch({ type: "SET_SELECTED_SUBJECT", payload: "" });
-                        },
-                      }}
-                      context={{}}
+              <SelectedRowHeader
+                title={row.name}
+                subtitle={`Código: ${row.code}`}
+                avatar={{ seed: String(row.id), mode: "subject" }}
+                onClear={() => {
+                  onClear();
+                  dispatch({ type: "SET_SELECTED_SUBJECT", payload: "" });
+                }}
+                clearText="Cambiar Asignatura"
+                customChildren={
+                  <Box w="64">
+                    <SelectTypeInputs
+                      type="select"
+                      options={groupOptions}
+                      value={selectedGroup}
+                      onChange={(val: any) => dispatch({ type: "SET_SELECTED_GROUP", payload: val })}
+                      placeholder="Seleccione un Grupo"
                     />
-                  </Flex>
-                </Flex>
-              </Box>
+                  </Box>
+                }
+              />
             );
           }
         } as any]}

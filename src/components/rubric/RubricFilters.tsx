@@ -1,16 +1,11 @@
 import React from "react";
 import FilterSection from "../form/composite/FilterSection";
 import { getColumnsRubricForFilter } from "../../constants/rubric/rubricConfig";
-import Box from "../ui/layout/Box";
-import Flex from "../ui/layout/Flex";
-import Heading from "../ui/typography/Heading";
-import Text from "../ui/typography/Text";
 import ActionButton from "../common/ActionButton";
-import Stack from "../ui/layout/Stack";
-import { Icon } from "../ui/Icon";
-import { PlusIcon, PencilIcon, FolderIcon, CheckLineIcon, BoltIcon } from "../../icons";
-import Divider from "../ui/layout/Divider";
+import { SelectedRowHeader } from "../common/SelectedRowHeader";
 import { Rubric } from "../../models/Pages/Rubric/Rubric";
+import { Icon } from "../ui/Icon";
+import { PlusIcon, PencilIcon, FolderIcon, CheckLineIcon } from "../../icons";
 
 import { RubricFiltersProps } from "../../models/Components/rubric/RubricFilters";
 
@@ -79,46 +74,26 @@ export const RubricFilters: React.FC<RubricFiltersProps> = ({
 
                     /* ── Vista al seleccionar una rúbrica ── */
                     renderSelected: (row: Rubric, onClear: () => void) => (
-                        <Box px={6} py={5} fullWidth>
-                            <Flex justify="between" align="center" gap={8}>
-
-                                {/* Título + descripción */}
-                                <Stack spacing={0}>
-                                    <Heading level={3}>{row.title}</Heading>
-                                    <Text color="gray-500" size="sm">{row.description}</Text>
-                                </Stack>
-
-                                <Divider orientation="vertical" h={10} />
-
-                                {/* Bloques de info */}
-                                <Flex gap={8} align="center" flex={1} justify="start">
-                                    <Stack spacing={0}>
-                                        <Text color="gray-400" size="xs">Estado</Text>
-                                        <Text
-                                            size="sm"
-                                            weight="medium"
-                                            color={row.is_archived ? "error" : "success"}
-                                        >
-                                            {row.is_archived ? "Archivada" : "Activa"}
-                                        </Text>
-                                    </Stack>
-
-                                    <Divider orientation="vertical" h={8} />
-
-                                    <Stack spacing={0}>
-                                        <Text color="gray-400" size="xs">Visibilidad</Text>
-                                        <Text
-                                            size="sm"
-                                            weight="medium"
-                                            color={row.is_public ? "success" : "warning"}
-                                        >
-                                            {row.is_public ? "Pública" : "Privada"}
-                                        </Text>
-                                    </Stack>
-                                </Flex>
-
-                                {/* Acciones */}
-                                <Flex gap={3} align="center">
+                        <SelectedRowHeader
+                            title={row.title}
+                            subtitle={row.description}
+                            avatar={{ seed: String(row.id), mode: "rubric" }}
+                            details={[
+                                { 
+                                    label: "Estado", 
+                                    value: row.is_archived ? "Archivada" : "Activa",
+                                    color: row.is_archived ? "error" : "success"
+                                },
+                                {
+                                    label: "Visibilidad",
+                                    value: row.is_public ? "Pública" : "Privada",
+                                    color: row.is_public ? "success" : "warning"
+                                }
+                            ]}
+                            onClear={onClear}
+                            clearText="Cambiar Rúbrica"
+                            actions={
+                                <>
                                     <ActionButton
                                         action={{
                                             name: "Editar",
@@ -146,19 +121,9 @@ export const RubricFilters: React.FC<RubricFiltersProps> = ({
                                         }}
                                         context={{}}
                                     />
-                                    <ActionButton
-                                        action={{
-                                            name: "Cambiar Rúbrica",
-                                            variant: "primary" as const,
-                                            icon: <Icon icon={BoltIcon} size={4} />,
-                                            onAction: onClear,
-                                        }}
-                                        context={{}}
-                                    />
-                                </Flex>
-
-                            </Flex>
-                        </Box>
+                                </>
+                            }
+                        />
                     ),
                 } as any,
             ]}

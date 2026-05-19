@@ -2,6 +2,7 @@ import { Navigate } from "react-router";
 import { LocalStorageProvider } from "../../storage/LocalStorageProvider";
 import AdminHome from "../../pages/Dashboard/AdminHome";
 import TeacherHome from "../../pages/Dashboard/TeacherHome";
+import StudentHome from "../../pages/Dashboard/StudentHome";
 
 const storage = new LocalStorageProvider();
 
@@ -17,6 +18,7 @@ export default function RoleBasedHome() {
 
   if (user.role === "ADMIN") return <AdminHome />;
   if (user.role === "TEACHER") return <TeacherHome />;
+  if (user.role === "STUDENT") return <StudentHome />;
 
   // Fallback para roles no contemplados
   return <Navigate to="/auth/signin" replace />;

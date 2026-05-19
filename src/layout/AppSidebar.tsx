@@ -71,6 +71,23 @@ const gestionItemsTeacher: NavItem[] = [
   }
 ];
 
+const gestionItemsStudent: NavItem[] = [
+  {
+    icon: <GridIcon />,
+    name: "Inicio",
+    path: "/home",
+  },
+  {
+    icon: <GridIcon />,
+    name: "Mis Rúbricas",
+    path: "/my-rubrics",
+  },
+  {
+    icon: <GridIcon />,
+    name: "Mis Notas",
+    path: "/my-grades",
+  },
+];
 /**
  * AppSidebar: Layout principal de navegación lateral.
  * Refactorizado para utilizar el sistema Zero ClassName sin llamadas manuales a cn().
@@ -132,9 +149,12 @@ const AppSidebar: React.FC = () => {
               <SectionSideBar items={gestionItemsAdmin} title="Menu" />
             )}
             
-            {/* Aquí puedes agregar las opciones del profesor más adelante */}
             {user?.role === "TEACHER" && (
               <SectionSideBar items={gestionItemsTeacher} title="Menú Profesor" />
+            )}
+
+            {user?.role === "STUDENT" && (
+              <SectionSideBar items={gestionItemsStudent} title="Menú Estudiante" />
             )}
           </Flex>
         </Box>

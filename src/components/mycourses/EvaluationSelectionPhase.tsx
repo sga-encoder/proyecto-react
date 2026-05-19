@@ -1,14 +1,7 @@
 import React, { useMemo } from "react";
 import FilterSection from "../form/composite/FilterSection";
 import Surface from "../ui/layout/Surface";
-import Box from "../ui/layout/Box";
-import Flex from "../ui/layout/Flex";
-import Stack from "../ui/layout/Stack";
-import Heading from "../ui/typography/Heading";
-import Text from "../ui/typography/Text";
-import ActionButton from "../common/ActionButton";
-import { Icon } from "../ui/Icon";
-import { BoltIcon, AngleLeftIcon, AngleRightIcon } from "../../icons";
+import { SelectedRowHeader } from "../common/SelectedRowHeader";
 import { GradePhaseProps } from "../../models/Components/mycourses/GradePhaseProps";
 import { ColumnConfig } from "../../models/Components/tables/TableComponent";
 
@@ -47,65 +40,27 @@ export const EvaluationSelectionPhase: React.FC<GradePhaseProps> = ({ manager })
                 const hasNext = currentIndex >= 0 && currentIndex < groupEvaluations.length - 1;
 
                 return (
-                <Box px={6} py={5} fullWidth>
-                    <Flex justify="between" align="center" gap={8} className="flex-wrap">
-                        {/* Info de Evaluación */}
-                        <Stack spacing={0}>
-                            <Heading level={3}>
-                                {row.name}
-                            </Heading>
-                            <Text color="gray-500" size="sm">{row.description}</Text>
-                        </Stack>
-
-                        {/* Bloques de info horizontal */}
-                        <Flex gap={8} align="center" flex={1} justify="end" className="flex-wrap">
-                            <Stack spacing={0} className="items-end">
-                                <Text color="gray-400" size="xs">Peso</Text>
-                                <Text size="sm" weight="bold" className="text-brand-600">{row.weight}%</Text>
-                            </Stack>
-                        </Flex>
-
-                        {/* Acciones de Navegación Rápida */}
-                        <Flex gap={3} align="center" className="w-full sm:w-auto justify-center sm:justify-end mt-4 sm:mt-0">
-                            <ActionButton
-                                action={{
-                                    name: "Anterior",
-                                    variant: "outline",
-                                    icon: <Icon icon={AngleLeftIcon} size={4} />,
-                                    onAction: () => {
-                                        if (hasPrevious) setState({ selectedEvaluationId: groupEvaluations[currentIndex - 1].id });
-                                    },
-                                    disabled: !hasPrevious,
-                                }}
-                                context={{}}
-                            />
-                            <ActionButton
-                                action={{
-                                    name: "Cambiar",
-                                    variant: "primary",
-                                    icon: <Icon icon={BoltIcon} size={4} />,
-                                    onAction: () => {
-                                        setState({ selectedEvaluationId: "", selectedStudent: null });
-                                        onClear();
-                                    },
-                                }}
-                                context={{}}
-                            />
-                            <ActionButton
-                                action={{
-                                    name: "Siguiente",
-                                    variant: "outline",
-                                    icon: <Icon icon={AngleRightIcon} size={4} />,
-                                    onAction: () => {
-                                        if (hasNext) setState({ selectedEvaluationId: groupEvaluations[currentIndex + 1].id });
-                                    },
-                                    disabled: !hasNext,
-                                }}
-                                context={{}}
-                            />
-                        </Flex>
-                    </Flex>
-                </Box>
+                  <SelectedRowHeader
+                    title={row.name}
+                    subtitle={row.description}
+                    avatar={{ seed: String(row.id), mode: "evaluation" }}
+                    details={[{ label: "Peso", value: `${row.weight}%` }]}
+                    onClear={() => {
+                      setState({ selectedEvaluationId: "", selectedStudent: null });
+                      onClear();
+                    }}
+                    clearText="Cambiar"
+                    navigation={{
+                      onPrev: () => {
+                        if (hasPrevious) setState({ selectedEvaluationId: groupEvaluations[currentIndex - 1].id });
+                      },
+                      onNext: () => {
+                        if (hasNext) setState({ selectedEvaluationId: groupEvaluations[currentIndex + 1].id });
+                      },
+                      hasPrev: hasPrevious,
+                      hasNext: hasNext,
+                    }}
+                  />
                 );
             }
           } as any

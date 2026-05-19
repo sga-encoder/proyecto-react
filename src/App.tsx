@@ -34,6 +34,8 @@ import Evaluation from "./pages/Evaluation/Evaluation";
 import Grade from "./pages/MyCourses/Grade";
 import FinalGrades from "./pages/MyCourses/FinalGrades";
 import RoleBasedHome from "./components/auth/RoleBasedHome";
+import SeeRubric from "./pages/Rubric/SeeRubric";
+import MyGrades from "./pages/MyCourses/MyGrades";
 
 export default function App() {
   return (
@@ -74,6 +76,13 @@ export default function App() {
               <Route index path="/evaluation" element={<Evaluation />} />
               <Route index path="/my-courses/grade" element={<Grade />} />
               <Route index path="/my-courses/final-grades" element={<FinalGrades />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
+            <Route element={<AppLayout />}>
+              <Route index path="/my-rubrics" element={<SeeRubric />} />
+              <Route index path="/my-grades" element={<MyGrades />} />
             </Route>
           </Route>
 

@@ -1,16 +1,12 @@
 import React from "react";
 import Surface from "../ui/layout/Surface";
 import Box from "../ui/layout/Box";
-import Flex from "../ui/layout/Flex";
-import Heading from "../ui/typography/Heading";
-import Text from "../ui/typography/Text";
 import SelectTypeInputs from "../form/composite/SelectTypeInputs";
-import ActionButton from "../common/ActionButton";
 
 import { getColumnsSubject } from "../../constants/academic/subjectConfig";
 import FilterSection from "../form/composite/FilterSection";
-import ShapeAvatar from "../common/ShapeAvatar";
 import { GradePhaseProps } from "../../models/Components/mycourses/GradePhaseProps";
+import { SelectedRowHeader } from "../common/SelectedRowHeader";
 
 export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
   const { state, setState } = manager;
@@ -42,16 +38,31 @@ export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
                 label: `${g.name} (${g.group_code})`,
               }));
 
+              const selectedGroupObj = state.groups.find((g) => String(g.id) === String(state.selectedGroup));
+
+              const title = selectedGroupObj 
+                ? `${row.name} — ${selectedGroupObj.name}` 
+                : row.name;
+
+              const subtitle = selectedGroupObj
+                ? `Código: ${row.code} — ${selectedGroupObj.group_code}`
+                : `Código: ${row.code}`;
+
+              const avatar = selectedGroupObj
+                ? { seed: String(selectedGroupObj.id), mode: "group" as const }
+                : { seed: String(row.id), mode: "subject" as const };
+
               return (
-                <Flex align="center" justify="between" className="bg-brand-50/50 dark:bg-brand-950/20 p-4 rounded-xl border border-brand-100 dark:border-brand-900/30">
-                  <Flex align="center" gap={3}>
-                    <ShapeAvatar seed={row.name} mode="subject" size={14} />
-                    <Box>
-                      <Heading level={5} className="text-brand-900 dark:text-brand-100">{row.name}</Heading>
-                      <Text size="sm" color="brand-600 dark:text-brand-400">Código: {row.code}</Text>
-                    </Box>
-                  </Flex>
-                  <Flex align="center" gap={4}>
+                <SelectedRowHeader
+                  title={title}
+                  subtitle={subtitle}
+                  avatar={avatar}
+                  onClear={() => {
+                    setState({ selectedSubject: "", selectedGroup: "", selectedEvaluationId: "", selectedStudent: null });
+                    onClear();
+                  }}
+                  clearText="Cambiar Asignatura"
+                  customChildren={
                     <Box w="64">
                       <SelectTypeInputs
                         type="select"
@@ -63,19 +74,8 @@ export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
                         placeholder="Seleccione un Grupo"
                       />
                     </Box>
-                    <ActionButton
-                      action={{
-                        name: "Cambiar Asignatura",
-                        variant: "outline",
-                        onAction: () => {
-                          setState({ selectedSubject: "", selectedGroup: "", selectedEvaluationId: "", selectedStudent: null });
-                          onClear();
-                        },
-                      }}
-                      context={{}}
-                    />
-                  </Flex>
-                </Flex>
+                  }
+                />
               );
             },
           },
