@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as Yup from "yup";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
 import { ColumnConfig } from "../../models/Components/tables/TableComponent";
@@ -7,6 +8,7 @@ import UserAvatar from "../../components/common/UserAvatar";
 import { PencilIcon, HorizontaLDots, BoltIcon, EyeIcon, PlusIcon } from "../../icons";
 import { FilterFieldConfig } from "../../models/Components/form/composite/FilterSection";
 import { PageConfig } from "../../models/Components/form/core/FormComponent";
+import { Subject } from "../../models/Pages/Academic/Subject";
 import InfoList from "../../components/ui/InfoList";
 
 export const entityNameUser = "Usuario";
@@ -127,7 +129,7 @@ export const getRenderItemInfoUser = (item: any) => (
   ]} />
 );
 
-export const getformUpdateCreateUser = (isUpdate: boolean): PageConfig[] => [
+export const getformUpdateCreateUser = (isUpdate: boolean, subjects: Subject[] = []): PageConfig[] => [
   {
     title: "Datos de Usuario",
     sections: [
@@ -139,6 +141,9 @@ export const getformUpdateCreateUser = (isUpdate: boolean): PageConfig[] => [
           placeholder: "juan@example.com",
           validation: Yup.string().email("Email inválido").required("El email es requerido")
         },
+        
+      ],
+      [
         {
           type: "password",
           name: "password",
@@ -152,23 +157,21 @@ export const getformUpdateCreateUser = (isUpdate: boolean): PageConfig[] => [
       ],
       [
         {
-          type: "text",
+          type: "hidden",
           name: "code",
-          label: "Código",
-          placeholder: "Ej. STD-123",
-          validation: Yup.string().required("El código es requerido")
         },
-        // {
-        //   type: "select",
-        //   name: "is_active",
-        //   label: "Estado",
-        //   hidden: !isUpdate,
-        //   options: [
-        //     { label: "Activo", value: "true" },
-        //     { label: "Inactivo", value: "false" }
-        //   ],
-        //   validation: isUpdate ? Yup.string().required("El estado es requerido") : Yup.string().optional()
-        // }
+        {
+          type: "select",
+          name: "is_active",
+          label: "Estado",
+          hidden: true,
+          defaultValue: "true",
+          options: [
+            { label: "Activo", value: "true" },
+            { label: "Inactivo", value: "false" }
+          ],
+          validation: Yup.string().optional()
+        }
       ],
     ],
   },
@@ -246,13 +249,6 @@ export const getformUpdateCreateUser = (isUpdate: boolean): PageConfig[] => [
                 [
                   {
                     type: "text",
-                    name: "identification",
-                    label: "Identificación",
-                    placeholder: "Ej. 123456789",
-                    validation: Yup.string().required("La identificación es requerida")
-                  },
-                  {
-                    type: "text",
                     name: "phone",
                     label: "Teléfono",
                     placeholder: "Ej. 311-222-3333",
@@ -260,18 +256,22 @@ export const getformUpdateCreateUser = (isUpdate: boolean): PageConfig[] => [
                       .matches(/^[0-9]+$/, "Solo se permiten números")
                       .length(10, "El teléfono debe tener 10 dígitos")
                       .required("El teléfono es requerido")
-                  }
+                  },
+                  {
+                    type: "text",
+                    name: "identification",
+                    label: "Identificación",
+                    placeholder: "Ej. 123456789",
+                    validation: Yup.string().required("La identificación es requerida")
+                  },
+                  
                 ],
                 [
                   {
                     type: "select",
                     name: "specialty",
                     label: "Especialidad",
-                    options: [
-                      { label: "Sistemas", value: "sistemas" },
-                      { label: "Administración", value: "administracion" },
-                      { label: "Ciencias Básicas", value: "ciencias" }
-                    ]
+                    options: subjects.map((s) => ({ label: s.name, value: s.name }))
                   }
                 ]
               ]

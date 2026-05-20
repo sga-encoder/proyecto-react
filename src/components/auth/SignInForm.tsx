@@ -1,4 +1,6 @@
-import { useNavigate } from "react-router";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useLocation, useNavigate } from "react-router";
+import { useState } from "react";
 import * as Yup from "yup";
 import { ChevronLeftIcon } from "../../icons";
 import FormComponent from "../form/core/FormComponent";
@@ -10,9 +12,46 @@ import Box from "../ui/layout/Box";
 import Heading from "../ui/typography/Heading";
 import Text from "../ui/typography/Text";
 import Link from "../ui/Link";
+import { toast } from "sonner";
 
 export default function SignInForm() {
+  const location = useLocation();
   const navigate = useNavigate();
+  const [loadingGoogle, setLoadingGoogle] = useState(false);
+  const [loadingGithub, setLoadingGithub] = useState(false);
+  const initialState = location.state as { authMessage?: string; authMessageType?: "error" | "warning" } | null;
+  const [authNotice, setAuthNotice] = useState<{
+    message: string;
+    type: "error" | "warning";
+  } | null>(initialState?.authMessage ? {
+    message: initialState.authMessage,
+    type: initialState.authMessageType ?? "warning",
+  } : null);
+
+  const showAuthError = (error: any) => {
+    if (error?.code === "USER_NOT_REGISTERED") {
+      const message = error.message || "Usuario no registrado en el sistema. Haz Sign Up para continuar.";
+      setAuthNotice({ message, type: "error" });
+      navigate("/auth/signup", {
+        state: {
+          authMessage: message,
+          authMessageType: "error",
+        },
+      });
+      return;
+    }
+
+    if (error?.code === "USER_PENDING_APPROVAL") {
+      const message = error.message || "Tu usuario está esperando la aprobación del administrador.";
+      setAuthNotice({ message, type: "warning" });
+      toast.error(message);
+      return;
+    }
+
+    const message = error?.message || "Error al iniciar sesión";
+    setAuthNotice({ message, type: "error" });
+    toast.error(message);
+  };
 
   const handleLogin = async (values: any) => {
     try {
@@ -21,6 +60,34 @@ export default function SignInForm() {
       navigate("/");
     } catch (error) {
       console.error('Error al iniciar sesión', error);
+      setAuthNotice({ message: "Error al iniciar sesión", type: "error" });
+      toast.error('Error al iniciar sesión');
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setLoadingGoogle(true);
+    try {
+      await SecurityService.loginWithGoogle();
+      navigate("/");
+    } catch (error: any) {
+      console.error('Error Google sign in:', error);
+      showAuthError(error);
+    } finally {
+      setLoadingGoogle(false);
+    }
+  };
+
+  const handleGithubSignIn = async () => {
+    setLoadingGithub(true);
+    try {
+      await SecurityService.loginWithGitHub();
+      navigate("/");
+    } catch (error: any) {
+      console.error('Error GitHub sign in:', error);
+      showAuthError(error);
+    } finally {
+      setLoadingGithub(false);
     }
   };
 
@@ -86,14 +153,42 @@ export default function SignInForm() {
           </Box>
 
           <Box>
+            {authNotice && (
+              <div
+                className={`mb-5 rounded-2xl border px-4 py-3 text-sm shadow-sm ${
+                  authNotice.type === "warning"
+                    ? "border-amber-200 bg-amber-50 text-amber-800"
+                    : "border-rose-200 bg-rose-50 text-rose-700"
+                }`}
+              >
+                {authNotice.message}
+              </div>
+            )}
+
             <Box display="grid" cols={1} gap={3} smCols={2} smGap={5}>
-              <button className={OAUTH_BUTTON_VARIANTS.base}>
-                <GoogleIcon />
-                Sign in with Google
+              <button
+                className={OAUTH_BUTTON_VARIANTS.base}
+                onClick={handleGoogleSignIn}
+                disabled={loadingGoogle}
+              >
+                {loadingGoogle ? 'Loading...' : (
+                  <>
+                    <GoogleIcon />
+                    Sign in with Google
+                  </>
+                )}
               </button>
-              <button className={OAUTH_BUTTON_VARIANTS.base}>
-                <XIcon />
-                Sign in with X
+              <button
+                className={OAUTH_BUTTON_VARIANTS.base}
+                onClick={handleGithubSignIn}
+                disabled={loadingGithub}
+              >
+                {loadingGithub ? 'Loading...' : (
+                  <>
+                    <GithubIcon />
+                    Sign in with GitHub
+                  </>
+                )}
               </button>
             </Box>
 
@@ -102,14 +197,14 @@ export default function SignInForm() {
                 <Box w="full" borderT darkBorder="gray-800" />
               </Box>
               <Flex position="relative" justify="center">
-                <Text 
-                  as="span" 
-                  p={2} 
-                  smPx={5} 
-                  smPy={2} 
-                  size="sm" 
-                  color="muted" 
-                  bg="white" 
+                <Text
+                  as="span"
+                  p={2}
+                  smPx={5}
+                  smPy={2}
+                  size="sm"
+                  color="muted"
+                  bg="white"
                   darkBg="gray-900"
                 >
                   Or
@@ -143,7 +238,7 @@ export default function SignInForm() {
               <Text size="sm" align="center" smAlign="start">
                 Don&apos;t have an account? {""}
                 <Link
-                  to="/signup"
+                  to="/auth/signup"
                   textColor="brand-500"
                   hoverColor="brand-600"
                   darkColor="brand-400"
@@ -168,8 +263,9 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const XIcon = () => (
-  <svg width="21" className="fill-current" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M15.6705 1.875H18.4272L12.4047 8.75833L19.4897 18.125H13.9422L9.59717 12.4442L4.62554 18.125H1.86721L8.30887 10.7625L1.51221 1.875H7.20054L11.128 7.0675L15.6705 1.875ZM14.703 16.475H16.2305L6.37054 3.43833H4.73137L14.703 16.475Z" />
+const GithubIcon = () => (
+  <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-current">
+    <path d="M10.5 0C4.977 0 0.5 4.477 0.5 10c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.868-.013-1.703-2.782.603-3.369-1.343-3.369-1.343-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.544 2.914 1.186.092-.923.35-1.544.637-1.9-2.22-.252-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.252-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025.8-.222 1.655-.333 2.505-.337.85.004 1.705.115 2.506.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.395.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C18.137 18.168 21 14.42 21 10c0-5.523-4.477-10-10-10Z"/>
   </svg>
 );
+

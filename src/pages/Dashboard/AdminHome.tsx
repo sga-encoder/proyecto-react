@@ -176,6 +176,7 @@ export default function AdminHome() {
                 <Text size="sm" color="gray-500">Accede rápidamente a las secciones clave</Text>
               </Stack>
               <Stack spacing={2}>
+                <QuickLink href="/management/approval" icon="✅" title="Aprobación de Usuarios" description="Aprueba nuevas solicitudes de acceso" badgeColor="bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400" />
                 <QuickLink href="/management/users" icon="👤" title="Usuarios" description="Gestiona cuentas, roles y accesos" badge={users.length} badgeColor="bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400" />
                 <QuickLink href="/management/registration-students" icon="📋" title="Matricular Estudiantes" description="Registra nuevos estudiantes al sistema" badge={stats.totalStudents} badgeColor="bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400" />
                 <QuickLink href="/management/enrollments" icon="📌" title="Inscripciones" description="Administra inscripciones a asignaturas" />

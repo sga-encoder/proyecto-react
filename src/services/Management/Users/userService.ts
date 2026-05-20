@@ -41,6 +41,32 @@ class UserService extends BaseUserService<User, RegisterUser> {
             return null;
         }
     }
+
+    /** Obtener usuarios pendientes de aprobación (código NWU-###) */
+    async getPendingApprovalUsers(): Promise<User[]> {
+        try {
+            const allUsers = await this.get();
+            return allUsers.filter((user: any) => user.code && user.code.startsWith("NWU-"));
+        } catch (error) {
+            console.error("Error al obtener usuarios pendientes:", error);
+            return [];
+        }
+    }
+
+    /** Obtener usuarios sin los que son especiales (NWU-###, GHOST-TCH) */
+    async getRegularUsers(): Promise<User[]> {
+        try {
+            const allUsers = await this.get();
+            return allUsers.filter((user: any) => 
+                user.code && 
+                !user.code.startsWith("NWU-") && 
+                user.code !== "GHOST-TCH"
+            );
+        } catch (error) {
+            console.error("Error al obtener usuarios regulares:", error);
+            return [];
+        }
+    }
 }
 
 export const userService = new UserService();

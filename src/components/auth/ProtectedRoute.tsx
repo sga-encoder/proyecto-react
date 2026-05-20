@@ -27,6 +27,22 @@ const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
         return <Navigate to="/auth/signin" replace />;
     }
 
+    if (
+        typeof user.code === "string" &&
+        (user.code.startsWith("NWU-") || user.code.startsWith("new-user|provider:"))
+    ) {
+        return (
+            <Navigate
+                to="/auth/signin"
+                replace
+                state={{
+                    authMessage: "Tu usuario está registrado, pero está esperando a que el administrador lo admita.",
+                    authMessageType: "warning",
+                }}
+            />
+        );
+    }
+
     if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
         // Si no tiene permiso, lo enviamos al dashboard genérico o inicio
         return <Navigate to="/home" replace />; 

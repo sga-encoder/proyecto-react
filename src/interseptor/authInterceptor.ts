@@ -22,7 +22,7 @@ export class AuthInterceptor {
     /**
      * Interceptor de request
      * - Agrega el token automáticamente si existe
-     * - Evita rutas públicas
+     * - Soporta tokens backend (JWT) y Firebase (ID token)
      */
     private handleRequest(config: InternalAxiosRequestConfig) {
         const token = this.storage.getItem("token");
@@ -32,7 +32,7 @@ export class AuthInterceptor {
             return config;
         }
 
-        // Agregar header Authorization
+        // Agregar header Authorization con el token disponible
         if (token) {
             config.headers = config.headers || {};
             config.headers.Authorization = `Bearer ${token}`;
@@ -48,6 +48,10 @@ export class AuthInterceptor {
     private handleResponseError(error: any) {
         if (error.response?.status === 401) {
             console.log("No autorizado, redirigiendo a login...");
+            // Limpiar storage
+            this.storage.removeItem("token");
+            this.storage.removeItem("user");
+            this.storage.removeItem("authType");
             window.location.href = "/auth/signin";
         }
 

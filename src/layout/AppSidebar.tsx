@@ -26,6 +26,7 @@ const gestionItemsAdmin: NavItem[] = [
     icon: <GridIcon />,
     name: "Gestion",
     subItems: [
+      { name: "Aprobación de Usuarios", path: "/management/approval"},
       { name: "Usuarios", path: "/management/users"},
       { name: "Matricular Estudiantes", path: "/management/registration-students"},
       { name: "Inscripciones", path: "/management/enrollments"},

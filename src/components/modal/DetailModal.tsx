@@ -9,14 +9,7 @@ import Stack from "../ui/layout/Stack";
 import Surface from "../ui/layout/Surface";
 import UserAvatar from "../common/UserAvatar";
 import { MODAL_FOOTER_VARIANTS } from "../ui/utils/variants";
-
-interface DetailModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  item: any;
-  entityName: string;
-  renderItemInfo?: (item: any) => React.ReactNode;
-}
+import { DetailModalProps } from "../../models/Components/modal/DetailModal";
 
 const getLabel = (key: string): string => {
   const mapping: Record<string, string> = {

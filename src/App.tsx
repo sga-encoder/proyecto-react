@@ -37,6 +37,7 @@ import RoleBasedHome from "./components/auth/RoleBasedHome";
 import SeeRubric from "./pages/Rubric/SeeRubric";
 import MyGrades from "./pages/MyCourses/MyGrades";
 import DetailPage from "./pages/Detail/DetailPage";
+import AdminApprovalPage from "./pages/Management/AdminApprovalPage";
 
 export default function App() {
   return (
@@ -60,6 +61,7 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
             <Route element={<AppLayout />}>
               <Route index path="/management/users" element={<ManagementUser />} />
+              <Route index path="/management/approval" element={<AdminApprovalPage />} />
               <Route index path="/management/registration-students" element={<ManagementRegistrationStudents />} />
               <Route index path="/management/enrollments" element={<ManagementEnrollments />} />
               <Route index path="/management/teacher-assignments" element={<ManagementTeacherAssignments />} />

@@ -40,7 +40,16 @@ export default function ManagementUser() {
     customFetch: async () => {
       const students = await studentService.get();
       const teachers = await teacherService.get();
-      dispatch({ type: "SET_DATA", payload: [...students, ...teachers] });
+      const allUsers = [...students, ...teachers];
+      
+      // Filtrar usuarios especiales (NWU-###, GHOST-TCH)
+      const regularUsers = allUsers.filter((user: any) => 
+        user.code && 
+        !user.code.startsWith("NWU-") && 
+        user.code !== "GHOST-TCH"
+      );
+      
+      dispatch({ type: "SET_DATA", payload: regularUsers });
     },
     transformUpdateData: (userRaw) => {
       let user: RegisterStudent | RegisterTeacher = {
