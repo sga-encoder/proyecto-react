@@ -8,6 +8,8 @@ import DateOption = flatpickr.Options.DateOption;
 import ShortcutHint from "../../common/ShortcutHint";
 import { useKeyboard } from "../../../hooks/useKeyboard";
 
+import { Scope } from "../../../models/context/KeyboardContext";
+
 type PropsType = {
   id: string;
   mode?: "single" | "multiple" | "range" | "time";
@@ -16,7 +18,7 @@ type PropsType = {
   label?: string;
   placeholder?: string;
   shortcutKey?: string;
-  scope?: "global" | "table" | "form" | "modal" | "sidebar";
+  scope?: Scope;
 };
 
 export default function DatePicker({

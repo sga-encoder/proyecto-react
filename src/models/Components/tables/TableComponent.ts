@@ -9,6 +9,8 @@ export interface ColumnConfig {
 }
 
 
+import { Scope } from "../../context/KeyboardContext";
+
 export interface TableComponentProps {
   data: any[];
   columns: ColumnConfig[];
@@ -20,6 +22,7 @@ export interface TableComponentProps {
   onSelectionChange?: (selectedRows: any[]) => void;
   rowKey?: string | ((row: any) => string | number);
   summaryRow?: any;
+  shortcutScope?: Scope;
 }
 
 

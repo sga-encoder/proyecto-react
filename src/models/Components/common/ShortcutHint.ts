@@ -1,7 +1,8 @@
 import { BoxProps } from "../ui/CommonProps";
+import { Scope } from "../../context/KeyboardContext";
 
 export interface ShortcutHintProps extends BoxProps {
   shortcutKey: string;
-  scope?: "global" | "table" | "form" | "modal" | "sidebar";
+  scope?: Scope;
   variant?: "absolute" | "inline";
 }

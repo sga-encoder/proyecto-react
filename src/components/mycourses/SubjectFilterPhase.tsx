@@ -7,12 +7,22 @@ import { getColumnsSubject } from "../../constants/academic/subjectConfig";
 import FilterSection from "../form/composite/FilterSection";
 import { GradePhaseProps } from "../../models/Components/mycourses/GradePhaseProps";
 import { SelectedRowHeader } from "../common/SelectedRowHeader";
+import { useKeyboardContext } from "../../context/KeyboardContext";
+import { cn } from "../ui/utils/propMapper";
 
-export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
+export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager, shortcutScope = "phase-1" }) => {
   const { state, setState } = manager;
+  const { activeScope, isShortcutMode } = useKeyboardContext();
+  const isActive = isShortcutMode && activeScope === shortcutScope;
 
   return (
-    <Surface variant="card">
+    <Surface 
+      variant="card"
+      className={cn(
+        "transition-all duration-200",
+        isActive && "ring-2 ring-brand-500 dark:ring-brand-400 border-brand-500 dark:border-brand-400 shadow-md shadow-brand-500/10"
+      )}
+    >
       <FilterSection
         isAlwaysOpen={true}
         hideClearButton={true}
@@ -31,6 +41,7 @@ export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
               searchFields: ["name", "code"],
               searchPlaceholder: "Buscar asignatura...",
             },
+            shortcutScope: shortcutScope,
             renderSelected: (row: any, onClear: () => void) => {
               const subjectGroups = state.groups.filter((g) => String(g.subject_id) === String(row.id));
               const groupOptions = subjectGroups.map((g) => ({
@@ -62,6 +73,7 @@ export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
                     onClear();
                   }}
                   clearText="Cambiar Asignatura"
+                  clearOnEscape={true}
                   customChildren={
                     <Box w="64">
                       <SelectTypeInputs
@@ -72,6 +84,7 @@ export const SubjectFilterPhase: React.FC<GradePhaseProps> = ({ manager }) => {
                           setState({ selectedGroup: val, selectedEvaluationId: "", selectedStudent: null });
                         }}
                         placeholder="Seleccione un Grupo"
+                        shortcutKey="g"
                       />
                     </Box>
                   }

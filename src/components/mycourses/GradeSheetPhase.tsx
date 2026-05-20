@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import Surface from "../ui/layout/Surface";
 import Box from "../ui/layout/Box";
 import Flex from "../ui/layout/Flex";
@@ -13,9 +13,16 @@ import { getCriteriaColumns } from "../../constants/mycourses/gradeConfig";
 import { GradePhaseProps } from "../../models/Components/mycourses/GradePhaseProps";
 import Modal from "../ui/modal";
 import Button from "../ui/button/Button";
+import { useKeyboardContext } from "../../context/KeyboardContext";
+import { cn } from "../ui/utils/propMapper";
 
-export const GradeSheetPhase: React.FC<GradePhaseProps> = ({ manager }) => {
+const EMPTY_ARRAY: any[] = [];
+const EMPTY_CONTEXT = {};
+
+export const GradeSheetPhase: React.FC<GradePhaseProps> = ({ manager, shortcutScope = "phase-4" }) => {
   const { state, setState, currentFinalScore, handleSaveGrade } = manager;
+  const { activeScope, isShortcutMode } = useKeyboardContext();
+  const isActive = isShortcutMode && activeScope === shortcutScope;
 
   const [notification, setNotification] = useState<{
     isOpen: boolean;
@@ -29,10 +36,50 @@ export const GradeSheetPhase: React.FC<GradePhaseProps> = ({ manager }) => {
 
   const criteriaColumns = useMemo(() => getCriteriaColumns(state, setState), [state, setState]);
 
+  const handleClose = useCallback(() => {
+    setState({ selectedStudent: null });
+  }, [setState]);
+
+  const closeAction = useMemo(() => ({
+    name: "Cerrar Ficha",
+    variant: "outline" as const,
+    onAction: handleClose,
+  }), [handleClose]);
+
+  const handleSave = useCallback(async () => {
+    try {
+      await handleSaveGrade("DRAFT");
+      setNotification({
+        isOpen: true,
+        type: "success",
+        message: "Borrador de calificación guardado con éxito.",
+      });
+    } catch (error: any) {
+      setNotification({
+        isOpen: true,
+        type: "error",
+        message: error.message || "Error al guardar el borrador.",
+      });
+    }
+  }, [handleSaveGrade]);
+
+  const saveAction = useMemo(() => ({
+    name: state.saving ? "Guardando..." : "Guardar Borrador",
+    variant: "primary" as const,
+    onAction: handleSave,
+    disabled: state.saving,
+  }), [state.saving, handleSave]);
+
   if (!state.selectedStudent || !state.detailedRubric) return null;
 
   return (
-    <Surface variant="card" className="p-6 border border-brand-100 dark:border-brand-900 shadow-lg">
+    <Surface 
+      variant="card" 
+      className={cn(
+        "p-6 border border-brand-100 dark:border-brand-900 shadow-lg transition-all duration-200",
+        isActive && "ring-2 ring-brand-500 dark:ring-brand-400 border-brand-500 dark:border-brand-400 shadow-md shadow-brand-500/10"
+      )}
+    >
       <Stack spacing={6}>
         <Flex align="center" justify="between" className="border-b border-gray-100 dark:border-white/[0.04] pb-4">
           <Stack spacing={1}>
@@ -44,12 +91,8 @@ export const GradeSheetPhase: React.FC<GradePhaseProps> = ({ manager }) => {
             </Text>
           </Stack>
           <ActionButton
-            action={{
-              name: "Cerrar Ficha",
-              variant: "outline",
-              onAction: () => setState({ selectedStudent: null }),
-            }}
-            context={{}}
+            action={closeAction}
+            context={EMPTY_CONTEXT}
           />
         </Flex>
 
@@ -65,7 +108,8 @@ export const GradeSheetPhase: React.FC<GradePhaseProps> = ({ manager }) => {
         {/* Rubric Criteria and Scales Table */}
         <TableComponent
           columns={criteriaColumns as any}
-          data={state.detailedRubric.criteria || []}
+          data={state.detailedRubric.criteria || EMPTY_ARRAY}
+          shortcutScope={shortcutScope}
         />
 
         {/* Overall Observations and Status controls */}
@@ -97,28 +141,8 @@ export const GradeSheetPhase: React.FC<GradePhaseProps> = ({ manager }) => {
               {!state.gradeIsLocked && (
                 <>
                   <ActionButton
-                    action={{
-                      name: state.saving ? "Guardando..." : "Guardar Borrador",
-                      variant: "primary",
-                      onAction: async () => {
-                        try {
-                          await handleSaveGrade("DRAFT");
-                          setNotification({
-                            isOpen: true,
-                            type: "success",
-                            message: "Borrador de calificación guardado con éxito.",
-                          });
-                        } catch (error: any) {
-                          setNotification({
-                            isOpen: true,
-                            type: "error",
-                            message: error.message || "Error al guardar el borrador.",
-                          });
-                        }
-                      },
-                      disabled: state.saving,
-                    }}
-                    context={{}}
+                    action={saveAction}
+                    context={EMPTY_CONTEXT}
                   />
                 </>
               )}

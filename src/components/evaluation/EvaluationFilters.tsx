@@ -77,6 +77,7 @@ export const EvaluationFilters: React.FC<EvaluationFiltersProps> = ({ state, dis
             searchFields: ["name", "code"],
             searchPlaceholder: "Buscar asignatura..."
           },
+          shortcutScope: "filter-table",
           renderSelected: (row: any, onClear: () => void) => {
             const subjectGroups = groups.filter(g => g.subject_id === row.id);
             const groupOptions = subjectGroups.map(g => ({ value: g.id, label: `${g.name} (${g.group_code})` }));
@@ -91,6 +92,7 @@ export const EvaluationFilters: React.FC<EvaluationFiltersProps> = ({ state, dis
                   dispatch({ type: "SET_SELECTED_SUBJECT", payload: "" });
                 }}
                 clearText="Cambiar Asignatura"
+                clearOnEscape={true}
                 customChildren={
                   <Box w="64">
                     <SelectTypeInputs
@@ -99,6 +101,7 @@ export const EvaluationFilters: React.FC<EvaluationFiltersProps> = ({ state, dis
                       value={selectedGroup}
                       onChange={(val: any) => dispatch({ type: "SET_SELECTED_GROUP", payload: val })}
                       placeholder="Seleccione un Grupo"
+                      shortcutKey="g"
                     />
                   </Box>
                 }

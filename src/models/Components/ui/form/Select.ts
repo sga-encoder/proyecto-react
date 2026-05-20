@@ -1,4 +1,4 @@
-export type ShortcutScope = "global" | "table" | "form" | "modal" | "sidebar";
+import { Scope } from "../../../context/KeyboardContext";
 
 export interface OptionVariant {
   text?: string;
@@ -26,6 +26,6 @@ export interface SelectProps {
   id?: string;
   name?: string;
   shortcutKey?: string;
-  scope?: ShortcutScope;
+  scope?: Scope;
   disabled?: boolean;
 }

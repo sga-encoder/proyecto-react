@@ -2,6 +2,7 @@ import { ColumnConfig } from "../../tables/TableComponent";
 import { FilterSectionProps } from "./FilterSection";
 import { FormOption } from "../logic/DynamicFormSwitcher";
 import { Accept } from "react-dropzone";
+import { Scope } from "../../../context/KeyboardContext";
 
 export interface BaseInputProps {
   label?: string;
@@ -15,7 +16,7 @@ export interface BaseInputProps {
   checked?: boolean;
   hidden?: boolean;
   shortcutKey?: string;
-  scope?: "global" | "table" | "form" | "modal" | "sidebar";
+  scope?: Scope;
 }
 
 export interface TextInputConfig extends BaseInputProps {
@@ -136,6 +137,8 @@ export interface TableInputConfig extends BaseInputProps {
   filterConfig?: Omit<FilterSectionProps, "data" | "onFilteredData">;
   pagination?: boolean;
   maxRows?: number;
+  /** Unique keyboard scope for this filter table — prevents hotkey collisions when multiple filters are visible */
+  shortcutScope?: Scope;
   renderSelected?: (selectedRow: any, onClear: () => void) => React.ReactNode;
 }
 

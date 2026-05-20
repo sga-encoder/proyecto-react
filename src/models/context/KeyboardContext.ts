@@ -1,4 +1,4 @@
-export type Scope = "global" | "table" | "form" | "modal" | "sidebar";
+export type Scope = "global" | "table" | "form" | "modal" | "sidebar" | "available-table" | "current-table" | "filter-table" | "phase-1" | "phase-2" | "phase-3" | "phase-4";
 
 export interface ShortcutDefinition {
   key: string;

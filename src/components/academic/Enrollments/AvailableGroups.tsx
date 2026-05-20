@@ -81,6 +81,7 @@ export const AvailableGroups: React.FC<AvailableGroupsProps> = ({
                         columns={columns}
                         data={enrichedFilteredData}
                         actions={actions}
+                        shortcutScope="available-table"
                     />
                 </Box>
             </Stack>

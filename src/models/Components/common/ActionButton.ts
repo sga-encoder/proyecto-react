@@ -26,6 +26,7 @@ export interface ActionConfig<T = any> {
 }
 
 import { BoxProps, InteractiveProps, TypographyProps } from "../ui/CommonProps";
+import { Scope } from "../../context/KeyboardContext";
 
 export interface ActionButtonProps<T = any> extends BoxProps, InteractiveProps, TypographyProps {
   /** The action configuration object */
@@ -41,7 +42,7 @@ export interface ActionButtonProps<T = any> extends BoxProps, InteractiveProps, 
   /** Callback after any action (main or sub) is executed */
   onActionExecuted?: () => void;
   /** Scope for the shortcut hints */
-  shortcutScope?: "global" | "table" | "form" | "modal" | "sidebar";
+  shortcutScope?: Scope;
   /** Override or provide a default variant */
   variant?: "primary" | "outline" | "danger" | "warning" | "ghost" | "link" | "bordered";
   /** Override or provide a default size */

@@ -57,6 +57,7 @@ export const CurrentPlanContent: React.FC<CurrentPlanContentProps> = ({
                         columns={columns}
                         data={workingPlanItems}
                         actions={actions}
+                        shortcutScope="current-table"
                     />
                 </Box>
             </Stack>

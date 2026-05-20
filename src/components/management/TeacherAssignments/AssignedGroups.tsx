@@ -66,6 +66,7 @@ export const AssignedGroups: React.FC<AssignedGroupsProps> = ({
                         actions={actions}
                         pagination={true}
                         maxRows={5}
+                        shortcutScope="current-table"
                     />
                 </Box>
             </Stack>

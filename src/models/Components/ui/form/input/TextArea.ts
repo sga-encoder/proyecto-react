@@ -1,4 +1,4 @@
-import { ShortcutScope } from "../Select";
+import { Scope } from "../../../../context/KeyboardContext";
 
 export interface TextareaProps {
   placeholder?: string;
@@ -13,5 +13,5 @@ export interface TextareaProps {
   id?: string;
   name?: string;
   shortcutKey?: string;
-  scope?: ShortcutScope;
+  scope?: Scope;
 }

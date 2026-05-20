@@ -77,6 +77,7 @@ export const AvailableGroups: React.FC<AvailableGroupsProps> = ({
                         actions={actions}
                         pagination={true}
                         maxRows={5}
+                        shortcutScope="available-table"
                     />
                 </Box>
             </Stack>

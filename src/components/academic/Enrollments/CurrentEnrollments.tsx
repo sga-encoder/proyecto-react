@@ -56,6 +56,7 @@ export const CurrentEnrollments: React.FC<CurrentEnrollmentsProps> = ({
                         columns={columns}
                         data={data}
                         actions={actions}
+                        shortcutScope="current-table"
                     />
                 </Box>
             </Stack>

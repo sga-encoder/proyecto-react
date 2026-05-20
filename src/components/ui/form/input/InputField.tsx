@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import Label from "../Label";
 
-import { InputProps } from "../../../../models/Components/ui/form/InputField";
+import { InputProps } from "../../../../models/Components/ui/form/input/InputField";
 
 import { useKeyboard } from "../../../../hooks/useKeyboard";
 import ShortcutHint from "../../../common/ShortcutHint";

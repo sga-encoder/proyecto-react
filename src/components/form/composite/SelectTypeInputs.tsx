@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useContext, useState, useEffect, useMemo } from "react";
+import React, { useContext, useState, useEffect, useMemo, useCallback } from "react";
 import { FormikContext } from "formik";
 import Input from "../../ui/form/input/InputField";
 import Select from "../../ui/form/Select";
@@ -406,12 +406,12 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
       const tableData = props.filterConfig ? filteredData : props.data;
 
       // Helper to resolve deep paths (e.g. "profile.name")
-      const getDeepValue = (obj: any, path: string) => {
+      const getDeepValue = useCallback((obj: any, path: string) => {
         return path.split('.').reduce((acc, part) => acc && acc[part], obj);
-      };
+      }, []);
 
       // Helper to get row ID/Value/Composite Object
-      const getRowValue = (row: any) => {
+      const getRowValue = useCallback((row: any) => {
         if (!row) return null;
         const key = props.rowKey || 'id';
 
@@ -425,9 +425,9 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         if (typeof key === 'function') return key(row);
 
         return getDeepValue(row, key as string);
-      };
+      }, [props.rowKey, getDeepValue]);
 
-      const areValuesEqual = (a: any, b: any) => {
+      const areValuesEqual = useCallback((a: any, b: any) => {
         if (a === b) return true;
         if (a && b && typeof a === 'object' && typeof b === 'object') {
           try {
@@ -437,9 +437,9 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
           }
         }
         return String(a) === String(b);
-      };
+      }, []);
 
-      const handleSelectionChange = (selectedRows: any[]) => {
+      const handleSelectionChange = useCallback((selectedRows: any[]) => {
         const newValue = props.subType === "radio" 
           ? (selectedRows.length > 0 ? getRowValue(selectedRows[0]) : "")
           : selectedRows;
@@ -448,14 +448,14 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         if ('onChange' in props) {
           (props as any).onChange?.(newValue);
         }
-      };
+      }, [props.subType, getRowValue, setField, (props as any).onChange]);
 
-      const handleClear = () => {
+      const handleClear = useCallback(() => {
         setField?.("");
         if ('onChange' in props) {
           (props as any).onChange?.("");
         }
-      };
+      }, [setField, (props as any).onChange]);
 
       // Find the full row object for the selected value (needed for rendering)
       const selectedValue = fValue ?? props.value;
@@ -463,6 +463,10 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
         if (props.subType !== "radio" || !selectedValue) return null;
         return props.data.find((d: any) => areValuesEqual(getRowValue(d), selectedValue));
       }, [selectedValue, props.data, props.rowKey]);
+
+      const stabilizedSelectedRows = useMemo(() => {
+        return selectedFullRow ? [selectedFullRow] : (Array.isArray(selectedValue) ? selectedValue : []);
+      }, [selectedFullRow, selectedValue]);
 
       // If we have a selection and a render function, show the selection view
       if (props.subType === "radio" && selectedFullRow && props.renderSelected) {
@@ -510,12 +514,13 @@ const SelectTypeInputs: React.FC<SelectTypeInputsProps> = (props) => {
                   data: tableData,
                   columns: props.columns,
                   selectionMode: props.disabled ? "none" : (props.subType === "checkbox" ? "multiple" : "single"),
-                  selectedRows: selectedFullRow ? [selectedFullRow] : (Array.isArray(selectedValue) ? selectedValue : []),
+                  selectedRows: stabilizedSelectedRows,
                   onSelectionChange: handleSelectionChange,
                   rowKey: props.rowKey,
                   pagination: props.pagination,
                   maxRows: props.maxRows,
                   actions: (props as any).actions,
+                  shortcutScope: (props as any).shortcutScope,
                 }
               )}
             </React.Suspense>

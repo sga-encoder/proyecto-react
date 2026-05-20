@@ -15,6 +15,7 @@ import { useMemo, useState, useEffect } from "react";
 import { ActionConfig } from "../../models/Components/common/ActionButton";
 import ActionButton from "../common/ActionButton";
 import { useKeyboard } from "../../hooks/useKeyboard";
+import { useKeyboardContext } from "../../context/KeyboardContext";
 import { TableComponentProps, ColumnConfig } from "../../models/Components/tables/TableComponent";
 export type { ColumnConfig };
 import Box from "../ui/layout/Box";
@@ -22,17 +23,21 @@ import Flex from "../ui/layout/Flex";
 import Surface from "../ui/layout/Surface";
 import { Icon } from "../ui/Icon";
 import Button from "../ui/button/Button";
+
+const EMPTY_ARRAY: any[] = [];
+
 const TableComponent: React.FC<TableComponentProps> = ({ 
   columns, 
   data, 
   actions, 
   pagination = false,
   selectionMode = "none",
-  selectedRows = [],
+  selectedRows = EMPTY_ARRAY,
   onSelectionChange,
   rowKey = "id",
   maxRows = 9,
-  summaryRow
+  summaryRow,
+  shortcutScope
 }) => {
   const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
 
@@ -74,6 +79,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
   };
 
   const handleSelectRow = (row: any, index: number, checked: boolean) => {
+    setSelectedRowIndex(checked ? index : null);
     if (!onSelectionChange) return;
     
     if (selectionMode === "single") {
@@ -103,7 +109,17 @@ const TableComponent: React.FC<TableComponentProps> = ({
 
   useEffect(() => {
     setCurrentPage(0);
+    setSelectedRowIndex(null);
   }, [data]);
+
+  const { activeScope } = useKeyboardContext();
+  const currentScope = shortcutScope || "table";
+
+  useEffect(() => {
+    if (activeScope !== currentScope) {
+      setSelectedRowIndex(null);
+    }
+  }, [activeScope, currentScope]);
 
   const paginatedData = useMemo(() => {
     if (!pagination) return data;
@@ -115,21 +131,32 @@ const TableComponent: React.FC<TableComponentProps> = ({
 
   const tableShortcuts = useMemo(() => {
     const sc: Record<string, any> = {};
+    const scopeName = shortcutScope || "table";
+    const prefix = shortcutScope ? `${shortcutScope}-` : "";
 
     // Select row numbers (1 to 9)
-    paginatedData.slice(0, 9).forEach((_, i) => {
-      sc[`select-row-${i}`] = {
+    paginatedData.slice(0, 9).forEach((row, i) => {
+      sc[`${prefix}select-row-${i}`] = {
         key: String(i + 1),
-        scope: "table",
+        scope: scopeName,
         description: `Select row ${i + 1}`,
-        handler: () => setSelectedRowIndex(i),
+        handler: () => {
+          setSelectedRowIndex(i);
+          if (onSelectionChange && selectionMode !== "none") {
+            if (selectionMode === "single") {
+              onSelectionChange([row]);
+            } else if (selectionMode === "multiple") {
+              onSelectionChange([...selectedRows, row]);
+            }
+          }
+        },
       };
     });
 
     // Arrow navigation up/down
-    sc["nav-down"] = {
+    sc[`${prefix}nav-down`] = {
       key: "ArrowDown",
-      scope: "table",
+      scope: scopeName,
       description: "Next row",
       handler: () => {
         setSelectedRowIndex((curr) => {
@@ -138,9 +165,9 @@ const TableComponent: React.FC<TableComponentProps> = ({
         });
       },
     };
-    sc["nav-up"] = {
+    sc[`${prefix}nav-up`] = {
       key: "ArrowUp",
-      scope: "table",
+      scope: scopeName,
       description: "Previous row",
       handler: () => {
         setSelectedRowIndex((curr) => {
@@ -162,9 +189,9 @@ const TableComponent: React.FC<TableComponentProps> = ({
         const key = action.shortcut || (actionName && typeof actionName === "string" ? actionName.charAt(0).toLowerCase() : idx);
 
         if (action.onAction) {
-          sc[`action-${idx}`] = {
+          sc[`${prefix}action-${idx}`] = {
             key,
-            scope: "table",
+            scope: scopeName,
             description: `Acción ${actionName || key}`,
             handler: () => action.onAction!(rowData)
           };
@@ -172,9 +199,9 @@ const TableComponent: React.FC<TableComponentProps> = ({
 
         if (action.actions && action.actions.length > 0) {
           if (!action.onAction) {
-            sc[`action-${idx}`] = {
+            sc[`${prefix}action-${idx}`] = {
               key,
-              scope: "table",
+              scope: scopeName,
               description: `Abrir ${actionName || key}`,
               handler: () => {
                 const btn = document.getElementById(`action-btn-${selectedRowIndex}-${idx}`);
@@ -193,18 +220,18 @@ const TableComponent: React.FC<TableComponentProps> = ({
         processAction(action, String(i));
       });
 
-      sc["escape-table"] = {
+      sc[`${prefix}escape-table`] = {
         key: "Escape",
-        scope: "table",
+        scope: scopeName,
         description: "Deselect row",
         handler: () => setSelectedRowIndex(null),
       };
     }
 
     return sc;
-  }, [paginatedData, actions, selectedRowIndex]);
+  }, [paginatedData, actions, selectedRowIndex, shortcutScope, onSelectionChange, selectionMode, selectedRows]);
 
-  const { activateThisScope } = useKeyboard({ activateScope: "table", shortcuts: tableShortcuts });
+  const { activateThisScope } = useKeyboard({ activateScope: shortcutScope || "table", shortcuts: tableShortcuts });
 
   return (
     <Surface
@@ -214,6 +241,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
       tabIndex={0}
       role="region"
       aria-label="Data table, click to activate keyboard shortcuts"
+      id={shortcutScope}
     >
       {/* Desktop: tabla normal, oculta en móvil */}
       <Box display="hidden" lgDisplay="block" w="full">
@@ -257,7 +285,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
           </TableHeader>
           <TableBody>
             {paginatedData.map((row, index) => {
-              const isSelected = selectedRowIndex === index;
+              const isSelected = selectedRowIndex === index || isRowSelected(row, index);
 
               // Flatten all leaf actions (direct + nested)
               const flatActions: ActionConfig[] = (actions || []).flatMap((a) =>
@@ -339,7 +367,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                     return (
                       <SelectTypeCell key={colIndex} {...cellProps}>
                         {colIndex === 0 && !isSelected && index < 9 && (
-                          <ShortcutHint shortcutKey={String(index + 1)} position="absolute" left={1} smLeft={-3} top="1/2" className="-translate-y-1/2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope="table" />
+                          <ShortcutHint shortcutKey={String(index + 1)} position="absolute" left={1} smLeft={-3} top="1/2" className="-translate-y-1/2 opacity-0 group-hover:opacity-100 xl:opacity-100 transition-opacity" scope={shortcutScope || "table"} />
                         )}
                       </SelectTypeCell>
                     );
@@ -356,7 +384,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                               context={row}
                               isSelected={isSelected}
                               id={`action-btn-${index}-${i}`}
-                              shortcutScope="table"
+                              shortcutScope={shortcutScope || "table"}
                               variant={resolveVariant(action)}
                               size="sm"
                               {...colorProps}
@@ -371,7 +399,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                               context={row}
                               isSelected={isSelected}
                               id={`action-btn-${index}-${i}`}
-                              shortcutScope="table"
+                              shortcutScope={shortcutScope || "table"}
                               variant={resolveVariant(action)}
                               size="sm"
                               {...colorProps}
@@ -387,7 +415,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                                 context={row}
                                 isSelected={isSelected}
                                 id={`action-btn-${index}-${i}`}
-                                shortcutScope="table"
+                                shortcutScope={shortcutScope || "table"}
                                 variant={resolveVariant(action)}
                                 size="sm"
                                 {...colorProps}
@@ -403,7 +431,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                               context={row}
                               isSelected={isSelected}
                               id={`action-btn-${index}-more`}
-                              shortcutScope="table"
+                              shortcutScope={shortcutScope || "table"}
                               variant={fallbackVariant}
                               size="sm"
                               {...colorProps}
@@ -555,7 +583,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                           action={{ ...action, iconOnly: true }}
                           context={row}
                           id={`mobile-action-btn-${index}-${i}`}
-                          shortcutScope="table"
+                          shortcutScope={shortcutScope || "table"}
                           variant={resolveVariant(action)}
                           size="sm"
                           {...cardColorProps}
@@ -570,7 +598,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                             action={{ ...action, iconOnly: true }}
                             context={row}
                             id={`mobile-action-btn-${index}-${i}`}
-                            shortcutScope="table"
+                            shortcutScope={shortcutScope || "table"}
                             variant={resolveVariant(action)}
                             size="sm"
                             {...cardColorProps}
@@ -585,7 +613,7 @@ const TableComponent: React.FC<TableComponentProps> = ({
                           }}
                           context={row}
                           id={`mobile-action-btn-${index}-more`}
-                          shortcutScope="table"
+                          shortcutScope={shortcutScope || "table"}
                           variant={fallbackVariant}
                           size="sm"
                           {...cardColorProps}

@@ -4,18 +4,28 @@ import Surface from "../ui/layout/Surface";
 import { SelectedRowHeader } from "../common/SelectedRowHeader";
 import { GradePhaseProps } from "../../models/Components/mycourses/GradePhaseProps";
 import { ColumnConfig } from "../../models/Components/tables/TableComponent";
+import { useKeyboardContext } from "../../context/KeyboardContext";
+import { cn } from "../ui/utils/propMapper";
 
 import { getEvaluationSelectionColumns } from "../../constants/mycourses/gradeConfig";
 
-export const EvaluationSelectionPhase: React.FC<GradePhaseProps> = ({ manager }) => {
+export const EvaluationSelectionPhase: React.FC<GradePhaseProps> = ({ manager, shortcutScope = "phase-2" }) => {
   const { state, setState, groupEvaluations } = manager;
+  const { activeScope, isShortcutMode } = useKeyboardContext();
+  const isActive = isShortcutMode && activeScope === shortcutScope;
 
   const evaluationColumns = useMemo<ColumnConfig[]>(() => getEvaluationSelectionColumns(state), [state]);
 
   if (!state.selectedGroup) return null;
 
   return (
-    <Surface variant="card" className="p-0 overflow-hidden mt-4">
+    <Surface 
+      variant="card" 
+      className={cn(
+        "p-0 overflow-hidden mt-4 transition-all duration-200",
+        isActive && "ring-2 ring-brand-500 dark:ring-brand-400 border-brand-500 dark:border-brand-400 shadow-md shadow-brand-500/10"
+      )}
+    >
       <FilterSection
         id="evaluation-list-phase-filter"
         isAlwaysOpen={true}
@@ -34,6 +44,9 @@ export const EvaluationSelectionPhase: React.FC<GradePhaseProps> = ({ manager })
                 searchPlaceholder: "Buscar evaluación por nombre o descripción...",
                 searchFields: ["name", "description"],
             },
+            pagination: true,
+            maxRows: 5,
+            shortcutScope: shortcutScope,
             renderSelected: (row: any, onClear: () => void) => {
                 const currentIndex = groupEvaluations.findIndex((e) => String(e.id) === String(row.id));
                 const hasPrevious = currentIndex > 0;
@@ -50,6 +63,7 @@ export const EvaluationSelectionPhase: React.FC<GradePhaseProps> = ({ manager })
                       onClear();
                     }}
                     clearText="Cambiar"
+                    clearOnEscape={true}
                     navigation={{
                       onPrev: () => {
                         if (hasPrevious) setState({ selectedEvaluationId: groupEvaluations[currentIndex - 1].id });

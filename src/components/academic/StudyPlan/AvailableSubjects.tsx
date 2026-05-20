@@ -62,6 +62,7 @@ export const AvailableSubjects: React.FC<AvailableSubjectsProps> = ({
                         columns={columns}
                         data={filteredData.length > 0 ? filteredData.filter(s => !subjectsInCurrentPlanIds.has(s.id)) : subjectsAvailableToAdd}
                         actions={actions}
+                        shortcutScope="available-table"
                     />
                 </Box>
             </Stack>

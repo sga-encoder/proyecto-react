@@ -1,4 +1,4 @@
-import { ShortcutScope } from "../Select";
+import { Scope } from "../../../../context/KeyboardContext";
 
 export interface InputProps {
   type?: "text" | "number" | "email" | "password" | "date" | "time" | string;
@@ -20,5 +20,5 @@ export interface InputProps {
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
   shortcutKey?: string;
-  scope?: ShortcutScope;
+  scope?: Scope;
 }

@@ -1,4 +1,4 @@
-import { useReducer, useEffect, useMemo } from "react";
+import React, { useReducer, useEffect, useMemo } from "react";
 import { groupService } from "../../services/Academic/GroupService";
 import { subjectService } from "../../services/Academic/SubjectService";
 import { evaluationService } from "../../services/Evaluation/EvaluationService";
@@ -65,9 +65,9 @@ function gradeReducer(state: GradeManagerState, action: GradeAction): GradeManag
 export const useGradeManager = () => {
   const [state, dispatch] = useReducer(gradeReducer, initialState);
 
-  const setState = (payload: Partial<GradeManagerState>) => {
+  const setState = React.useCallback((payload: Partial<GradeManagerState>) => {
     dispatch({ type: "SET_STATE", payload });
-  };
+  }, []);
 
   // Fetch initial data
   useEffect(() => {

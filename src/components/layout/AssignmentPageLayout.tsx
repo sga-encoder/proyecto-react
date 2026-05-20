@@ -6,6 +6,7 @@ import Box from "../ui/layout/Box";
 import Flex from "../ui/layout/Flex";
 import Stack from "../ui/layout/Stack";
 import { AssignmentPageLayoutProps } from "../../models/Components/layout/AssignmentPageLayout";
+import { useKeyboard } from "../../hooks/useKeyboard";
 
 const AssignmentPageLayout: React.FC<AssignmentPageLayoutProps> = ({
     title,
@@ -19,6 +20,47 @@ const AssignmentPageLayout: React.FC<AssignmentPageLayoutProps> = ({
     modalsSlot,
     isLoading = false,
 }) => {
+    useKeyboard({
+        shortcuts: {
+            "focus-available-table-letter": {
+                key: "a",
+                scope: "global",
+                description: "Enfocar tabla de disponibles (izquierda)",
+                handler: () => {
+                    const el = document.getElementById("available-table");
+                    if (el) el.focus();
+                }
+            },
+            "focus-current-table-letter": {
+                key: "c",
+                scope: "global",
+                description: "Enfocar tabla de actuales/asignados (derecha)",
+                handler: () => {
+                    const el = document.getElementById("current-table");
+                    if (el) el.focus();
+                }
+            },
+            "focus-available-table-arrow": {
+                key: "ArrowLeft",
+                scope: "global",
+                description: "Enfocar tabla de disponibles (izquierda)",
+                handler: () => {
+                    const el = document.getElementById("available-table");
+                    if (el) el.focus();
+                }
+            },
+            "focus-current-table-arrow": {
+                key: "ArrowRight",
+                scope: "global",
+                description: "Enfocar tabla de actuales/asignados (derecha)",
+                handler: () => {
+                    const el = document.getElementById("current-table");
+                    if (el) el.focus();
+                }
+            }
+        }
+    });
+
     return (
         <Box>
             <PageMeta title={title} description={description ?? ""} />

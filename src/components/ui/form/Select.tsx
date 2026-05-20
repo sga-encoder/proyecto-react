@@ -205,22 +205,27 @@ const Select: React.FC<SelectProps> = ({
             )}
           </div>
 
-          <span className="shrink-0 flex items-center">
-            <svg
-              className={cn("fill-gray-500 dark:fill-gray-400 transition-transform duration-200", isOpen && "rotate-180")}
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M3.32293 6.38393C3.52865 6.13706 3.88517 6.10174 4.13204 6.30746L9 10.3641L13.868 6.30746C14.1148 6.10174 14.4713 6.13706 14.6771 6.38393C14.8828 6.6308 14.8475 6.98732 14.6006 7.19304L9.36634 11.5549C9.15582 11.7299 8.84418 11.7299 8.63366 11.5549L3.39937 7.19304C3.1525 6.98732 3.11719 6.6308 3.32293 6.38393Z"
-              />
-            </svg>
-          </span>
+          <div className="shrink-0 flex items-center gap-2">
+            {shortcutKey && !label && (
+              <ShortcutHint shortcutKey={shortcutKey} scope={scope || "global"} className="opacity-60" />
+            )}
+            <span className="flex items-center">
+              <svg
+                className={cn("fill-gray-500 dark:fill-gray-400 transition-transform duration-200", isOpen && "rotate-180")}
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M3.32293 6.38393C3.52865 6.13706 3.88517 6.10174 4.13204 6.30746L9 10.3641L13.868 6.30746C14.1148 6.10174 14.4713 6.13706 14.6771 6.38393C14.8828 6.6308 14.8475 6.98732 14.6006 7.19304L9.36634 11.5549C9.15582 11.7299 8.84418 11.7299 8.63366 11.5549L3.39937 7.19304C3.1525 6.98732 3.11719 6.6308 3.32293 6.38393Z"
+                />
+              </svg>
+            </span>
+          </div>
         </div>
 
         {isOpen && (
