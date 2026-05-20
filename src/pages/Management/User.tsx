@@ -55,7 +55,8 @@ export default function ManagementUser() {
         user.phone = userRaw.profile.phone || "";
       }
       return user;
-    }
+    },
+    viewPath: "/details/users",
   });
 
   const filterFields = useMemo(() => getFilterFieldsUser(), []);

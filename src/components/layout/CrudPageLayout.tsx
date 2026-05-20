@@ -4,6 +4,7 @@ import PageMeta from "../common/PageMeta";
 import TableComponent from "../tables/TableComponent";
 import FilterSection from "../form/composite/FilterSection";
 import CrudModals from "../common/CrudModals";
+
 import { useFilter } from "../../hooks/useFilter";
 import { CrudPageLayoutProps } from "../../models/Components/layout/CrudPageLayout";
 import Box from "../ui/layout/Box";
@@ -79,6 +80,8 @@ const CrudPageLayout: React.FC<CrudPageLayoutProps> = ({
           icon={crudModalIcon}
           renderItemInfo={renderItemInfo}
         />
+
+
       </Surface>
     </Box>
   );

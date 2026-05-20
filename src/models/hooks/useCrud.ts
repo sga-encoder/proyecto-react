@@ -7,4 +7,5 @@ export interface CrudOptions {
   customFetch?: () => Promise<void>;
   transformUpdateData?: (item: any) => any;
   onBeforeStatusChange?: (item: any, newStatus: boolean) => Promise<boolean>;
+  viewPath?: string | ((item: any) => string);
 }

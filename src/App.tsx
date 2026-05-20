@@ -36,6 +36,7 @@ import FinalGrades from "./pages/MyCourses/FinalGrades";
 import RoleBasedHome from "./components/auth/RoleBasedHome";
 import SeeRubric from "./pages/Rubric/SeeRubric";
 import MyGrades from "./pages/MyCourses/MyGrades";
+import DetailPage from "./pages/Detail/DetailPage";
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index path="/" element={<RoleBasedHome />} />
               <Route path="/home" element={<RoleBasedHome />} />
+              <Route path="/details/:entity/:id" element={<DetailPage />} />
             </Route>
           </Route>
 
@@ -61,12 +63,14 @@ export default function App() {
               <Route index path="/management/registration-students" element={<ManagementRegistrationStudents />} />
               <Route index path="/management/enrollments" element={<ManagementEnrollments />} />
               <Route index path="/management/teacher-assignments" element={<ManagementTeacherAssignments />} />
-              
+
               <Route index path="/academic/careers" element={<AcademicCareers />} />
               <Route index path="/academic/semesters" element={<AcademicSemesters />} />
               <Route index path="/academic/study-plans" element={<AcademicStudyPlan />} />
               <Route index path="/academic/subjects" element={<AcademicSubjects />} />
               <Route index path="/academic/groups" element={<AcademicGroups />} />
+
+              <Route path="/details/:entity/:id" element={<DetailPage />} />
             </Route>
           </Route>
 

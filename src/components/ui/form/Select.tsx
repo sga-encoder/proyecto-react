@@ -67,6 +67,7 @@ const Select: React.FC<SelectProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
   // Sync state if prop changes
   useEffect(() => {
@@ -94,6 +95,16 @@ const Select: React.FC<SelectProps> = ({
     }
   }, [isOpen]);
 
+  // Sync focused index with selected value when dropdown opens
+  useEffect(() => {
+    if (isOpen) {
+      const idx = options.findIndex((opt) => String(opt.value) === String(selectedValue));
+      setFocusedIndex(idx >= 0 ? idx : 0);
+    } else {
+      setFocusedIndex(-1);
+    }
+  }, [isOpen, options, selectedValue]);
+
   const selectShortcuts = useMemo(() => {
     if (!shortcutKey) return {};
     return {
@@ -104,7 +115,7 @@ const Select: React.FC<SelectProps> = ({
         scope: scope || ("global" as const),
         description: `Enfocar ${label || placeholder || "selector"}`,
         handler: () => {
-          dropdownRef.current?.focus();
+          triggerRef.current?.focus();
           setIsOpen(true);
         },
       },
@@ -178,6 +189,7 @@ const Select: React.FC<SelectProps> = ({
       <Box position="relative" display="inline-block" w="full">
         <div
           id={id}
+          ref={triggerRef}
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           onKeyDown={handleKeyDown}
           role="combobox"

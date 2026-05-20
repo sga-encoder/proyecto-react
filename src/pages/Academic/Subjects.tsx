@@ -32,6 +32,7 @@ export default function AcademicSubjects() {
     state,
     entityName: entityNameSubject,
     onLoad: true,
+    viewPath: "/details/subjects",
   });
 
   const columns = useMemo(() => getColumnsSubject(), []);

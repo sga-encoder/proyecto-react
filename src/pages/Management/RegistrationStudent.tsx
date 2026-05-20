@@ -34,6 +34,7 @@ export default function ManagementRegistrationStudent() {
     state,
     entityName: entityNameRegistrationStudent,
     onLoad: true,
+    viewPath: "/details/registration-students",
   });
 
   useEffect(() => {

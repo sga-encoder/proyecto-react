@@ -4,7 +4,6 @@ import { useSidebar } from "../../context/SidebarContext";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import IconButton from "../ui/button/IconButton";
 import UserDropdown from "./UserDropdown";
-import NotificationDropdown from "./NotificationDropdown";
 import { ThemeToggleButton } from "../common/ThemeToggleButton";
 import ShortcutHint from "../common/ShortcutHint";
 import Flex from "../ui/layout/Flex";
@@ -112,12 +111,10 @@ const Header: React.FC = () => {
           lgPx={0}
           w="full"
           lgW="auto"
-          justify="between"
-          lgJustify="end"
+          justify="end"
         >
           <Flex align="center" gap={2} smGap={3}>
             <ThemeToggleButton />
-            <NotificationDropdown />
           </Flex>
           <UserDropdown />
         </Flex>

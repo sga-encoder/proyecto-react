@@ -33,6 +33,7 @@ export default function AcademicCareers() {
     state,
     entityName: entityNameCareer,
     onLoad: true,
+    viewPath: "/details/careers",
   });
 
   const columns = useMemo(() => getColumnsCareer(), []);

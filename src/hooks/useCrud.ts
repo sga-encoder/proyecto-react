@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "../components/ui/toast/Toaster";
 
 import { CrudOptions } from "../models/hooks/useCrud";
@@ -14,9 +15,11 @@ export function useCrud({
   onLoad = false,
   customFetch,
   transformUpdateData,
-  onBeforeStatusChange
+  onBeforeStatusChange,
+  viewPath
 }: CrudOptions) {
   const { statusModal, deleteModal } = state;
+  const navigate = useNavigate();
 
   const fetchData = useCallback(async () => {
     if (customFetch) {
@@ -90,10 +93,13 @@ export function useCrud({
   }, [service, dispatch, deleteModal.item, entityName, fetchData]);
 
   const handleView = useCallback((item: any) => {
-    console.log(`[useCrud] Viendo detalle de ${entityName}:`, item);
-    // TODO: En el futuro esto podría abrir un modal de "Vista Rápida" 
-    // o navegar a una página de detalle.
-  }, [entityName]);
+    if (viewPath) {
+      const path = typeof viewPath === "function" ? viewPath(item) : `${viewPath}/${item.id}`;
+      navigate(path);
+    } else {
+      dispatch({ type: "OPEN_VIEW_MODAL", payload: item });
+    }
+  }, [dispatch, navigate, viewPath]);
 
   const handleSave = useCallback(async (values: any) => {
     const isUpdate = !!state.createModal.selectedItem;

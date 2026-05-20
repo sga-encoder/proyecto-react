@@ -61,6 +61,7 @@ export function useEvaluationPage() {
     state,
     entityName: entityNameEvaluation,
     onLoad: true,
+    viewPath: "/details/evaluations",
   });
 
   const handleSaveWithRubricRefresh = async (data: any) => {

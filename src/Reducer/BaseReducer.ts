@@ -20,6 +20,10 @@ export type BaseState<T, TSelect = T, F = BaseFilterState> = {
         isOpen: boolean;
         item: T | null;
     };
+    viewModal: {
+        isOpen: boolean;
+        item: TSelect | null;
+    };
 };
 
 export type BaseAction<T, TSelect = T, F = BaseFilterState> =
@@ -32,7 +36,9 @@ export type BaseAction<T, TSelect = T, F = BaseFilterState> =
     | { type: "OPEN_STATUS_MODAL"; payload: T }
     | { type: "CLOSE_STATUS_MODAL" }
     | { type: "OPEN_DELETE_MODAL"; payload: T }
-    | { type: "CLOSE_DELETE_MODAL" };
+    | { type: "CLOSE_DELETE_MODAL" }
+    | { type: "OPEN_VIEW_MODAL"; payload: TSelect }
+    | { type: "CLOSE_VIEW_MODAL" };
 
 /**
  * Factoría de Reducers para CRUD estándar
@@ -47,6 +53,7 @@ export function createBaseReducer<T, TSelect = T, F = BaseFilterState>(
         createModal: { isOpen: false, selectedItem: null },
         statusModal: { isOpen: false, item: null },
         deleteModal: { isOpen: false, item: null },
+        viewModal: { isOpen: false, item: null },
     };
 
     const reducer = (
@@ -106,6 +113,18 @@ export function createBaseReducer<T, TSelect = T, F = BaseFilterState>(
                 return {
                     ...state,
                     deleteModal: { ...state.deleteModal, isOpen: false },
+                };
+
+            case "OPEN_VIEW_MODAL":
+                return {
+                    ...state,
+                    viewModal: { isOpen: true, item: action.payload },
+                };
+
+            case "CLOSE_VIEW_MODAL":
+                return {
+                    ...state,
+                    viewModal: { isOpen: false, item: null },
                 };
 
             default:

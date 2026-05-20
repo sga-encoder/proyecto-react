@@ -35,6 +35,7 @@ export default function AcademicSemesters() {
     state,
     entityName: entityNameSemester,
     onLoad: true,
+    viewPath: "/details/semesters",
   });
 
   const columns = useMemo(() => getColumnsSemester(), []);

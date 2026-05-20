@@ -37,6 +37,7 @@ export default function AcademicGroup() {
     state,
     entityName: entityNameGroup,
     onLoad: true,
+    viewPath: "/details/groups",
   });
 
    useEffect(() => {
